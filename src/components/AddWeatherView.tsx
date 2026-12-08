@@ -151,7 +151,7 @@ export function AddWeatherView({
   const actionLabel = item ? "Edit Weather Report" : "Add Weather Report";
 
   return (
-    <div className="flex min-h-screen flex-col pt-3 text-[#1E2523]" style={{ backgroundColor: "#FADFB6" }}>
+    <div className="automation-sage-mist flex min-h-screen flex-col pt-3 text-[#1E2523]">
       <header className="mx-auto flex w-full max-w-3xl items-center gap-1 pl-1 pr-5 pt-6 pb-3 md:pl-2 md:pr-8">
         <button
           type="button"
