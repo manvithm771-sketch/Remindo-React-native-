@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SwipeRightButton } from "./SwipeRightButton";
+import { TimePickerField } from "./TimePickerField";
 
 interface TodoEditorViewProps {
   onBack: () => void;
@@ -30,6 +31,7 @@ export function TodoEditorView({
 
   const [title, setTitle] = useState("");
   const [dateStr, setDateStr] = useState("");
+  const [timeStr, setTimeStr] = useState("");
   const [dateError, setDateError] = useState("");
 
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -66,12 +68,13 @@ export function TodoEditorView({
     if (!validateTask()) return;
     const trimmed = title.trim();
     const [year, month, day] = dateStr.split("-").map(Number);
+    const [hours, minutes] = timeStr ? timeStr.split(":").map(Number) : [12, 0];
     const dueAt = new Date(
       year || now.getFullYear(),
       (month || now.getMonth() + 1) - 1,
       day || now.getDate(),
-      12,
-      0,
+      hours,
+      minutes,
       0,
       0
     ).getTime();
@@ -121,23 +124,36 @@ export function TodoEditorView({
             />
           </div>
 
-          <div>
-            <label className="block text-[14px] font-bold text-[#19191D]">
-              Date
-            </label>
-            <button
-              type="button"
-              onClick={openCalendar}
-              aria-label="Date"
-              className="font-mono-tabular mt-1.5 flex min-h-[48px] w-full items-center rounded-[14px] border-[1.5px] border-black bg-[#FEEBCC]/45 px-3.5 text-left text-sm font-medium text-[#19191D] transition-colors hover:bg-[#FEEBCC]/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-            >
-              {dateStr ? formatDisplayDate(dateStr) : ""}
-            </button>
-            {dateError && (
-              <p className="mt-1.5 text-xs font-semibold text-red-700">
-                {dateError}
-              </p>
-            )}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-[14px] font-bold text-[#19191D]">
+                Date
+              </label>
+              <button
+                type="button"
+                onClick={openCalendar}
+                aria-label="Date"
+                className="font-mono-tabular mt-1.5 flex min-h-[48px] w-full items-center rounded-[14px] border-[1.5px] border-black bg-[#FEEBCC]/45 px-3.5 text-left text-sm font-medium text-[#19191D] transition-colors hover:bg-[#FEEBCC]/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+              >
+                {dateStr ? formatDisplayDate(dateStr) : ""}
+              </button>
+              {dateError && (
+                <p className="mt-1.5 text-xs font-semibold text-red-700">
+                  {dateError}
+                </p>
+              )}
+            </div>
+
+            <TimePickerField
+              label="Time"
+              hour24={timeStr ? Number(timeStr.split(":")[0]) : now.getHours()}
+              minute={timeStr ? Number(timeStr.split(":")[1]) : now.getMinutes()}
+              selectedDate={dateStr || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`}
+              isEmpty={!timeStr}
+              onChange={(hour, minute) => {
+                setTimeStr(`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`);
+              }}
+            />
           </div>
 
           <SwipeRightButton
