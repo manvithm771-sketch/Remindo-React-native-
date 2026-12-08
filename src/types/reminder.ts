@@ -67,7 +67,8 @@ export type ActiveScreen =
   | { kind: "todo" }
   | { kind: "todo-editor" }
   | { kind: "todo-calendar" }
-  | { kind: "todo-progress" };
+  | { kind: "todo-progress" }
+  | { kind: "settings" };
 
 export interface IncomingCallPayload {
   id: string;
