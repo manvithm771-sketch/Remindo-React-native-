@@ -6,9 +6,10 @@ interface BottomNavProps {
   selectedTab: TabId;
   onSelectTab: (tab: TabId) => void;
   onOpenSettings: () => void;
+  settingsSelected: boolean;
 }
 
-export function BottomNav({ selectedTab, onSelectTab, onOpenSettings }: BottomNavProps) {
+export function BottomNav({ selectedTab, onSelectTab, onOpenSettings, settingsSelected }: BottomNavProps) {
   const tabs: Array<{ id: TabId; label: string }> = [
     { id: "reminder", label: "Reminder" },
     { id: "automation", label: "Automation" },
@@ -83,9 +84,9 @@ export function BottomNav({ selectedTab, onSelectTab, onOpenSettings }: BottomNa
         type="button"
         onClick={onOpenSettings}
         aria-label="Open Settings"
-        className="pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border border-[#24140B] bg-[#362013] text-[#DFCAAF] shadow-[0_8px_22px_rgba(36,20,11,0.22)] transition-colors hover:bg-[#493020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E3CEAE]"
+        className={`pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border border-[#24140B] shadow-[0_8px_22px_rgba(36,20,11,0.22)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E3CEAE] ${settingsSelected ? "bg-[#E3CEAE] text-[#362013]" : "bg-[#362013] text-[#DFCAAF] hover:bg-[#493020]"}`}
       >
-        <Settings className="h-[25px] w-[25px]" strokeWidth={1.9} />
+        <Settings className="h-[25px] w-[25px]" strokeWidth={settingsSelected ? 2.25 : 1.9} />
       </button>
     </div>
   );
