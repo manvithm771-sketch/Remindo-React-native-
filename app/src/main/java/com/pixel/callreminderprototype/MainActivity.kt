@@ -337,7 +337,7 @@ class MainActivity : Activity() {
                             ?: value.optString("lowPrice").takeIf { it.isNotBlank() }
                             ?: value.optString("priceSpecification").takeIf { it.isNotBlank() }
                         if (amount != null) {
-                            val normalized = Regex("""[0-9]+(?:\\.[0-9]{1,4})?""")
+                            val normalized = Regex("""[0-9]+(?:\.[0-9]{1,4})?""")
                                 .find(amount.replace(",", ""))?.value
                             if (normalized != null && normalized.toBigDecimalOrNull() != null) {
                                 structuredPrices.add(normalized to value.optString("priceCurrency"))
@@ -442,11 +442,11 @@ class MainActivity : Activity() {
             // Prefer a Product's own Offer data. Generic page metadata often contains
             // unrelated values (shipping, discounts, or recommendation prices).
             val itempropPrice = Regex(
-                """<(?:meta|[^ >]+)\\b[^>]*itemprop\\s*=\\s*["']price["'][^>]*(?:content|value)\\s*=\\s*["']([^"']+)["'][^>]*>""",
+                """<(?:meta|[^ >]+)\b[^>]*itemprop\s*=\s*["']price["'][^>]*(?:content|value)\s*=\s*["']([^"']+)["'][^>]*>""",
                 RegexOption.IGNORE_CASE
             ).find(html)?.groupValues?.getOrNull(1)
             val itempropCurrency = Regex(
-                """<(?:meta|[^ >]+)\\b[^>]*itemprop\\s*=\\s*["']priceCurrency["'][^>]*(?:content|value)\\s*=\\s*["']([^"']+)["'][^>]*>""",
+                """<(?:meta|[^ >]+)\b[^>]*itemprop\s*=\s*["']priceCurrency["'][^>]*(?:content|value)\s*=\s*["']([^"']+)["'][^>]*>""",
                 RegexOption.IGNORE_CASE
             ).find(html)?.groupValues?.getOrNull(1)
             val metaPrice = clean(metaValue("product:price:amount", "og:price:amount", "price", "price:amount"))
