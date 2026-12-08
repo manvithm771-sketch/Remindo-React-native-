@@ -71,7 +71,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice,
     { label: "FAQ", Icon: CircleHelp },
     { label: "Permissions", Icon: ShieldCheck },
     { label: "Feature Request & Issue", Icon: MessageSquarePlus },
-    { label: "User policy", Icon: LockKeyhole },
+    { label: "Privacy Policy", Icon: LockKeyhole },
   ];
 
   const openEditor = () => {
@@ -159,7 +159,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice,
           <button
             key={label}
             type="button"
-            onClick={label === "Voice" ? onOpenVoice : label === "FAQ" ? onOpenFaq : label === "Permissions" ? onOpenPermissions : label === "Feature Request & Issue" ? onOpenFeedback : () => onToast("User policy is coming soon.")}
+            onClick={label === "Voice" ? onOpenVoice : label === "FAQ" ? onOpenFaq : label === "Permissions" ? onOpenPermissions : label === "Feature Request & Issue" ? onOpenFeedback : () => onToast("Privacy Policy is coming soon.")}
             className={`flex min-h-[64px] w-full items-center justify-between px-5 text-left transition-colors hover:bg-[#29292C] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white ${index < rows.length - 1 ? "border-b border-[#39393C]" : ""}`}
           >
             <span className="flex items-center gap-3.5">
