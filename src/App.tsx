@@ -86,7 +86,7 @@ export function App() {
     // Remindo screens use the app's tan background.
     const statusBarColor = !userAccount
       ? "#161E67"
-      : screen.kind === "settings" || screen.kind === "settings-voice" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy"
+      : screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy"
         ? "#000000"
         : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
           ? "#000000"
@@ -191,7 +191,7 @@ export function App() {
   });
 
   const selectedTab =
-    screen.kind === "settings" || screen.kind === "settings-voice" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-privacy" || screen.kind === "settings-feedback"
+    screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-privacy" || screen.kind === "settings-feedback"
       ? resolveTab(screenBeforeSettings.current)
       : resolveTab(screen);
   const showBottomNav =
@@ -259,7 +259,6 @@ export function App() {
             setUserAccount(saved);
           }}
           onToast={showToast}
-          onOpenVoice={() => setScreen({ kind: "settings-voice" })}
           onOpenFaq={() => setScreen({ kind: "settings-faq" })}
           onOpenPermissions={() => setScreen({ kind: "settings-permissions" })}
           onOpenFeedback={() => setScreen({ kind: "settings-feedback" })}
@@ -267,9 +266,9 @@ export function App() {
         />
       )}
 
-      {(screen.kind === "settings-voice" || screen.kind === "settings-faq") && (
+      {(screen.kind === "settings-faq") && (
         <SettingsInfoView
-          page={screen.kind === "settings-voice" ? "voice" : "faq"}
+          page="faq"
           onBack={() => setScreen({ kind: "settings" })}
         />
       )}
@@ -508,13 +507,13 @@ export function App() {
 
       {showBottomNav && (
         <BottomNav
-          selectedTab={screen.kind === "settings" || screen.kind === "settings-voice" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy" ? null : selectedTab}
+          selectedTab={screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy" ? null : selectedTab}
           onSelectTab={handleSelectTab}
           onOpenSettings={() => {
             screenBeforeSettings.current = screen;
             setScreen({ kind: "settings" });
           }}
-          settingsSelected={screen.kind === "settings" || screen.kind === "settings-voice" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy"}
+          settingsSelected={screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy"}
         />
       )}
 
