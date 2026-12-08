@@ -169,12 +169,19 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       checkIntervalMinutes: Number(checkIntervalMinutes),
       createdAt: Date.now(),
     };
-    const next = DropbuyStore.add(saved);
-    setProducts(next);
-    setDraft(null);
-    setTargetPrice("");
-    setCheckIntervalMinutes("30");
-    setMetadataNotice("");
+    try {
+      const next = DropbuyStore.add(saved);
+      setProducts(next);
+      setDraft(null);
+      setTargetPrice("");
+      setCheckIntervalMinutes("30");
+      setMetadataNotice("");
+      setImageFailed(false);
+    } catch (error) {
+      setMetadataNotice(
+        error instanceof Error ? error.message : "Unable to add this product. Please try again."
+      );
+    }
   };
 
   const handleDeleteProduct = (id: string) => {
