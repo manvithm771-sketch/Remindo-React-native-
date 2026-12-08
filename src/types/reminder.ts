@@ -69,7 +69,6 @@ export type ActiveScreen =
   | { kind: "todo-calendar" }
   | { kind: "todo-progress" }
   | { kind: "settings" }
-  | { kind: "settings-voice" }
   | { kind: "settings-faq" }
   | { kind: "settings-permissions" }
   | { kind: "settings-feedback" }
