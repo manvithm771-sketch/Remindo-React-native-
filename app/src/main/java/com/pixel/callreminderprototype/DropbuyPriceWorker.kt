@@ -94,11 +94,12 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
                 )
             }
         }
+        if (transientFailures > 0) return Result.retry()
         val latest = DropbuyStore.all(applicationContext).firstOrNull { it.id == productId }
         if (latest != null && !latest.alerted) {
             DropbuyStore.scheduleNext(applicationContext, latest.id, latest.checkIntervalMinutes.toLong())
         }
-        return if (transientFailures > 0) Result.retry() else Result.success()
+        return Result.success()
     }
 
     private data class ParsedPrice(val amount: String, val currency: String)
