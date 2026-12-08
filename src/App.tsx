@@ -83,7 +83,7 @@ export function App() {
       screen.kind === "settings"
         ? "#000000"
         : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
-        ? "#080809"
+        ? "#000000"
         : screen.kind === "automation-editor"
         ? "#D9F0E5"
         : screen.kind === "weather-report"
