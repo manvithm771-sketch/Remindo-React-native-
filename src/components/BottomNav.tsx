@@ -3,7 +3,7 @@ import type { TabId } from "../types/reminder";
 import { playNavTabSound } from "../services/soundEffects";
 
 interface BottomNavProps {
-  selectedTab: TabId;
+  selectedTab: TabId | null;
   onSelectTab: (tab: TabId) => void;
   onOpenSettings: () => void;
   settingsSelected: boolean;
@@ -23,7 +23,7 @@ export function BottomNav({ selectedTab, onSelectTab, onOpenSettings, settingsSe
         className="pointer-events-auto grid min-w-0 w-full max-w-[356px] flex-1 grid-cols-3 items-center rounded-full border border-[#24140B] bg-[#362013] p-1 shadow-[0_8px_22px_rgba(36,20,11,0.22)]"
       >
         {tabs.map((tab) => {
-          const selected = selectedTab === tab.id;
+          const selected = !settingsSelected && selectedTab === tab.id;
           return (
             <button
               key={tab.id}
