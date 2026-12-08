@@ -36,6 +36,7 @@ import { IncomingCallOverlay } from "./components/IncomingCallOverlay";
 import { OnboardingAccountView } from "./components/OnboardingAccountView";
 import { UserAccountStore } from "./services/storage";
 import { PermissionsOnboardingView } from "./components/PermissionsOnboardingView";
+import { SettingsView } from "./components/SettingsView";
 
 function resolveTab(screen: ActiveScreen): TabId {
   if (
@@ -68,7 +69,9 @@ export function App() {
     // These are the actual top-edge colours of the mint pages; all other
     // Remindo screens use the app's tan background.
     const statusBarColor =
-      screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
+      screen.kind === "settings"
+        ? "#000000"
+        : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
         ? "#080809"
         : screen.kind === "automation-editor"
         ? "#D9F0E5"
@@ -183,7 +186,8 @@ export function App() {
     screen.kind !== "weather-report" &&
     screen.kind !== "add-weather" &&
     screen.kind !== "automation-editor" &&
-    screen.kind !== "automation-item-editor";
+    screen.kind !== "automation-item-editor" &&
+    screen.kind !== "settings";
 
   const handleSelectTab = (tab: TabId) => {
     if (tab === "reminder") setScreen({ kind: "home" });
@@ -226,6 +230,8 @@ export function App() {
             : "bg-[#FADFB6] text-[#19191D]"
       }`}
     >
+      {screen.kind === "settings" && <SettingsView userAccount={userAccount} />}
+
       {screen.kind === "home" && (
         <ReminderHomeView
           reminders={reminders}
@@ -440,7 +446,11 @@ export function App() {
       )}
 
       {showBottomNav && (
-        <BottomNav selectedTab={selectedTab} onSelectTab={handleSelectTab} />
+        <BottomNav
+          selectedTab={selectedTab}
+          onSelectTab={handleSelectTab}
+          onOpenSettings={() => setScreen({ kind: "settings" })}
+        />
       )}
 
       {toast && (
