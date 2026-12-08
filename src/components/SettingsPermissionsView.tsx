@@ -7,7 +7,6 @@ import {
   Clock3,
   Phone,
   PhoneCall,
-  ShieldCheck,
 } from "lucide-react";
 import type { RequiredPermissionStatus } from "../services/storage";
 import { RequiredPermissionsStore } from "../services/storage";
@@ -72,8 +71,6 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
     };
   }, [onRefresh]);
 
-  const grantedCount = permissionItems.filter((item) => status[item.id]).length;
-
   return (
     <main className="min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+12px)] text-white">
       <header className="relative flex min-h-12 items-center justify-center">
@@ -89,24 +86,6 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
       </header>
 
       <section className="mx-auto mt-7 w-full max-w-[560px]">
-        <div className="mb-5 rounded-[20px] border border-[#343437] bg-[#1C1C1E] p-4">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 shrink-0 text-[#E3CEAE]" />
-            <div className="min-w-0 flex-1">
-              <h2 className="text-[16px] font-semibold">Permission overview</h2>
-              <p className="mt-1 text-[13px] leading-5 text-[#A4A4A8]">
-                {grantedCount} of 4 required items are enabled on this device.
-              </p>
-            </div>
-            <span className="text-[13px] font-semibold tabular-nums text-[#E3CEAE]">{grantedCount}/4</span>
-          </div>
-          <div className="mt-4 flex gap-2">
-            {permissionItems.map((item) => (
-              <div key={item.id} className={`h-1.5 flex-1 rounded-full ${status[item.id] ? "bg-[#6DB88A]" : "bg-[#48484C]"}`} />
-            ))}
-          </div>
-        </div>
-
         <div className="space-y-3">
           {permissionItems.map((item, index) => {
             const granted = status[item.id];
