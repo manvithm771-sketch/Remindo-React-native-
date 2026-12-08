@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { SwipeRightButton } from "./SwipeRightButton";
 
 interface TodoEditorViewProps {
   onBack: () => void;
@@ -48,8 +49,7 @@ export function TodoEditorView({
     setCalendarOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddTask = () => {
     const trimmed = title.trim();
     if (!trimmed) {
       onToast("Enter a task first.");
@@ -97,7 +97,7 @@ export function TodoEditorView({
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-3 pb-10 md:px-8">
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
           <div>
             <label
               htmlFor="todo-title-input"
@@ -135,12 +135,15 @@ export function TodoEditorView({
             )}
           </div>
 
-          <button
-            type="submit"
-            className="min-h-[54px] w-full rounded-[16px] bg-[#B95B1F] px-5 text-[15px] font-semibold text-white shadow-xs transition-all hover:opacity-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
-          >
-            Add Task
-          </button>
+          <SwipeRightButton
+            label="Add Task"
+            activeLabel="Adding..."
+            doneLabel="Task added"
+            trackColorClass="bg-[#F97316]"
+            knobColorClass="text-[#F97316]"
+            delayMs={1000}
+            onComplete={handleAddTask}
+          />
         </form>
       </main>
 
