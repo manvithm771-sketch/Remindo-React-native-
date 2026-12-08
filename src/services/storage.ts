@@ -559,6 +559,7 @@ export interface DropbuyProduct {
   currentPrice?: string;
   currency?: string;
   targetPrice: string;
+  checkIntervalMinutes?: number;
   createdAt: number;
   lastCheckedAt?: number;
   alerted?: boolean;
