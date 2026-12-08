@@ -2,6 +2,8 @@ package com.pixel.callreminderprototype
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
@@ -25,6 +27,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import android.util.Log
+import android.util.Base64
 import android.widget.FrameLayout
 import androidx.webkit.WebViewAssetLoader
 import androidx.core.view.ViewCompat
@@ -32,7 +35,9 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import java.util.Locale
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
@@ -401,9 +406,14 @@ class MainActivity : Activity() {
             }
             scoredHtmlImages.sortedByDescending { it.first }.forEach { imageCandidates.add(it.second) }
 
+            // Download candidate images natively instead of asking WebView to hotlink
+            // retailer CDNs. Many stores require a User-Agent and product-page Referer.
+            val pageUrl = connection.url.toString()
             val imageUrl = imageCandidates.asSequence()
                 .mapNotNull { resolveImage(it) }
                 .distinct()
+                .take(12)
+                .mapNotNull { candidate -> downloadProductImageDataUrl(candidate, pageUrl) }
                 .firstOrNull()
 
             val price = clean(metaValue("product:price:amount", "og:price:amount", "price"))
@@ -417,6 +427,77 @@ class MainActivity : Activity() {
                 .put("finalUrl", connection.url.toString())
         } finally {
             connection.disconnect()
+        }
+    }
+
+    private fun downloadProductImageDataUrl(rawImageUrl: String, pageUrl: String): String? {
+        var imageUrl = URL(rawImageUrl)
+        var connection: HttpURLConnection? = null
+        try {
+            require(imageUrl.protocol == "https" || imageUrl.protocol == "http")
+            fun requirePublicHost(host: String) {
+                val addresses = InetAddress.getAllByName(host)
+                require(addresses.isNotEmpty() && addresses.all { address ->
+                    !address.isAnyLocalAddress && !address.isLoopbackAddress &&
+                        !address.isLinkLocalAddress && !address.isSiteLocalAddress &&
+                        !address.isMulticastAddress
+                }) { "Product image host is not public." }
+            }
+            requirePublicHost(imageUrl.host)
+            connection = (imageUrl.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 7000
+                readTimeout = 9000
+                instanceFollowRedirects = true
+                setRequestProperty(
+                    "User-Agent",
+                    "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"
+                )
+                setRequestProperty("Referer", pageUrl)
+                setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8")
+            }
+            val status = connection.responseCode
+            if (status !in 200..299) return null
+            requirePublicHost(connection.url.host)
+            val contentType = connection.contentType.orEmpty().lowercase(Locale.ROOT)
+            if (!contentType.startsWith("image/") || contentType.contains("svg")) return null
+            val declaredLength = connection.contentLengthLong
+            if (declaredLength > 8L * 1024L * 1024L) return null
+            val bytes = connection.inputStream.use { input ->
+                val output = ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count <= 0) break
+                    total += count
+                    if (total > 8 * 1024 * 1024) return null
+                    output.write(buffer, 0, count)
+                }
+                output.toByteArray()
+            }
+            val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+            val maxDimension = 1000
+            val scale = minOf(1.0, maxDimension.toDouble() / maxOf(decoded.width, decoded.height))
+            val bitmap = if (scale < 1.0) {
+                Bitmap.createScaledBitmap(
+                    decoded,
+                    (decoded.width * scale).toInt().coerceAtLeast(1),
+                    (decoded.height * scale).toInt().coerceAtLeast(1),
+                    true
+                ).also { if (it !== decoded) decoded.recycle() }
+            } else decoded
+            val output = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 82, output)
+            bitmap.recycle()
+            val compressed = output.toByteArray()
+            if (compressed.isEmpty() || compressed.size > 900 * 1024) return null
+            return "data:image/jpeg;base64," + Base64.encodeToString(compressed, Base64.NO_WRAP)
+        } catch (error: Exception) {
+            Log.w("DropbuyImage", "Could not download candidate product image", error)
+            return null
+        } finally {
+            connection?.disconnect()
         }
     }
 
