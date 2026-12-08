@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ActiveScreen,
   AutomationItem,
@@ -62,6 +62,17 @@ function resolveTab(screen: ActiveScreen): TabId {
 
 export function App() {
   const [screen, setScreen] = useState<ActiveScreen>({ kind: "home" });
+  const screenBeforeSettings = useRef<ActiveScreen>({ kind: "home" });
+
+  useEffect(() => {
+    if (screen.kind !== "settings") return;
+    window.history.pushState({ remindoSettings: true }, "", "#settings");
+    const handleSettingsBack = () => {
+      setScreen(screenBeforeSettings.current);
+    };
+    window.addEventListener("popstate", handleSettingsBack);
+    return () => window.removeEventListener("popstate", handleSettingsBack);
+  }, [screen.kind]);
 
   useEffect(() => {
     if (!window.RemindoNative?.setStatusBarBackground) return;
@@ -449,7 +460,10 @@ export function App() {
         <BottomNav
           selectedTab={selectedTab}
           onSelectTab={handleSelectTab}
-          onOpenSettings={() => setScreen({ kind: "settings" })}
+          onOpenSettings={() => {
+            screenBeforeSettings.current = screen;
+            setScreen({ kind: "settings" });
+          }}
         />
       )}
 
