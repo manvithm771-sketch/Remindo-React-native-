@@ -243,7 +243,20 @@ export function App() {
             : "bg-[#FADFB6] text-[#19191D]"
       }`}
     >
-      {screen.kind === "settings" && <SettingsView userAccount={userAccount} />}
+      {screen.kind === "settings" && (
+        <SettingsView
+          userAccount={userAccount}
+          onSaveProfile={(profile) => {
+            const saved = UserAccountStore.save({
+              ...userAccount,
+              firstName: profile.firstName,
+              email: profile.email,
+            });
+            setUserAccount(saved);
+          }}
+          onToast={showToast}
+        />
+      )}
 
       {screen.kind === "home" && (
         <ReminderHomeView
