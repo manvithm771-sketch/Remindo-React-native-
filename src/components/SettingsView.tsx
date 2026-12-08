@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
   Camera,
-  ChevronRight,
   CircleHelp,
   LockKeyhole,
   Mic,
@@ -166,7 +165,6 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenFaq, o
               <Icon className="h-[23px] w-[23px] shrink-0 text-[#D7D7DB]" strokeWidth={1.8} />
               <span className="text-[17px] font-medium tracking-tight text-[#F4F4F5]">{label}</span>
             </span>
-            <ChevronRight className="h-[23px] w-[23px] shrink-0 text-[#D7D7DB]" strokeWidth={1.8} />
           </button>
         ))}
       </section>
