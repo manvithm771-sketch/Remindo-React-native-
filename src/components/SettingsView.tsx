@@ -22,7 +22,7 @@ export function SettingsView({ userAccount }: SettingsViewProps) {
 
   return (
     <main className="min-h-screen w-full bg-black px-4 pb-10 pt-[env(safe-area-inset-top)] text-white">
-      <h1 className="text-center text-[22px] font-semibold tracking-tight">Settings</h1>
+      <h1 className="text-center text-[27px] font-semibold tracking-tight">Settings</h1>
 
       <section className="mt-[88px] flex flex-col items-center text-center" aria-label="User profile">
         <div className="h-[132px] w-[132px] overflow-hidden rounded-full bg-[#12B8D6] shadow-[0_8px_28px_rgba(0,0,0,0.25)]">
