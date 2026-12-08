@@ -132,8 +132,8 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenFaq, o
             <ProfileIllustration />
           )}
         </div>
-        <div className="mt-6 flex max-w-full items-center justify-center gap-2">
-          <h2 className="max-w-[calc(100%-42px)] truncate text-[25px] font-semibold tracking-tight">
+        <div className="mt-6 flex max-w-full flex-wrap items-center justify-center gap-2">
+          <h2 className="max-w-full whitespace-normal break-words text-[25px] font-semibold tracking-tight">
             {displayName}
           </h2>
           <button
