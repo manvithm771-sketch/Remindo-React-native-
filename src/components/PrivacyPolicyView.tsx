@@ -1,4 +1,4 @@
-import { ArrowLeft, ShieldCheck, LockKeyhole, MapPin, Database, Share2, Shield, RefreshCw, Mail } from "lucide-react";
+import { ArrowLeft, ShieldCheck, MapPin, Database, Share2, Shield, RefreshCw, Mail } from "lucide-react";
 
 interface PrivacyPolicyViewProps {
   onBack: () => void;
