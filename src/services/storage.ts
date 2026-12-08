@@ -13,6 +13,7 @@ const TODOS_KEY = "pixel_call_todo_items";
 const WEATHER_KEY = "call_reminder_weather_prefs";
 const USER_ACCOUNT_KEY = "remindo_user_account";
 const PROFILE_IMAGE_KEY = "remindo_profile_image";
+const DROPBUY_KEY = "remindo_dropbuy_products_v1";
 
 declare global {
   interface Window {
@@ -39,6 +40,7 @@ declare global {
       stopSpeech(): void;
       getUserAccount?(): string;
       saveUserAccount?(raw: string): string;
+      fetchProductMetadata?(url: string, requestId: string): boolean;
     };
   }
 }
@@ -544,6 +546,53 @@ export const UserAccountStore = {
       localStorage.setItem(USER_ACCOUNT_KEY, serialized);
     }
     return record;
+  },
+};
+
+export interface DropbuyProduct {
+  id: string;
+  url: string;
+  title: string;
+  imageUrl?: string;
+  currentPrice?: string;
+  currency?: string;
+  targetPrice: string;
+  createdAt: number;
+}
+
+export const DropbuyStore = {
+  all(): DropbuyProduct[] {
+    const parsed = safeParse<DropbuyProduct[]>(
+      typeof localStorage !== "undefined" ? localStorage.getItem(DROPBUY_KEY) : null,
+      []
+    );
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item) =>
+      item &&
+      typeof item.id === "string" &&
+      typeof item.url === "string" &&
+      typeof item.title === "string" &&
+      typeof item.targetPrice === "string"
+    );
+  },
+
+  saveAll(items: DropbuyProduct[]): void {
+    if (typeof localStorage === "undefined") {
+      throw new Error("Local product storage is unavailable.");
+    }
+    localStorage.setItem(DROPBUY_KEY, JSON.stringify(items));
+  },
+
+  add(item: DropbuyProduct): DropbuyProduct[] {
+    const next = [item, ...this.all()];
+    this.saveAll(next);
+    return next;
+  },
+
+  delete(id: string): DropbuyProduct[] {
+    const next = this.all().filter((item) => item.id !== id);
+    this.saveAll(next);
+    return next;
   },
 };
 
