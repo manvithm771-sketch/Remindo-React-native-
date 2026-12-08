@@ -1017,6 +1017,7 @@ class MainActivity : Activity() {
             return DropbuyStore.replace(this@MainActivity, raw)
         }
 
+        @JavascriptInterface
         fun getUserAccount(): String {
             // Migrate the previous SharedPreferences account exactly once.
             if (!DurableJsonStore.exists(this@MainActivity, "user-account")) {
