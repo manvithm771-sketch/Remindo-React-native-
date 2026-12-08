@@ -72,7 +72,8 @@ export type ActiveScreen =
   | { kind: "settings-voice" }
   | { kind: "settings-faq" }
   | { kind: "settings-permissions" }
-  | { kind: "settings-feedback" };
+  | { kind: "settings-feedback" }
+  | { kind: "settings-privacy" };
 
 export interface IncomingCallPayload {
   id: string;
