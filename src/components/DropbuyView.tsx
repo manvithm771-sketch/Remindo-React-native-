@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, Link2, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { ChevronLeft, Link2, Plus, ShoppingBag, X } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 
@@ -292,14 +292,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                           </p>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={(event) => { event.stopPropagation(); handleDeleteProduct(product.id); }}
-                        aria-label={`Remove ${product.title}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#70401F] hover:bg-black/5"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
                     </div>
                   </article>
                 ))}
