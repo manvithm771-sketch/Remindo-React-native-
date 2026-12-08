@@ -52,7 +52,7 @@ export function SettingsInfoView({ page, onBack }: SettingsInfoViewProps) {
           <ArrowLeft className="h-6 w-6" />
         </button>
         <h1 className="text-center text-[25px] font-semibold tracking-tight">
-          {page === "voice" ? "Voice" : "Frequently Asked Questions"}
+          {page === "voice" ? "Voice" : "FAQ"}
         </h1>
       </header>
 
