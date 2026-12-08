@@ -82,7 +82,10 @@ export function BottomNav({ selectedTab, onSelectTab, onOpenSettings, settingsSe
       </nav>
       <button
         type="button"
-        onClick={onOpenSettings}
+        onClick={() => {
+          playNavTabSound("todo");
+          onOpenSettings();
+        }}
         aria-label="Open Settings"
         className={`pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border border-[#24140B] shadow-[0_8px_22px_rgba(36,20,11,0.22)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E3CEAE] ${settingsSelected ? "bg-[#E3CEAE] text-[#362013]" : "bg-[#362013] text-[#DFCAAF] hover:bg-[#493020]"}`}
       >
