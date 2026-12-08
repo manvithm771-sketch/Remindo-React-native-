@@ -63,6 +63,7 @@ function resolveTab(screen: ActiveScreen): TabId {
 export function App() {
   const [screen, setScreen] = useState<ActiveScreen>({ kind: "home" });
   const screenBeforeSettings = useRef<ActiveScreen>({ kind: "home" });
+  const [userAccount, setUserAccount] = useState(() => UserAccountStore.get());
 
   useEffect(() => {
     if (screen.kind !== "settings") return;
@@ -79,21 +80,22 @@ export function App() {
     // Keep the Android status-bar strip the same colour as the active page.
     // These are the actual top-edge colours of the mint pages; all other
     // Remindo screens use the app's tan background.
-    const statusBarColor =
-      screen.kind === "settings"
+    const statusBarColor = !userAccount
+      ? "#161E67"
+      : screen.kind === "settings"
         ? "#000000"
         : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
-        ? "#000000"
-        : screen.kind === "automation-editor"
-        ? "#D9F0E5"
-        : screen.kind === "weather-report"
-          ? "#F5FAF7"
-          : "#FADFB6";
+          ? "#000000"
+          : screen.kind === "automation-editor"
+            ? "#D9F0E5"
+            : screen.kind === "weather-report"
+              ? "#F5FAF7"
+              : "#FADFB6";
     window.RemindoNative.setStatusBarBackground(statusBarColor);
-  }, [screen]);
+  }, [screen, userAccount]);
 
 
-  const [userAccount, setUserAccount] = useState(() => UserAccountStore.get());
+
   const [permissionStatus, setPermissionStatus] = useState<RequiredPermissionStatus>(() => RequiredPermissionsStore.get());
   const refreshPermissionStatus = useCallback(() => {
     setPermissionStatus(RequiredPermissionsStore.get());
