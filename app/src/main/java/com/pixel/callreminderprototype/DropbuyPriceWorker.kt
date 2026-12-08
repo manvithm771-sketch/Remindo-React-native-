@@ -67,14 +67,21 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
                     return@forEach
                 }
 
+                val checkedAt = System.currentTimeMillis()
                 val reached = current <= target
-                // Save the one-shot alert state before requesting Telecom so
-                // overlapping workers cannot repeatedly call for the same item.
-                DropbuyStore.updateChecked(
-                    applicationContext, product.id, price.amount, System.currentTimeMillis(),
-                    null, reachedTarget = reached, currency = actualCurrency
-                )
-                if (reached) requestPriceDropAlert(product, price.amount, actualCurrency)
+                if (reached) {
+                    // Atomically claim the one-shot alert before asking Telecom.
+                    // A second worker will see the claimed state and skip the call.
+                    val claimed = DropbuyStore.claimTargetAlert(
+                        applicationContext, product.id, price.amount, actualCurrency, checkedAt
+                    )
+                    if (claimed) requestPriceDropAlert(product, price.amount, actualCurrency)
+                } else {
+                    DropbuyStore.updateChecked(
+                        applicationContext, product.id, price.amount, checkedAt,
+                        null, currency = actualCurrency
+                    )
+                }
             } catch (error: Exception) {
                 if (error is java.io.IOException || error is java.net.SocketTimeoutException) {
                     transientFailures++
