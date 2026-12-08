@@ -19,28 +19,7 @@ interface SettingsViewProps {
 }
 
 function ProfileIllustration() {
-  return (
-    <svg viewBox="0 0 160 160" role="img" aria-label="Default profile avatar" className="h-full w-full">
-      <circle cx="80" cy="80" r="80" fill="#12B8D6" />
-      <path d="M20 160c8-34 29-49 60-49s52 15 60 49" fill="#F4C400" />
-      <path d="M49 73c-5-25 6-48 31-51 27-3 40 18 34 51l-7 25H56z" fill="#E8A77F" />
-      <path d="M51 72c-8-20-1-46 19-55 19-9 44-2 52 18 4 10 3 23 0 36-3-20-15-32-34-34-17-2-29 8-37 35" fill="#E9B38E" />
-      <path d="M47 76c-5-7-11-5-10 5 1 8 6 14 12 13M113 76c5-7 11-5 10 5-1 8-6 14-12 13" fill="#E8A77F" />
-      <path d="M55 92c3 23 15 34 25 34s23-11 26-34l-3-15H58z" fill="#F0B58E" />
-      <path d="M50 89c3 19 14 34 30 37 18 3 31-15 34-36-5 7-12 10-20 9-7 0-12-4-15-8-5 5-12 8-20 7-4 0-7-3-9-9" fill="#593326" />
-      <path d="M57 65c6-5 14-5 20-1M87 64c7-5 15-4 20 1" fill="none" stroke="#75442F" strokeWidth="3" strokeLinecap="round" />
-      <ellipse cx="68" cy="77" rx="3" ry="4" fill="#33251F" />
-      <ellipse cx="96" cy="77" rx="3" ry="4" fill="#33251F" />
-      <path d="M79 79l-3 14 7 2" fill="none" stroke="#C77D61" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M70 101c7 5 16 5 23-1" fill="none" stroke="#8D3D31" strokeWidth="3" strokeLinecap="round" />
-      <path d="M50 71c7-7 17-8 26-4M86 67c9-5 18-3 24 3" fill="none" stroke="#292522" strokeWidth="3" strokeLinecap="round" />
-      <g fill="none" stroke="#292522" strokeWidth="3">
-        <rect x="54" y="68" width="27" height="21" rx="8" />
-        <rect x="84" y="68" width="27" height="21" rx="8" />
-        <path d="M81 77h3M54 75l-6-2M111 75l6-2" />
-      </g>
-    </svg>
-  );
+  return <img src="/profile-default.svg" alt="Default profile avatar" className="h-full w-full object-cover" />;
 }
 
 function resizeProfileImage(file: File): Promise<string> {
