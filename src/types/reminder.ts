@@ -57,6 +57,7 @@ export type ActiveScreen =
   | { kind: "editor"; item: ReminderItem | null }
   | { kind: "automation" }
   | { kind: "weather-report" }
+  | { kind: "dropbuy" }
   | { kind: "add-weather"; item?: AutomationItem | null }
   | { kind: "automation-editor"; presetKind: "tablets" | "auto" | "hydration" }
   | {
