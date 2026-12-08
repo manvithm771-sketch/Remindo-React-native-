@@ -359,9 +359,11 @@ export function AutomationView({
         <button
           type="button"
           onClick={onOpenDropbuy}
-          className="flex h-[156px] w-full items-start gap-4 rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-4 py-4 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
+          className="flex h-[156px] w-full flex-col items-start gap-2 rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-4 py-3 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
         >
-          <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center">
+          <h2 className="w-full text-left text-[16px] font-semibold text-[#181411]">Dropbuy</h2>
+          <div className="flex min-h-0 w-full flex-1 items-center gap-4">
+            <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center">
             <svg
               viewBox="0 0 96 88"
               role="img"
@@ -395,11 +397,11 @@ export function AutomationView({
               <path d="M52 52l5 5 9-11" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
             </svg>
           </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-[16px] font-semibold text-[#181411]">Dropbuy</h2>
-            <p className="mt-1 text-[12px] leading-snug text-[#181411]">
+            <div className="min-w-0 flex-1">
+            <p className="text-[12px] leading-snug text-[#181411]">
               Add a product and set your target price. When the price drops to your target, Remindo will remind you.
             </p>
+            </div>
           </div>
         </button>
 
