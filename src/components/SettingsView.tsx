@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import {
   Camera,
   ChevronRight,
@@ -92,7 +93,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast }: SettingsVi
     setIsEditorOpen(true);
   };
 
-  const handlePhotoSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoSelected = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
