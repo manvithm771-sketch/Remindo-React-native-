@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ExternalLink, Link2, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
@@ -91,6 +91,21 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [targetPrice, setTargetPrice] = useState("");
   const [metadataNotice, setMetadataNotice] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    const refreshProducts = () => setProducts(DropbuyStore.all());
+    window.addEventListener("focus", refreshProducts);
+    window.addEventListener("pageshow", refreshProducts);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") refreshProducts();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      window.removeEventListener("focus", refreshProducts);
+      window.removeEventListener("pageshow", refreshProducts);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
 
   const handleConfirmLink = async () => {
     const rawLink = productLink.trim();
@@ -311,9 +326,29 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
-                    <p className="mt-3 border-t border-[#D8B98F] pt-2 text-[11px] font-medium text-[#795C3F]">
-                      Saved on this device · Automatic price checks are not active yet
-                    </p>
+                    <div className="mt-3 border-t border-[#D8B98F] pt-2">
+                      {product.alerted ? (
+                        <p className="text-[11px] font-semibold text-[#28623C]">
+                          Target reached · Reminder call requested
+                        </p>
+                      ) : (
+                        <p className="text-[11px] font-medium text-[#795C3F]">
+                          {product.lastCheckedAt
+                            ? `Last checked: ${new Date(product.lastCheckedAt).toLocaleString()}`
+                            : "Waiting for first price check"}
+                        </p>
+                      )}
+                      {product.lastCheckError && !product.alerted && (
+                        <p className="mt-1 text-[11px] leading-snug text-[#A33B26]">
+                          {product.lastCheckError}
+                        </p>
+                      )}
+                      {!product.alerted && (
+                        <p className="mt-1 text-[10px] leading-snug text-[#795C3F]">
+                          Checks approximately every 6 hours when internet is available. Android may delay checks.
+                        </p>
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>
