@@ -1111,6 +1111,7 @@ class MainActivity : Activity() {
                     put("currentPrice", item.currentPrice)
                     put("currency", item.currency)
                     put("targetPrice", item.targetPrice)
+                    put("checkIntervalMinutes", item.checkIntervalMinutes)
                     put("createdAt", item.createdAt)
                     put("lastCheckedAt", item.lastCheckedAt)
                     put("alerted", item.alerted)
