@@ -210,9 +210,9 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               type="button"
               aria-label="Add Dropbuy"
               onClick={() => { setProductLink(""); setMetadataNotice(""); setLinkDialogOpen(true); }}
-              className="absolute right-5 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#471700] bg-[#FEEBCC] text-[#471700] shadow-[2px_2px_0_#471700] transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
+              className="absolute right-5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#B95B1F] text-white shadow-xs transition-transform duration-150 hover:opacity-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#19191D]"
             >
-              <Plus className="h-5 w-5" />
+              <Plus className="h-6 w-6 stroke-[2.5]" />
             </button>
           )}
         </header>
