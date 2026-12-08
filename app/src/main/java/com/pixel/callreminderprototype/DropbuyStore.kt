@@ -104,7 +104,7 @@ object DropbuyStore {
             val uniqueIds = normalized.map { it.id }.toSet()
             require(uniqueIds.size == normalized.size) { "Duplicate product IDs are not allowed." }
             save(context, normalized)
-            schedule(context, normalized.isNotEmpty())
+            schedule(context, normalized.isNotEmpty(), runImmediately = true)
             JSONArray().apply { normalized.forEach { put(it.toJson()) } }.toString()
         } catch (error: Exception) {
             JSONObject().put("error", error.message ?: "Unable to save Dropbuy products").toString()
@@ -115,6 +115,28 @@ object DropbuyStore {
         val array = JSONArray()
         items.forEach { array.put(it.toJson()) }
         DurableJsonStore.write(context, DATA_FILE, array.toString())
+    }
+
+    @Synchronized
+    fun claimTargetAlert(
+        context: Context,
+        id: String,
+        currentPrice: String,
+        currency: String,
+        checkedAt: Long
+    ): Boolean {
+        val items = all(context)
+        val index = items.indexOfFirst { it.id == id }
+        if (index < 0 || items[index].alerted) return false
+        items[index] = items[index].copy(
+            currentPrice = currentPrice,
+            currency = currency.takeIf { it.isNotBlank() } ?: items[index].currency,
+            lastCheckedAt = checkedAt,
+            alerted = true,
+            lastCheckError = ""
+        )
+        save(context, items)
+        return true
     }
 
     fun updateChecked(
@@ -143,10 +165,10 @@ object DropbuyStore {
     }
 
     fun scheduleAll(context: Context) {
-        schedule(context, all(context).isNotEmpty())
+        schedule(context, all(context).isNotEmpty(), runImmediately = false)
     }
 
-    private fun schedule(context: Context, hasProducts: Boolean) {
+    private fun schedule(context: Context, hasProducts: Boolean, runImmediately: Boolean) {
         val workManager = WorkManager.getInstance(context.applicationContext)
         if (!hasProducts) {
             workManager.cancelUniqueWork(UNIQUE_INITIAL_WORK)
@@ -167,10 +189,12 @@ object DropbuyStore {
             ExistingPeriodicWorkPolicy.KEEP,
             periodic
         )
-        val initial = OneTimeWorkRequestBuilder<DropbuyPriceWorker>()
-            .setConstraints(constraints)
-            .build()
-        workManager.enqueueUniqueWork(UNIQUE_INITIAL_WORK, ExistingWorkPolicy.REPLACE, initial)
+        if (runImmediately) {
+            val initial = OneTimeWorkRequestBuilder<DropbuyPriceWorker>()
+                .setConstraints(constraints)
+                .build()
+            workManager.enqueueUniqueWork(UNIQUE_INITIAL_WORK, ExistingWorkPolicy.REPLACE, initial)
+        }
     }
 
     private fun isValidProductUrl(raw: String): Boolean {
