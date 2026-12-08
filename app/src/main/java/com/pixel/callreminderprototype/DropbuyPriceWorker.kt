@@ -72,11 +72,13 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
                 // overlapping workers cannot repeatedly call for the same item.
                 DropbuyStore.updateChecked(
                     applicationContext, product.id, price.amount, System.currentTimeMillis(),
-                    null, reachedTarget = reached
+                    null, reachedTarget = reached, currency = actualCurrency
                 )
                 if (reached) requestPriceDropAlert(product, price.amount, actualCurrency)
             } catch (error: Exception) {
-                transientFailures++
+                if (error is java.io.IOException || error is java.net.SocketTimeoutException) {
+                    transientFailures++
+                }
                 Log.w(TAG, "Price check failed for product id=" + product.id, error)
                 DropbuyStore.updateChecked(
                     applicationContext, product.id, null, System.currentTimeMillis(),
