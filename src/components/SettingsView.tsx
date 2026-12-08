@@ -126,7 +126,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice,
     <main className="min-h-screen w-full bg-black px-4 pb-10 pt-[env(safe-area-inset-top)] text-white">
       <h1 className="text-center text-[27px] font-semibold tracking-tight">Settings</h1>
 
-      <section className="mt-[88px] flex flex-col items-center text-center" aria-label="User profile">
+      <section className="mt-[36px] flex flex-col items-center text-center" aria-label="User profile">
         <div className="h-[132px] w-[132px] overflow-hidden rounded-full bg-[#12B8D6] shadow-[0_8px_28px_rgba(0,0,0,0.25)]">
           {profileImage ? (
             <img src={profileImage} alt="Your profile" className="h-full w-full object-cover" />
@@ -153,7 +153,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice,
       </section>
 
       <section
-        className="mt-[54px] overflow-hidden rounded-[25px] border border-[#343437] bg-[#1C1C1E]"
+        className="mt-[32px] overflow-hidden rounded-[25px] border border-[#343437] bg-[#1C1C1E]"
         aria-label="Settings options"
       >
         {rows.map(({ label, Icon }, index) => (
