@@ -8,6 +8,7 @@ import {
   Mic,
   Pencil,
   ShieldCheck,
+  MessageSquarePlus,
   X,
 } from "lucide-react";
 import type { UserAccount } from "../types/reminder";
@@ -20,6 +21,7 @@ interface SettingsViewProps {
   onOpenVoice: () => void;
   onOpenFaq: () => void;
   onOpenPermissions: () => void;
+  onOpenFeedback: () => void;
 }
 
 function ProfileIllustration() {
@@ -55,7 +57,7 @@ function resizeProfileImage(file: File): Promise<string> {
   });
 }
 
-export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice, onOpenFaq, onOpenPermissions }: SettingsViewProps) {
+export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice, onOpenFaq, onOpenPermissions, onOpenFeedback }: SettingsViewProps) {
   const displayName = userAccount.firstName.trim() || "Remindo user";
   const [profileImage, setProfileImage] = useState<string | null>(() => ProfileImageStore.get());
   const [isEditorOpen, setIsEditorOpen] = useState(false);
@@ -68,6 +70,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice,
     { label: "Voice", Icon: Mic },
     { label: "FAQ", Icon: CircleHelp },
     { label: "Permissions", Icon: ShieldCheck },
+    { label: "Feature Request & Issue", Icon: MessageSquarePlus },
     { label: "User policy", Icon: LockKeyhole },
   ];
 
@@ -156,7 +159,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice,
           <button
             key={label}
             type="button"
-            onClick={label === "Voice" ? onOpenVoice : label === "FAQ" ? onOpenFaq : label === "Permissions" ? onOpenPermissions : () => onToast("User policy is coming soon.")}
+            onClick={label === "Voice" ? onOpenVoice : label === "FAQ" ? onOpenFaq : label === "Permissions" ? onOpenPermissions : label === "Feature Request & Issue" ? onOpenFeedback : () => onToast("User policy is coming soon.")}
             className={`flex min-h-[64px] w-full items-center justify-between px-5 text-left transition-colors hover:bg-[#29292C] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white ${index < rows.length - 1 ? "border-b border-[#39393C]" : ""}`}
           >
             <span className="flex items-center gap-3.5">
