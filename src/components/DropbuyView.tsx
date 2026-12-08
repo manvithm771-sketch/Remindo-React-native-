@@ -187,7 +187,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
 
   return (
-    <div className="dropbuy-silent-universe flex min-h-screen flex-col text-[#1E2523]">
+    <div className={`${selectedProduct ? "dropbuy-product-details-background" : "dropbuy-silent-universe"} flex min-h-screen flex-col text-[#1E2523]`}>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
         <header className="relative flex items-center justify-center px-5 pt-6 pb-4">
           <button
