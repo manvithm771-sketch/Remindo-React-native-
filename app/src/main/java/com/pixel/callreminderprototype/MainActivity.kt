@@ -262,14 +262,27 @@ class MainActivity : Activity() {
     private fun fetchCurrentCity() {
         try {
             val manager = getSystemService(LocationManager::class.java)
-            val provider = manager.getBestProvider(Criteria().apply {
-                accuracy = Criteria.ACCURACY_COARSE
-                isCostAllowed = false
-            }, true) ?: manager.getProviders(true).firstOrNull()
+            val fineGranted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            val criteria = Criteria().apply {
+                accuracy = if (fineGranted) Criteria.ACCURACY_FINE else Criteria.ACCURACY_COARSE
+                isCostAllowed = true
+            }
+            val preferredProvider = if (fineGranted) {
+                LocationManager.GPS_PROVIDER
+            } else {
+                LocationManager.NETWORK_PROVIDER
+            }
+            val provider = if (manager.isProviderEnabled(preferredProvider)) {
+                preferredProvider
+            } else {
+                manager.getBestProvider(criteria, true)
+            }
             if (provider == null) {
                 dispatchCityError("Turn on device location and try again.")
                 return
             }
+
             val listener = object : LocationListener {
                 override fun onLocationChanged(location: Location) {
                     try { manager.removeUpdates(this) } catch (_: Exception) {}
@@ -277,33 +290,31 @@ class MainActivity : Activity() {
                         try {
                             val addresses = Geocoder(this@MainActivity, Locale.getDefault())
                                 .getFromLocation(location.latitude, location.longitude, 1)
-                            val address = addresses?.firstOrNull()
-                            // Prefer the district (subAdminArea) so the City box
-                            // is populated with the detected district name.
-                            val city = address?.subAdminArea
-                                ?: address?.locality
-                                ?: address?.subLocality
-                                ?: address?.adminArea
+                            val district = addresses?.firstOrNull()?.subAdminArea?.trim()
                             runOnUiThread {
-                                if (!city.isNullOrBlank()) dispatchDetectedCity(city)
-                                else dispatchCityError("Could not identify the city. Please enter it manually.")
+                                if (!district.isNullOrBlank()) {
+                                    dispatchDetectedCity(district)
+                                } else {
+                                    dispatchCityError("Your district could not be identified from this location. Please enter your district manually.")
+                                }
                             }
                         } catch (_: Exception) {
                             runOnUiThread {
-                                dispatchCityError("Could not identify the city. Please enter it manually.")
+                                dispatchCityError("Your district could not be identified. Please enter it manually.")
                             }
                         }
                     }.start()
                 }
+
                 override fun onProviderDisabled(providerName: String) {
                     dispatchCityError("Turn on device location and try again.")
                 }
             }
             manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
         } catch (_: SecurityException) {
-            dispatchCityError("Location permission is required to detect your city.")
+            dispatchCityError("Location permission is required to detect your district.")
         } catch (_: Exception) {
-            dispatchCityError("Unable to detect your location. Please enter your city manually.")
+            dispatchCityError("Unable to detect your district. Please enter it manually.")
         }
     }
 
@@ -323,9 +334,9 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 913 || requestCode == 914) notifyPermissionStatusChanged()
         if (requestCode == 915) {
-            val granted = grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+            val granted = grantResults.any { it == android.content.pm.PackageManager.PERMISSION_GRANTED }
             if (granted && waitingForCityPermission) fetchCurrentCity()
-            else dispatchCityError("Location permission was not granted. You can enter your city manually.")
+            else dispatchCityError("Location permission was not granted. You can enter your district manually.")
             waitingForCityPermission = false
         }
     }
@@ -513,13 +524,15 @@ class MainActivity : Activity() {
         fun requestCityLocation(): Boolean {
             runOnUiThread {
                 val coarse = android.Manifest.permission.ACCESS_COARSE_LOCATION
+                val fine = android.Manifest.permission.ACCESS_FINE_LOCATION
                 val hasLocationPermission =
-                    checkSelfPermission(coarse) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    checkSelfPermission(coarse) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+                    checkSelfPermission(fine) == android.content.pm.PackageManager.PERMISSION_GRANTED
                 if (hasLocationPermission) {
                     fetchCurrentCity()
                 } else {
                     waitingForCityPermission = true
-                    requestPermissions(arrayOf(coarse), 915)
+                    requestPermissions(arrayOf(coarse, fine), 915)
                 }
             }
             return true
