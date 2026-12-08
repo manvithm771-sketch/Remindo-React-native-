@@ -362,11 +362,38 @@ export function AutomationView({
           className="flex h-[156px] w-full items-start gap-4 rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-4 py-4 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
         >
           <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center">
-            <img
-              src="./automation-assets/hydration-drop.png"
-              alt=""
-              className="max-h-[72px] w-auto object-contain"
-            />
+            <svg
+              viewBox="0 0 96 88"
+              role="img"
+              aria-label="Colourful shopping bags"
+              className="h-[72px] w-[76px] overflow-visible"
+            >
+              <defs>
+                <linearGradient id="dropbuyBagCoral" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#FF9A62" />
+                  <stop offset="100%" stopColor="#F04D48" />
+                </linearGradient>
+                <linearGradient id="dropbuyBagYellow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#FFE879" />
+                  <stop offset="100%" stopColor="#F5AE32" />
+                </linearGradient>
+                <linearGradient id="dropbuyBagTeal" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#75E1C0" />
+                  <stop offset="100%" stopColor="#20A98E" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="49" cy="79" rx="39" ry="5" fill="#8A674B" opacity=".18" />
+              <path d="M9 30h36l4 43H13z" fill="url(#dropbuyBagCoral)" />
+              <path d="M17 31c0-12 4-19 10-19s10 7 10 19" fill="none" stroke="#C83D42" strokeWidth="4.5" strokeLinecap="round" />
+              <path d="M14 35h4v33h-4z" fill="#FFFFFF" opacity=".18" />
+              <path d="M34 30h42l5 45H30z" fill="url(#dropbuyBagTeal)" />
+              <path d="M42 31c0-14 5-22 13-22s13 8 13 22" fill="none" stroke="#168B79" strokeWidth="4.5" strokeLinecap="round" />
+              <path d="M36 37h4v32h-4z" fill="#FFFFFF" opacity=".22" />
+              <path d="M28 42h42l3 32H25z" fill="url(#dropbuyBagYellow)" stroke="#E7A12B" strokeWidth="1" />
+              <path d="M37 43c0-11 4-17 12-17s12 6 12 17" fill="none" stroke="#D99A27" strokeWidth="4" strokeLinecap="round" />
+              <path d="M32 47h4v22h-4z" fill="#FFFFFF" opacity=".28" />
+              <path d="M52 52l5 5 9-11" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
+            </svg>
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-[16px] font-semibold text-[#181411]">Dropbuy</h2>
