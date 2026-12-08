@@ -38,6 +38,7 @@ import { UserAccountStore } from "./services/storage";
 import { PermissionsOnboardingView } from "./components/PermissionsOnboardingView";
 import { SettingsView } from "./components/SettingsView";
 import { SettingsInfoView } from "./components/SettingsInfoView";
+import { SettingsPermissionsView } from "./components/SettingsPermissionsView";
 
 function resolveTab(screen: ActiveScreen): TabId {
   if (
@@ -83,7 +84,7 @@ export function App() {
     // Remindo screens use the app's tan background.
     const statusBarColor = !userAccount
       ? "#161E67"
-      : screen.kind === "settings" || screen.kind === "settings-voice" || screen.kind === "settings-faq"
+      : screen.kind === "settings" || screen.kind === "settings-voice" || screen.kind === "settings-faq" || screen.kind === "settings-permissions"
         ? "#000000"
         : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
           ? "#000000"
@@ -258,12 +259,21 @@ export function App() {
           onToast={showToast}
           onOpenVoice={() => setScreen({ kind: "settings-voice" })}
           onOpenFaq={() => setScreen({ kind: "settings-faq" })}
+          onOpenPermissions={() => setScreen({ kind: "settings-permissions" })}
         />
       )}
 
       {(screen.kind === "settings-voice" || screen.kind === "settings-faq") && (
         <SettingsInfoView
           page={screen.kind === "settings-voice" ? "voice" : "faq"}
+          onBack={() => setScreen({ kind: "settings" })}
+        />
+      )}
+
+      {screen.kind === "settings-permissions" && (
+        <SettingsPermissionsView
+          status={permissionStatus}
+          onRefresh={refreshPermissionStatus}
           onBack={() => setScreen({ kind: "settings" })}
         />
       )}
