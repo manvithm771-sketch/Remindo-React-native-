@@ -16,14 +16,14 @@ const permissionItems = [
   {
     id: "notifications" as const,
     title: "Notifications",
-    purpose: "Used to display reminder notifications on your device.",
+    purpose: "Used to send reminder and To do notifications.",
     action: () => RequiredPermissionsStore.requestNotifications(),
     actionLabel: "Allow notifications",
   },
   {
     id: "exactAlarms" as const,
     title: "Alarms & reminders",
-    purpose: "Needed for time-accurate reminder scheduling.",
+    purpose: "Needed for accurate reminder scheduling time.",
     action: () => RequiredPermissionsStore.openExactAlarmSettings(),
     actionLabel: "Open alarm settings",
   },
@@ -37,7 +37,7 @@ const permissionItems = [
   {
     id: "callingAccount" as const,
     title: "Reminder calling account",
-    purpose: "Required for Remindo's reminder-call experience. This is enabled from Android Calling Accounts settings.",
+    purpose: "Required for Remindo's reminder-call. This is enabled from Android Calling Accounts.",
     action: () => RequiredPermissionsStore.openCallingAccountSetup(),
     actionLabel: "Open calling account settings",
   },
