@@ -519,13 +519,13 @@ export function App() {
 
       {showBottomNav && (
         <BottomNav
-          selectedTab={screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy" ? null : selectedTab}
+          selectedTab={screen.kind === "settings" ? null : selectedTab}
           onSelectTab={handleSelectTab}
           onOpenSettings={() => {
             screenBeforeSettings.current = screen;
             setScreen({ kind: "settings" });
           }}
-          settingsSelected={screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy"}
+          settingsSelected={screen.kind === "settings"}
         />
       )}
 
