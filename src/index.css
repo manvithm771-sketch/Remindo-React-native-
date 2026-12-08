@@ -26,11 +26,8 @@
 
 /* Soft Sage Mist background shared by Weather, Auto, Hydration and Tablet pages. */
 .automation-sage-mist {
-  background-color: #EEF4EE;
-  background-image:
-    radial-gradient(ellipse at 12% 8%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 48%),
-    radial-gradient(ellipse at 88% 92%, rgba(198, 218, 201, 0.42) 0%, rgba(198, 218, 201, 0) 52%),
-    linear-gradient(145deg, #F8FAF7 0%, #EEF4EE 52%, #E5EEE6 100%);
+  background-color: #CFF1D8;
+  background-image: none;
 }
 
 .no-scrollbar {
