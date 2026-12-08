@@ -24,6 +24,7 @@ import { RemindersListView } from "./components/RemindersListView";
 import { ReminderDetailView } from "./components/ReminderDetailView";
 import { ReminderEditorView } from "./components/ReminderEditorView";
 import { AutomationView } from "./components/AutomationView";
+import { DropbuyView } from "./components/DropbuyView";
 import { AutomationEditorView } from "./components/AutomationEditorView";
 import { AutomationItemEditorView } from "./components/AutomationItemEditorView";
 import { WeatherReportView } from "./components/WeatherReportView";
@@ -55,6 +56,7 @@ function resolveTab(screen: ActiveScreen): TabId {
   if (
     screen.kind === "automation" ||
     screen.kind === "weather-report" ||
+    screen.kind === "dropbuy" ||
     screen.kind === "add-weather" ||
     screen.kind === "automation-editor" ||
     screen.kind === "automation-item-editor"
@@ -202,6 +204,7 @@ export function App() {
     screen.kind !== "editor" &&
     screen.kind !== "detail" &&
     screen.kind !== "weather-report" &&
+    screen.kind !== "dropbuy" &&
     screen.kind !== "add-weather" &&
     screen.kind !== "automation-editor" &&
     screen.kind !== "automation-item-editor" &&
@@ -413,7 +416,12 @@ export function App() {
             setScreen({ kind: "automation-editor", presetKind })
           }
           onOpenWeather={() => setScreen({ kind: "weather-report" })}
+          onOpenDropbuy={() => setScreen({ kind: "dropbuy" })}
         />
+      )}
+
+      {screen.kind === "dropbuy" && (
+        <DropbuyView onBack={() => setScreen({ kind: "automation" })} />
       )}
 
       {screen.kind === "weather-report" && (
