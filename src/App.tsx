@@ -186,7 +186,10 @@ export function App() {
     onTriggerCall: handleTriggerCall,
   });
 
-  const selectedTab = resolveTab(screen);
+  const selectedTab =
+    screen.kind === "settings"
+      ? resolveTab(screenBeforeSettings.current)
+      : resolveTab(screen);
   const showBottomNav =
     screen.kind !== "reminders-calendar" &&
     screen.kind !== "todo-editor" &&
@@ -197,8 +200,7 @@ export function App() {
     screen.kind !== "weather-report" &&
     screen.kind !== "add-weather" &&
     screen.kind !== "automation-editor" &&
-    screen.kind !== "automation-item-editor" &&
-    screen.kind !== "settings";
+    screen.kind !== "automation-item-editor";
 
   const handleSelectTab = (tab: TabId) => {
     if (tab === "reminder") setScreen({ kind: "home" });
