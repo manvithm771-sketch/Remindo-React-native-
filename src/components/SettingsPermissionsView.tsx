@@ -97,14 +97,16 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
                       <p className="text-[12px] font-semibold text-[#E3CEAE]">Why Remindo needs it</p>
                       <p className="mt-1 text-[12px] leading-5 text-[#B8B8BD]">{item.purpose}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={item.action}
-                      className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#E3CEAE] px-4 text-[13px] font-semibold text-[#362013] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                    >
-                      {granted ? "Manage setting" : item.actionLabel}
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
+                    {!granted && (
+                      <button
+                        type="button"
+                        onClick={item.action}
+                        className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#E3CEAE] px-4 text-[13px] font-semibold text-[#362013] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      >
+                        {item.actionLabel}
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
