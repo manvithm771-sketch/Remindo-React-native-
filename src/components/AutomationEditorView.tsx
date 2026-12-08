@@ -69,7 +69,7 @@ export function AutomationEditorView({
           <button
             type="button"
             onClick={onAddItem}
-            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[24px] bg-[#4F9878] px-5 py-3 text-[15px] font-semibold text-white shadow-[0_5px_16px_rgba(54,116,85,0.18)] transition-colors hover:bg-[#438568] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2523]"
+            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[24px] bg-[#F97316] px-5 py-3 text-[15px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2523]"
           >
             <Plus className="h-5 w-5 stroke-[2.5]" />
             <span>
