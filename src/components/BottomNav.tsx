@@ -1,13 +1,14 @@
-import { AlarmClock, ListTodo } from "lucide-react";
+import { AlarmClock, ListTodo, Settings } from "lucide-react";
 import type { TabId } from "../types/reminder";
 import { playNavTabSound } from "../services/soundEffects";
 
 interface BottomNavProps {
   selectedTab: TabId;
   onSelectTab: (tab: TabId) => void;
+  onOpenSettings: () => void;
 }
 
-export function BottomNav({ selectedTab, onSelectTab }: BottomNavProps) {
+export function BottomNav({ selectedTab, onSelectTab, onOpenSettings }: BottomNavProps) {
   const tabs: Array<{ id: TabId; label: string }> = [
     { id: "reminder", label: "Reminder" },
     { id: "automation", label: "Automation" },
@@ -15,10 +16,10 @@ export function BottomNav({ selectedTab, onSelectTab }: BottomNavProps) {
   ];
 
   return (
-    <div className="pointer-events-none fixed bottom-4 left-0 right-0 z-30 flex justify-center px-5">
+    <div className="pointer-events-none fixed bottom-4 left-0 right-0 z-30 flex items-center justify-center gap-2.5 px-4">
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto grid w-full max-w-[356px] grid-cols-3 items-center rounded-full border border-[#24140B] bg-[#362013] p-1 shadow-[0_8px_22px_rgba(36,20,11,0.22)]"
+        className="pointer-events-auto grid min-w-0 w-full max-w-[356px] flex-1 grid-cols-3 items-center rounded-full border border-[#24140B] bg-[#362013] p-1 shadow-[0_8px_22px_rgba(36,20,11,0.22)]"
       >
         {tabs.map((tab) => {
           const selected = selectedTab === tab.id;
@@ -78,6 +79,14 @@ export function BottomNav({ selectedTab, onSelectTab }: BottomNavProps) {
           );
         })}
       </nav>
+      <button
+        type="button"
+        onClick={onOpenSettings}
+        aria-label="Open Settings"
+        className="pointer-events-auto flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full border border-[#24140B] bg-[#362013] text-[#DFCAAF] shadow-[0_8px_22px_rgba(36,20,11,0.22)] transition-colors hover:bg-[#493020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E3CEAE]"
+      >
+        <Settings className="h-[23px] w-[23px]" strokeWidth={1.9} />
+      </button>
     </div>
   );
 }
