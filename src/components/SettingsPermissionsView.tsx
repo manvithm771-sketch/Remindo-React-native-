@@ -1,12 +1,8 @@
 import { useEffect } from "react";
 import {
   ArrowLeft,
-  Bell,
   CheckCircle2,
   ChevronRight,
-  Clock3,
-  Phone,
-  PhoneCall,
 } from "lucide-react";
 import type { RequiredPermissionStatus } from "../services/storage";
 import { RequiredPermissionsStore } from "../services/storage";
@@ -23,7 +19,6 @@ const permissionItems = [
     title: "Notifications",
     description: "Allows Remindo to show reminder alerts and notifications so you can see when a scheduled reminder is due.",
     purpose: "Used to display reminder notifications on your device.",
-    Icon: Bell,
     action: () => RequiredPermissionsStore.requestNotifications(),
     actionLabel: "Allow notifications",
   },
@@ -32,7 +27,6 @@ const permissionItems = [
     title: "Alarms & reminders",
     description: "Allows Remindo to schedule reminders at the exact times you choose, rather than relying on delayed background updates.",
     purpose: "Needed for time-accurate reminder scheduling.",
-    Icon: Clock3,
     action: () => RequiredPermissionsStore.openExactAlarmSettings(),
     actionLabel: "Open alarm settings",
   },
@@ -41,7 +35,6 @@ const permissionItems = [
     title: "Phone status",
     description: "Android requires this access for Remindo to check whether its reminder-calling account is enabled.",
     purpose: "Used only for that calling-account availability check. Remindo does not use this permission to read your call history or contacts.",
-    Icon: Phone,
     action: () => RequiredPermissionsStore.requestPhoneStatePermission(),
     actionLabel: "Allow phone status",
   },
@@ -50,7 +43,6 @@ const permissionItems = [
     title: "Reminder calling account",
     description: "Lets Android present a scheduled Remindo reminder using the system incoming-call interface.",
     purpose: "Required for Remindo's reminder-call experience. This is enabled from Android Calling Accounts settings.",
-    Icon: PhoneCall,
     action: () => RequiredPermissionsStore.openCallingAccountSetup(),
     actionLabel: "Open calling account settings",
   },
@@ -89,13 +81,9 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
         <div className="space-y-3">
           {permissionItems.map((item, index) => {
             const granted = status[item.id];
-            const Icon = item.Icon;
             return (
               <article key={item.id} className="overflow-hidden rounded-[20px] border border-[#343437] bg-[#1C1C1E]">
-                <div className="flex items-start gap-3 p-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#303034] text-[#E3CEAE]">
-                    <Icon className="h-5 w-5" />
-                  </div>
+                <div className="flex items-start p-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-[16px] font-semibold">{index + 1}. {item.title}</h3>
