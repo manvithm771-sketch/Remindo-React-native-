@@ -41,6 +41,11 @@
 
 
 /* Dropbuy-only Silent Universe background: sparse, randomly spaced white stars. */
+.dropbuy-product-details-background {
+  background-color: #FADFB6;
+  background-image: none;
+}
+
 .dropbuy-silent-universe {
   background-color: #CFF1D8;
   background-image: none;
