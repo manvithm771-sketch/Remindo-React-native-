@@ -10,6 +10,7 @@ interface SwipeRightButtonProps {
   knobColorClass?: string;
   delayMs?: number;
   onComplete: () => void;
+  onBeforeComplete?: () => boolean;
 }
 
 export function SwipeRightButton({
@@ -20,12 +21,14 @@ export function SwipeRightButton({
   knobColorClass = "text-[#F97316]",
   delayMs = 150,
   onComplete,
+  onBeforeComplete,
 }: SwipeRightButtonProps) {
   const sliderTrackRef = useRef<HTMLDivElement | null>(null);
   const startClientXRef = useRef(0);
   const startDragXRef = useRef(0);
   const completionTimerRef = useRef<number | null>(null);
   const onCompleteRef = useRef(onComplete);
+  const onBeforeCompleteRef = useRef(onBeforeComplete);
 
   const [dragX, setDragX] = useState(0);
   const [dragProgress, setDragProgress] = useState(0);
@@ -39,7 +42,8 @@ export function SwipeRightButton({
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
-  }, [onComplete]);
+    onBeforeCompleteRef.current = onBeforeComplete;
+  }, [onComplete, onBeforeComplete]);
 
   useEffect(() => {
     return () => {
@@ -56,6 +60,12 @@ export function SwipeRightButton({
 
   const triggerSlideComplete = (maxDragX: number) => {
     if (slideStatus !== "idle") return;
+    if (onBeforeCompleteRef.current && !onBeforeCompleteRef.current()) {
+      setIsDragging(false);
+      setDragX(0);
+      setDragProgress(0);
+      return;
+    }
     setIsDragging(false);
     setDragX(maxDragX);
     setDragProgress(1);
