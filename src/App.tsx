@@ -466,6 +466,7 @@ export function App() {
             screenBeforeSettings.current = screen;
             setScreen({ kind: "settings" });
           }}
+          settingsSelected={screen.kind === "settings"}
         />
       )}
 
