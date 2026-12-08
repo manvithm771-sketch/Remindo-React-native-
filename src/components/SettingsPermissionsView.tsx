@@ -86,7 +86,6 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
                         {granted ? "Enabled" : "Not enabled"}
                       </span>
                     </div>
-                    <p className="mt-2 text-[13px] leading-5 text-[#C1C1C6]">{item.description}</p>
                     <div className="mt-3 rounded-[14px] border border-[#48484B] bg-[#29292C] px-4 py-3">
                       <p className="text-[13px] font-semibold text-[#E3CEAE]">Why Remindo needs this permission</p>
                       <p className="mt-1.5 text-[13px] leading-[21px] text-[#E4E4E7]">{item.purpose}</p>
