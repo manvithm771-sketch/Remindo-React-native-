@@ -63,7 +63,7 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
   }, [onRefresh]);
 
   return (
-    <main className="min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+12px)] text-white">
+    <main className="relative -top-6 min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+12px)] text-white">
       <header className="relative flex min-h-12 items-center justify-center">
         <button
           type="button"
