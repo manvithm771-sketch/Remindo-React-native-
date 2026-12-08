@@ -229,7 +229,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <label htmlFor="dropbuy-check-interval" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Check price every</label>
               <select id="dropbuy-check-interval" value={checkIntervalMinutes} onChange={(event) => setCheckIntervalMinutes(event.target.value)} className="min-h-[52px] w-full rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] px-4 text-[15px] font-semibold text-[#181411] focus:outline-none focus:ring-2 focus:ring-[#A66B3D]/40">
                 <option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option>
-              </select><p className="mt-1 text-[11px] leading-relaxed text-[#6B5745]">Android may delay background checks because of battery and network restrictions.</p>
+              </select>
             </section>
             <section className="mt-5">
               <label htmlFor="dropbuy-target-price" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Target price</label>
