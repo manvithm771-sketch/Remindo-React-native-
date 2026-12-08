@@ -90,7 +90,7 @@ object DropbuyStore {
                         id = id,
                         url = url,
                         title = title,
-                        imageUrl = item.optString("imageUrl", "").take(4096),
+                        imageUrl = item.optString("imageUrl", "").take(1_200_000),
                         currentPrice = item.optString("currentPrice", "").take(80),
                         currency = item.optString("currency", "").take(12),
                         targetPrice = target.stripTrailingZeros().toPlainString(),
