@@ -29,7 +29,7 @@ export function ReminderHomeView({
   const ordered = reminders.filter((item) => !item.hiddenFromHome).sort((a, b) => a.timeMillis - b.timeMillis);
 
   return (
-    <div className="automation-paper-bg relative -top-2 flex min-h-[calc(100vh-80px)] flex-col">
+    <div className="automation-paper-bg relative -top-6 flex min-h-[calc(100vh-80px)] flex-col">
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-5 pt-8 pb-3 md:px-8">
         <h1 className="flex items-center">
           <img
