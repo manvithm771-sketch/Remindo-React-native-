@@ -202,7 +202,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <h1 className="text-[18px] font-semibold tracking-tight text-white">
+          <h1 className="text-[18px] font-semibold tracking-tight text-[#FADFB6]">
             {draft ? "Set target price" : selectedProduct ? "Product details" : "Dropbuy"}
           </h1>
           {!draft && !selectedProduct && (
