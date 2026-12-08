@@ -359,7 +359,7 @@ export function AutomationView({
         <button
           type="button"
           onClick={onOpenDropbuy}
-          className="flex h-[156px] w-full items-center gap-4 rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-4 py-4 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
+          className="flex h-[156px] w-full items-start gap-4 rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-4 py-4 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
         >
           <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center">
             <img
