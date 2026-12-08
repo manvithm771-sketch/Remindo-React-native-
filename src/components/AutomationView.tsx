@@ -370,6 +370,9 @@ export function AutomationView({
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-[16px] font-semibold text-[#181411]">Dropbuy</h2>
+            <p className="mt-1 text-[12px] leading-snug text-[#181411]">
+              Add a product and set your target price. When the price drops to your target, Remindo will remind you.
+            </p>
           </div>
         </button>
 
