@@ -30,7 +30,8 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
     }
 
     override fun doWork(): Result {
-        val products = DropbuyStore.all(applicationContext)
+        val productId = inputData.getString("dropbuy_product_id") ?: return Result.success()
+        val products = DropbuyStore.all(applicationContext).filter { it.id == productId }
         if (products.isEmpty()) return Result.success()
 
         var transientFailures = 0
@@ -92,6 +93,10 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
                     error.message ?: "Could not check this product right now."
                 )
             }
+        }
+        val latest = DropbuyStore.all(applicationContext).firstOrNull { it.id == productId }
+        if (latest != null && !latest.alerted) {
+            DropbuyStore.scheduleNext(applicationContext, latest.id, latest.checkIntervalMinutes.toLong())
         }
         return if (transientFailures > 0) Result.retry() else Result.success()
     }
