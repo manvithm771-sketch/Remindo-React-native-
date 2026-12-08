@@ -12,6 +12,7 @@ const AUTOMATIONS_KEY = "pixel_daily_automations_items";
 const TODOS_KEY = "pixel_call_todo_items";
 const WEATHER_KEY = "call_reminder_weather_prefs";
 const USER_ACCOUNT_KEY = "remindo_user_account";
+const PROFILE_IMAGE_KEY = "remindo_profile_image";
 
 declare global {
   interface Window {
@@ -511,13 +512,15 @@ export const UserAccountStore = {
     };
   },
 
-  save(account: Omit<UserAccount, "createdAt">): UserAccount {
+  save(account: Omit<UserAccount, "createdAt"> & { createdAt?: number }): UserAccount {
     const record: UserAccount = {
       firstName: account.firstName.trim(),
       phoneNumber: account.phoneNumber.trim(),
       email: account.email.trim().toLowerCase(),
       city: account.city.trim(),
-      createdAt: Date.now(),
+      createdAt: Number.isFinite(account.createdAt) && Number(account.createdAt) > 0
+        ? Number(account.createdAt)
+        : Date.now(),
     };
     const serialized = JSON.stringify(record);
     if (isNativeAndroid()) {
@@ -541,6 +544,29 @@ export const UserAccountStore = {
       localStorage.setItem(USER_ACCOUNT_KEY, serialized);
     }
     return record;
+  },
+};
+
+export const ProfileImageStore = {
+  get(): string | null {
+    try {
+      return typeof localStorage !== "undefined"
+        ? localStorage.getItem(PROFILE_IMAGE_KEY)
+        : null;
+    } catch {
+      return null;
+    }
+  },
+
+  save(dataUrl: string): void {
+    if (!dataUrl.startsWith("data:image/")) {
+      throw new Error("Please select a valid image.");
+    }
+    try {
+      localStorage.setItem(PROFILE_IMAGE_KEY, dataUrl);
+    } catch {
+      throw new Error("This photo could not be saved. Please choose a smaller image.");
+    }
   },
 };
 
