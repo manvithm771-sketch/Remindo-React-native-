@@ -92,6 +92,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("30");
   const [metadataNotice, setMetadataNotice] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<DropbuyProduct | null>(null);
 
   useEffect(() => {
     const refreshProducts = () => setProducts(DropbuyStore.all());
@@ -195,16 +196,16 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
         <header className="relative flex items-center justify-center px-5 pt-6 pb-4">
           <button
             type="button"
-            onClick={draft ? () => { setDraft(null); setTargetPrice(""); setMetadataNotice(""); } : onBack}
+            onClick={draft ? () => { setDraft(null); setTargetPrice(""); setMetadataNotice(""); } : selectedProduct ? () => setSelectedProduct(null) : onBack}
             aria-label="Back"
             className="absolute left-1 flex h-11 w-11 items-center justify-center rounded-xl text-[#2A3330] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
           <h1 className="text-[18px] font-semibold tracking-tight text-[#1E2523]">
-            {draft ? "Set target price" : "Dropbuy"}
+            {draft ? "Set target price" : selectedProduct ? "Product details" : "Dropbuy"}
           </h1>
-          {!draft && (
+          {!draft && !selectedProduct && (
             <button
               type="button"
               aria-label="Add Dropbuy"
@@ -216,7 +217,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
           )}
         </header>
 
-        {draft ? (
+        {selectedProduct ? (\n          <main className="flex flex-1 flex-col gap-4 px-5 pt-3 pb-8">\n            <section className="grid grid-cols-2 gap-3">\n              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">\n                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Current price</p>\n                <p className="break-words text-[18px] font-bold text-[#181411]">{selectedProduct.currentPrice ? `${selectedProduct.currency ? selectedProduct.currency + " " : ""}${selectedProduct.currentPrice}` : "Not available"}</p>\n              </div>\n              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">\n                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Target price</p>\n                <p className="break-words text-[18px] font-bold text-[#181411]">{selectedProduct.currency ? `${selectedProduct.currency} ` : ""}{selectedProduct.targetPrice}</p>\n              </div>\n            </section>\n            <section className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3 shadow-[2px_3px_0_#471700]">\n              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p>\n              <div className="flex min-h-[190px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">\n                {selectedProduct.imageUrl ? <img src={selectedProduct.imageUrl} alt={selectedProduct.title} className="max-h-[280px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}\n              </div>\n            </section>\n            <section className="space-y-3 rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">\n              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product details</h2>\n              <div><p className="text-[11px] text-[#795C3F]">Product name</p><p className="break-words text-[14px] font-semibold text-[#181411]">{selectedProduct.title}</p></div>\n              <div><p className="text-[11px] text-[#795C3F]">Product link</p><a href={selectedProduct.url} target="_blank" rel="noreferrer" className="break-all text-[12px] text-[#70401F] underline">{selectedProduct.url}</a></div>\n              <div><p className="text-[11px] text-[#795C3F]">Store</p><p className="text-[13px] font-medium text-[#181411]">{getStoreName(selectedProduct.url)}</p></div>\n              <div><p className="text-[11px] text-[#795C3F]">Price check interval</p><p className="text-[13px] font-medium text-[#181411]">{selectedProduct.checkIntervalMinutes ? (selectedProduct.checkIntervalMinutes < 60 ? `${selectedProduct.checkIntervalMinutes} minutes` : selectedProduct.checkIntervalMinutes === 60 ? "1 hour" : selectedProduct.checkIntervalMinutes === 90 ? "1.5 hours" : "2 hours") : "6 hours"}</p></div>\n            </section>\n            <section className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">\n              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Last checked time</p>\n              <p className="text-[14px] font-semibold text-[#181411]">{selectedProduct.lastCheckedAt ? new Date(selectedProduct.lastCheckedAt).toLocaleString() : "Waiting for first price check"}</p>\n              {selectedProduct.lastCheckError && <p className="mt-2 text-[12px] leading-relaxed text-[#A33B26]">{selectedProduct.lastCheckError}</p>}\n              {selectedProduct.alerted && <p className="mt-2 text-[12px] font-semibold text-[#28623C]">Target reached · Reminder call requested</p>}\n            </section>\n          </main>\n        ) : draft ? (
           <main className="flex flex-1 flex-col px-5 pt-3 pb-8">
             <section className="space-y-3">
               <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product name</p><p className="break-words text-[15px] font-semibold text-[#181411]">{draft.title}</p></div>
@@ -270,7 +271,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             ) : (
               <div className="space-y-3">
                 {products.map((product) => (
-                  <article key={product.id} className="rounded-[22px] border-[2px] border-[#471700] bg-[#FEEBCC] p-3 shadow-[3px_4px_0_#471700]">
+                  <article key={product.id} role="button" tabIndex={0} onClick={() => setSelectedProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedProduct(product); } }} className="cursor-pointer rounded-[22px] border-[2px] border-[#471700] bg-[#FEEBCC] p-3 shadow-[3px_4px_0_#471700]">
                     <div className="flex items-center gap-3">
                       <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">
                         {product.imageUrl ? (
@@ -291,7 +292,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleDeleteProduct(product.id)}
+                        onClick={(event) => { event.stopPropagation(); handleDeleteProduct(product.id); }}
                         aria-label={`Remove ${product.title}`}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#70401F] hover:bg-black/5"
                       >
