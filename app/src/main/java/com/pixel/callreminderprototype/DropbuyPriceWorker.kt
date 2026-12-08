@@ -214,9 +214,21 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
             }
         }
 
-        val amount = normalize(meta("product:price:amount", "og:price:amount", "price", "price:amount"))
+        val itempropPrice = Regex(
+            """<(?:meta|[^ >]+)\\b[^>]*itemprop\\s*=\\s*["']price["'][^>]*(?:content|value)\\s*=\\s*["']([^"']+)["'][^>]*>""",
+            RegexOption.IGNORE_CASE
+        ).find(html)?.groupValues?.getOrNull(1)
+        val itempropCurrency = Regex(
+            """<(?:meta|[^ >]+)\\b[^>]*itemprop\\s*=\\s*["']priceCurrency["'][^>]*(?:content|value)\\s*=\\s*["']([^"']+)["'][^>]*>""",
+            RegexOption.IGNORE_CASE
+        ).find(html)?.groupValues?.getOrNull(1)
+        val amount = normalize(itempropPrice)
+            ?: normalize(meta("product:price:amount", "og:price:amount", "price", "price:amount"))
             ?: return null
-        return ParsedPrice(amount, currency(meta("product:price:currency", "og:price:currency", "priceCurrency")))
+        return ParsedPrice(
+            amount,
+            currency(itempropCurrency ?: meta("product:price:currency", "og:price:currency", "priceCurrency"))
+        )
     }
 
     private fun findOfferPrice(value: Any?): ParsedPrice? {
