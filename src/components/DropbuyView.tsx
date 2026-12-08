@@ -246,7 +246,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               disabled={!targetPrice.trim()}
               className="mt-auto min-h-[52px] rounded-full bg-[#471700] px-5 py-3 text-[15px] font-semibold text-white shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Save product
+              Add product
             </button>
           </main>
         ) : (
