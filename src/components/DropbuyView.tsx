@@ -310,7 +310,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                       )}
                       {!product.alerted && (
                         <p className="mt-1 text-[10px] leading-snug text-[#795C3F]">
-                          Checks approximately every 6 hours when internet is available. Android may delay checks.
+                          Checks every {product.checkIntervalMinutes ? (product.checkIntervalMinutes < 60 ? `${product.checkIntervalMinutes} minutes` : product.checkIntervalMinutes === 60 ? "1 hour" : product.checkIntervalMinutes === 90 ? "1.5 hours" : "2 hours") : "6 hours"} when internet is available. Android may delay checks.
                         </p>
                       )}
                     </div>
