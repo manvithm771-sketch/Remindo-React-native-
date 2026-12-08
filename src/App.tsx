@@ -189,7 +189,7 @@ export function App() {
   });
 
   const selectedTab =
-    screen.kind === "settings" || screen.kind === "settings-voice" || screen.kind === "settings-faq"
+    screen.kind === "settings" || screen.kind === "settings-voice" || screen.kind === "settings-faq" || screen.kind === "settings-permissions"
       ? resolveTab(screenBeforeSettings.current)
       : resolveTab(screen);
   const showBottomNav =
