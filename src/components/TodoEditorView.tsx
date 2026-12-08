@@ -49,17 +49,22 @@ export function TodoEditorView({
     setCalendarOpen(true);
   };
 
-  const handleAddTask = () => {
-    const trimmed = title.trim();
-    if (!trimmed) {
+  const validateTask = (): boolean => {
+    if (!title.trim()) {
       onToast("Enter a task first.");
-      return;
+      return false;
     }
     if (!dateStr) {
       setDateError("Please select a date.");
       onToast("Please select a date.");
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const handleAddTask = () => {
+    if (!validateTask()) return;
+    const trimmed = title.trim();
     const [year, month, day] = dateStr.split("-").map(Number);
     const dueAt = new Date(
       year || now.getFullYear(),
@@ -142,6 +147,7 @@ export function TodoEditorView({
             trackColorClass="bg-[#F97316]"
             knobColorClass="text-[#F97316]"
             delayMs={1000}
+            onBeforeComplete={validateTask}
             onComplete={handleAddTask}
           />
         </form>
