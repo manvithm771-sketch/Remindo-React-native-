@@ -281,14 +281,16 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h2 className="line-clamp-2 text-[14px] font-semibold text-[#181411]">{product.title}</h2>
+                        <h2 className="truncate text-[14px] font-semibold text-[#181411]">{product.title}</h2>
                         <p className="mt-1 truncate text-[11px] text-[#6B5745]">{getStoreName(product.url)}</p>
-                        {product.currentPrice && (
-                          <p className="mt-1 text-[12px] text-[#3E1C06]">
-                            Current: {product.currency ? `${product.currency} ` : ""}{product.currentPrice}
+                        <div className="mt-2 flex min-w-0 items-center gap-3 whitespace-nowrap">
+                          <p className="min-w-0 truncate text-[11px] font-semibold text-[#3E1C06]">
+                            Now: {product.currentPrice ? `${product.currency ? product.currency + " " : ""}${product.currentPrice}` : "—"}
                           </p>
-                        )}
-                        <p className="mt-1 text-[12px] font-bold text-[#3E1C06]">Target: {product.targetPrice}{product.currency ? ` ${product.currency}` : ""}</p>
+                          <p className="min-w-0 truncate text-[11px] font-bold text-[#3E1C06]">
+                            Target: {product.currency ? `${product.currency} ` : ""}{product.targetPrice}
+                          </p>
+                        </div>
                       </div>
                       <button
                         type="button"
@@ -298,29 +300,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
-                    </div>
-                    <div className="mt-3 border-t border-[#D8B98F] pt-2">
-                      {product.alerted ? (
-                        <p className="text-[11px] font-semibold text-[#28623C]">
-                          Target reached · Reminder call requested
-                        </p>
-                      ) : (
-                        <p className="text-[11px] font-medium text-[#795C3F]">
-                          {product.lastCheckedAt
-                            ? `Last checked: ${new Date(product.lastCheckedAt).toLocaleString()}`
-                            : "Waiting for first price check"}
-                        </p>
-                      )}
-                      {product.lastCheckError && !product.alerted && (
-                        <p className="mt-1 text-[11px] leading-snug text-[#A33B26]">
-                          {product.lastCheckError}
-                        </p>
-                      )}
-                      {!product.alerted && (
-                        <p className="mt-1 text-[10px] leading-snug text-[#795C3F]">
-                          Checks every {product.checkIntervalMinutes ? (product.checkIntervalMinutes < 60 ? `${product.checkIntervalMinutes} minutes` : product.checkIntervalMinutes === 60 ? "1 hour" : product.checkIntervalMinutes === 90 ? "1.5 hours" : "2 hours") : "6 hours"} when internet is available. Android may delay checks.
-                        </p>
-                      )}
                     </div>
                   </article>
                 ))}
