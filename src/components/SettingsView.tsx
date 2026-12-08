@@ -22,6 +22,7 @@ interface SettingsViewProps {
   onOpenFaq: () => void;
   onOpenPermissions: () => void;
   onOpenFeedback: () => void;
+  onOpenPrivacy: () => void;
 }
 
 function ProfileIllustration() {
@@ -57,7 +58,7 @@ function resizeProfileImage(file: File): Promise<string> {
   });
 }
 
-export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice, onOpenFaq, onOpenPermissions, onOpenFeedback }: SettingsViewProps) {
+export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice, onOpenFaq, onOpenPermissions, onOpenFeedback, onOpenPrivacy }: SettingsViewProps) {
   const displayName = userAccount.firstName.trim() || "Remindo user";
   const [profileImage, setProfileImage] = useState<string | null>(() => ProfileImageStore.get());
   const [isEditorOpen, setIsEditorOpen] = useState(false);
@@ -159,7 +160,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice,
           <button
             key={label}
             type="button"
-            onClick={label === "Voice" ? onOpenVoice : label === "FAQ" ? onOpenFaq : label === "Permissions" ? onOpenPermissions : label === "Feature Request & Issue" ? onOpenFeedback : () => onToast("Privacy Policy is coming soon.")}
+            onClick={label === "Voice" ? onOpenVoice : label === "FAQ" ? onOpenFaq : label === "Permissions" ? onOpenPermissions : label === "Feature Request & Issue" ? onOpenFeedback : onOpenPrivacy}
             className={`flex min-h-[64px] w-full items-center justify-between px-5 text-left transition-colors hover:bg-[#29292C] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white ${index < rows.length - 1 ? "border-b border-[#39393C]" : ""}`}
           >
             <span className="flex items-center gap-3.5">
