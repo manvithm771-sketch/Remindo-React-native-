@@ -16,6 +16,8 @@ interface SettingsViewProps {
   userAccount: UserAccount;
   onSaveProfile: (profile: { firstName: string; email: string }) => void;
   onToast: (message: string) => void;
+  onOpenVoice: () => void;
+  onOpenFaq: () => void;
 }
 
 function ProfileIllustration() {
@@ -51,7 +53,7 @@ function resizeProfileImage(file: File): Promise<string> {
   });
 }
 
-export function SettingsView({ userAccount, onSaveProfile, onToast }: SettingsViewProps) {
+export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenVoice, onOpenFaq }: SettingsViewProps) {
   const displayName = userAccount.firstName.trim() || "Remindo user";
   const [profileImage, setProfileImage] = useState<string | null>(() => ProfileImageStore.get());
   const [isEditorOpen, setIsEditorOpen] = useState(false);
@@ -148,18 +150,18 @@ export function SettingsView({ userAccount, onSaveProfile, onToast }: SettingsVi
         aria-label="Settings options"
       >
         {rows.map(({ label, Icon }, index) => (
-          <div
+          <button
             key={label}
-            className={`flex min-h-[64px] items-center justify-between px-5 ${index < rows.length - 1 ? "border-b border-[#39393C]" : ""}`}
+            type="button"
+            onClick={label === "Voice" ? onOpenVoice : label === "FAQ" ? onOpenFaq : () => onToast("User policy is coming soon.")}
+            className={`flex min-h-[64px] w-full items-center justify-between px-5 text-left transition-colors hover:bg-[#29292C] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white ${index < rows.length - 1 ? "border-b border-[#39393C]" : ""}`}
           >
-            <div className="flex items-center gap-3.5">
+            <span className="flex items-center gap-3.5">
               <Icon className="h-[23px] w-[23px] shrink-0 text-[#D7D7DB]" strokeWidth={1.8} />
-              <span className="text-[17px] font-medium tracking-tight text-[#F4F4F5]">
-                {label}
-              </span>
-            </div>
+              <span className="text-[17px] font-medium tracking-tight text-[#F4F4F5]">{label}</span>
+            </span>
             <ChevronRight className="h-[23px] w-[23px] shrink-0 text-[#D7D7DB]" strokeWidth={1.8} />
-          </div>
+          </button>
         ))}
       </section>
 
