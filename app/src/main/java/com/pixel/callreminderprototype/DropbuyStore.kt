@@ -20,6 +20,7 @@ data class DropbuyProduct(
     val currentPrice: String,
     val currency: String,
     val targetPrice: String,
+    val checkIntervalMinutes: Int = 360,
     val createdAt: Long,
     val lastCheckedAt: Long = 0L,
     val alerted: Boolean = false,
@@ -28,9 +29,9 @@ data class DropbuyProduct(
 
 object DropbuyStore {
     private const val DATA_FILE = "dropbuy-products"
-    private const val UNIQUE_PERIODIC_WORK = "remindo-dropbuy-price-checks"
-    private const val UNIQUE_INITIAL_WORK = "remindo-dropbuy-initial-check"
-    const val CHECK_INTERVAL_HOURS = 6L
+    private const val UNIQUE_WORK_PREFIX = "remindo-dropbuy-price-check-"
+    const val DEFAULT_CHECK_INTERVAL_MINUTES = 360
+    private val ALLOWED_INTERVALS = setOf(10, 15, 30, 45, 60, 90, 120)
 
     fun all(context: Context): MutableList<DropbuyProduct> {
         val raw = DurableJsonStore.read(context, DATA_FILE, "[]")
@@ -54,6 +55,7 @@ object DropbuyStore {
                         currentPrice = item.optString("currentPrice", ""),
                         currency = item.optString("currency", ""),
                         targetPrice = targetPrice,
+                        checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf { it in ALLOWED_INTERVALS } ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = item.optLong("lastCheckedAt", 0L),
                         alerted = item.optBoolean("alerted", false),
@@ -94,6 +96,7 @@ object DropbuyStore {
                         currentPrice = item.optString("currentPrice", "").take(80),
                         currency = item.optString("currency", "").take(12),
                         targetPrice = target.stripTrailingZeros().toPlainString(),
+                        checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf { it in ALLOWED_INTERVALS } ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = previous?.lastCheckedAt ?: item.optLong("lastCheckedAt", 0L),
                         alerted = previous?.alerted ?: item.optBoolean("alerted", false),
@@ -103,8 +106,9 @@ object DropbuyStore {
             }
             val uniqueIds = normalized.map { it.id }.toSet()
             require(uniqueIds.size == normalized.size) { "Duplicate product IDs are not allowed." }
+            val previousIds = all(context).map { it.id }.toSet()
             save(context, normalized)
-            schedule(context, normalized.isNotEmpty(), runImmediately = true)
+            schedule(context, normalized, previousIds, runImmediately = true)
             JSONArray().apply { normalized.forEach { put(it.toJson()) } }.toString()
         } catch (error: Exception) {
             JSONObject().put("error", error.message ?: "Unable to save Dropbuy products").toString()
@@ -165,38 +169,40 @@ object DropbuyStore {
     }
 
     fun scheduleAll(context: Context) {
-        schedule(context, all(context).isNotEmpty(), runImmediately = false)
-    }
-
-    private fun schedule(context: Context, hasProducts: Boolean, runImmediately: Boolean) {
         val workManager = WorkManager.getInstance(context.applicationContext)
-        if (!hasProducts) {
-            workManager.cancelUniqueWork(UNIQUE_INITIAL_WORK)
-            workManager.cancelUniqueWork(UNIQUE_PERIODIC_WORK)
-            return
-        }
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-        val periodic = PeriodicWorkRequestBuilder<DropbuyPriceWorker>(
-            CHECK_INTERVAL_HOURS,
-            TimeUnit.HOURS,
-            1L,
-            TimeUnit.HOURS
-        ).setConstraints(constraints).build()
-        workManager.enqueueUniquePeriodicWork(
-            UNIQUE_PERIODIC_WORK,
-            ExistingPeriodicWorkPolicy.KEEP,
-            periodic
-        )
-        if (runImmediately) {
-            val initial = OneTimeWorkRequestBuilder<DropbuyPriceWorker>()
-                .setConstraints(constraints)
+        all(context).filterNot { it.alerted }.forEach { product ->
+            val request = OneTimeWorkRequestBuilder<DropbuyPriceWorker>()
+                .setInputData(androidx.work.workDataOf("dropbuy_product_id" to product.id))
+                .setInitialDelay(product.checkIntervalMinutes.toLong(), TimeUnit.MINUTES)
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .addTag("remindo-dropbuy-product")
                 .build()
-            workManager.enqueueUniqueWork(UNIQUE_INITIAL_WORK, ExistingWorkPolicy.REPLACE, initial)
+            workManager.enqueueUniqueWork(UNIQUE_WORK_PREFIX + product.id, ExistingWorkPolicy.KEEP, request)
         }
     }
 
+    fun scheduleNext(context: Context, productId: String, delayMinutes: Long, replaceExisting: Boolean = false) {
+        val product = all(context).firstOrNull { it.id == productId } ?: return
+        if (product.alerted) return
+        val request = OneTimeWorkRequestBuilder<DropbuyPriceWorker>()
+            .setInputData(androidx.work.workDataOf("dropbuy_product_id" to productId))
+            .setInitialDelay(delayMinutes.coerceAtLeast(0L), TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .addTag("remindo-dropbuy-product")
+            .build()
+        val policy = if (replaceExisting) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE
+        WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(UNIQUE_WORK_PREFIX + productId, policy, request)
+    }
+
+    private fun schedule(context: Context, products: List<DropbuyProduct>, previousIds: Set<String>, runImmediately: Boolean) {
+        val workManager = WorkManager.getInstance(context.applicationContext)
+        val currentIds = products.map { it.id }.toSet()
+        (previousIds - currentIds).forEach { workManager.cancelUniqueWork(UNIQUE_WORK_PREFIX + it) }
+        products.forEach { product ->
+            if (product.alerted) workManager.cancelUniqueWork(UNIQUE_WORK_PREFIX + product.id)
+            else scheduleNext(context, product.id, product.checkIntervalMinutes.toLong(), replaceExisting = runImmediately)
+        }
+    }
     private fun isValidProductUrl(raw: String): Boolean {
         return try {
             val uri = android.net.Uri.parse(raw)
@@ -217,6 +223,7 @@ object DropbuyStore {
         put("currentPrice", currentPrice)
         put("currency", currency)
         put("targetPrice", targetPrice)
+        put("checkIntervalMinutes", checkIntervalMinutes)
         put("createdAt", createdAt)
         put("lastCheckedAt", lastCheckedAt)
         put("alerted", alerted)
