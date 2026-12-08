@@ -473,7 +473,7 @@ export function App() {
 
       {showBottomNav && (
         <BottomNav
-          selectedTab={selectedTab}
+          selectedTab={screen.kind === "settings" ? null : selectedTab}
           onSelectTab={handleSelectTab}
           onOpenSettings={() => {
             screenBeforeSettings.current = screen;
