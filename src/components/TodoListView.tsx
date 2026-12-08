@@ -36,7 +36,7 @@ export function TodoListView({
   const activeTodos = todos.filter((item) => !item.completed && !item.missed);
 
   return (
-    <div className="automation-paper-bg relative -top-12 flex min-h-[calc(100vh-80px)] flex-col">
+    <div className="automation-paper-bg relative -top-9 flex min-h-[calc(100vh-80px)] flex-col">
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-5 pt-8 pb-4 md:px-8">
         <h1 className="text-[28px] font-bold leading-tight tracking-tight text-[#19191D]">
           To Do List
