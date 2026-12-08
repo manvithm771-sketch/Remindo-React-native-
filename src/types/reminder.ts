@@ -70,7 +70,8 @@ export type ActiveScreen =
   | { kind: "todo-progress" }
   | { kind: "settings" }
   | { kind: "settings-voice" }
-  | { kind: "settings-faq" };
+  | { kind: "settings-faq" }
+  | { kind: "settings-permissions" };
 
 export interface IncomingCallPayload {
   id: string;
