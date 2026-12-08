@@ -240,7 +240,7 @@ export function AutomationView({
   }, [defaultCity]);
 
   return (
-    <div className="automation-paper-bg flex min-h-[calc(100vh-80px)] flex-col">
+    <div className="flex min-h-[calc(100vh-80px)] flex-col text-[#1E2523]" style={{ backgroundColor: "#E8F5EE", backgroundImage: "radial-gradient(ellipse at 50% 0%, rgba(139,199,169,0.34) 0%, transparent 52%), linear-gradient(180deg, #D9F0E5 0%, #E8F5EE 28%, #F3FAF6 58%, #E6F4EC 82%, #DDEFE6 100%)" }}>
       <main className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 pt-8 pb-28">
         {/* Dot-Matrix Digital Clock Card */}
         <section
