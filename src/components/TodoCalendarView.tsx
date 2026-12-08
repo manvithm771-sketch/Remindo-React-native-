@@ -65,7 +65,7 @@ export function TodoCalendarView({ todos, onBack }: TodoCalendarViewProps) {
           </button>
           <div className="min-w-0">
             <h1 className="truncate text-[27px] font-bold tracking-tight text-white">
-              To do list Calendar
+              To-do Calendar
             </h1>
           </div>
         </div>
