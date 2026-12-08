@@ -177,6 +177,7 @@ class MainActivity : Activity() {
         }
         ViewCompat.requestApplyInsets(rootLayout)
         ReminderNotification.createChannel(this)
+        DropbuyStore.scheduleAll(this)
         initializeWebSpeechEngine()
 
         // Load the bundled app directly. Core Remindo screens and local storage work offline.
@@ -967,7 +968,6 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        @JavascriptInterface
         fun fetchProductMetadata(url: String, requestId: String): Boolean {
             val safeRequestId = requestId.take(100)
             val cleanUrl = url.trim().take(4096)
@@ -989,6 +989,32 @@ class MainActivity : Activity() {
                 }
             }.start()
             return true
+        }
+
+        @JavascriptInterface
+        fun getDropbuyProducts(): String {
+            val array = JSONArray()
+            DropbuyStore.all(this@MainActivity).forEach { item ->
+                array.put(JSONObject().apply {
+                    put("id", item.id)
+                    put("url", item.url)
+                    put("title", item.title)
+                    put("imageUrl", item.imageUrl)
+                    put("currentPrice", item.currentPrice)
+                    put("currency", item.currency)
+                    put("targetPrice", item.targetPrice)
+                    put("createdAt", item.createdAt)
+                    put("lastCheckedAt", item.lastCheckedAt)
+                    put("alerted", item.alerted)
+                    put("lastCheckError", item.lastCheckError)
+                })
+            }
+            return array.toString()
+        }
+
+        @JavascriptInterface
+        fun replaceDropbuyProducts(raw: String): String {
+            return DropbuyStore.replace(this@MainActivity, raw)
         }
 
         fun getUserAccount(): String {
