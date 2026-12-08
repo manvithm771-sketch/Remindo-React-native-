@@ -185,10 +185,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     }
   };
 
-  const handleDeleteProduct = (id: string) => {
-    const next = DropbuyStore.delete(id);
-    setProducts(next);
-  };
 
   return (
     <div className="dropbuy-silent-universe flex min-h-screen flex-col text-white">
