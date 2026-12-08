@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ExternalLink, Link2, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { ChevronLeft, Link2, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 
