@@ -113,9 +113,6 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
             );
           })}
         </div>
-        <p className="mt-5 px-1 text-[12px] leading-5 text-[#85858B]">
-          You can review or change these permissions in Android settings at any time. If you turn one off, the related Remindo feature may not work as expected.
-        </p>
       </section>
     </main>
   );
