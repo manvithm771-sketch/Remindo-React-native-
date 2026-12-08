@@ -215,11 +215,11 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
         }
 
         val itempropPrice = Regex(
-            """<(?:meta|[^ >]+)\\b[^>]*itemprop\\s*=\\s*["']price["'][^>]*(?:content|value)\\s*=\\s*["']([^"']+)["'][^>]*>""",
+            """<(?:meta|[^ >]+)\b[^>]*itemprop\s*=\s*["']price["'][^>]*(?:content|value)\s*=\s*["']([^"']+)["'][^>]*>""",
             RegexOption.IGNORE_CASE
         ).find(html)?.groupValues?.getOrNull(1)
         val itempropCurrency = Regex(
-            """<(?:meta|[^ >]+)\\b[^>]*itemprop\\s*=\\s*["']priceCurrency["'][^>]*(?:content|value)\\s*=\\s*["']([^"']+)["'][^>]*>""",
+            """<(?:meta|[^ >]+)\b[^>]*itemprop\s*=\s*["']priceCurrency["'][^>]*(?:content|value)\s*=\s*["']([^"']+)["'][^>]*>""",
             RegexOption.IGNORE_CASE
         ).find(html)?.groupValues?.getOrNull(1)
         val amount = normalize(itempropPrice)
