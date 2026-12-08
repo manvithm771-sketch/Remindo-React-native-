@@ -204,7 +204,11 @@ export function App() {
     screen.kind !== "weather-report" &&
     screen.kind !== "add-weather" &&
     screen.kind !== "automation-editor" &&
-    screen.kind !== "automation-item-editor";
+    screen.kind !== "automation-item-editor" &&
+    screen.kind !== "settings-faq" &&
+    screen.kind !== "settings-permissions" &&
+    screen.kind !== "settings-feedback" &&
+    screen.kind !== "settings-privacy";
 
   const handleSelectTab = (tab: TabId) => {
     if (tab === "reminder") setScreen({ kind: "home" });
