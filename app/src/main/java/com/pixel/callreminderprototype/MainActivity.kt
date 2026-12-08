@@ -270,16 +270,33 @@ class MainActivity : Activity() {
                 }
                 result.toString()
             }
-            fun attributes(tag: String): Map<String, String> {
-                return Regex("""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*["']([^"']*)["']""")
-                    .findAll(tag)
-                    .associate { it.groupValues[1].lowercase(Locale.ROOT) to it.groupValues[2] }
+            fun clean(value: String?): String? = value?.let {
+                android.text.Html.fromHtml(it, android.text.Html.FROM_HTML_MODE_LEGACY)
+                    .toString().trim().takeIf { text -> text.isNotBlank() }
             }
-            val meta = Regex("""<meta\b[^>]*>""", RegexOption.IGNORE_CASE)
+            fun attributes(tag: String): Map<String, String> {
+                val pattern = Regex("""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
+                return pattern.findAll(tag).associate { match ->
+                    val value = match.groupValues.drop(2).firstOrNull { it.isNotEmpty() }.orEmpty()
+                    match.groupValues[1].lowercase(Locale.ROOT) to value
+                }
+            }
+            fun resolveImage(candidate: String?): String? {
+                val value = clean(candidate)?.trim()?.trim('"', '\'') ?: return null
+                if (value.isBlank() || value.startsWith("data:", ignoreCase = true) ||
+                    value.startsWith("javascript:", ignoreCase = true)) return null
+                return try {
+                    val resolved = URL(URL(connection.url.toString()), value)
+                    if (resolved.protocol == "https" || resolved.protocol == "http") resolved.toString() else null
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            val metaTags = Regex("""<meta\b[^>]*>""", RegexOption.IGNORE_CASE)
                 .findAll(html).map { attributes(it.value) }.toList()
             fun metaValue(vararg keys: String): String? {
                 for (key in keys) {
-                    val value = meta.firstNotNullOfOrNull { tag ->
+                    val value = metaTags.firstNotNullOfOrNull { tag ->
                         val marker = (tag["property"] ?: tag["name"] ?: tag["itemprop"] ?: "").lowercase(Locale.ROOT)
                         if (marker == key.lowercase(Locale.ROOT)) tag["content"] else null
                     }?.trim()
@@ -287,23 +304,114 @@ class MainActivity : Activity() {
                 }
                 return null
             }
-            fun clean(value: String?): String? = value?.let {
-                android.text.Html.fromHtml(it, android.text.Html.FROM_HTML_MODE_LEGACY)
-                    .toString().trim().takeIf { text -> text.isNotBlank() }
-            }
+
             val title = clean(metaValue("og:title", "twitter:title", "title"))
                 ?: clean(Regex("""<title\b[^>]*>(.*?)</title>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
                     .find(html)?.groupValues?.getOrNull(1))
-            val image = metaValue("og:image", "og:image:url", "twitter:image")
-            val resolvedImage = image?.let {
-                try { URL(URL(connection.url.toString()), it).toString() } catch (_: Exception) { null }
+
+            // Product JSON-LD is often the only place a store publishes its primary product image.
+            val structuredImages = mutableListOf<String>()
+            fun addImageValue(value: Any?) {
+                when (value) {
+                    is String -> structuredImages.add(value)
+                    is JSONArray -> for (index in 0 until value.length()) addImageValue(value.opt(index))
+                    is JSONObject -> {
+                        val direct = value.optString("url").takeIf { it.isNotBlank() }
+                            ?: value.optString("contentUrl").takeIf { it.isNotBlank() }
+                            ?: value.optString("@id").takeIf { it.isNotBlank() }
+                        if (direct != null) structuredImages.add(direct)
+                    }
+                }
             }
+            fun collectProductImages(value: Any?) {
+                when (value) {
+                    is JSONArray -> for (index in 0 until value.length()) collectProductImages(value.opt(index))
+                    is JSONObject -> {
+                        val type = value.opt("@type")
+                        val isProduct = when (type) {
+                            is String -> type.contains("Product", ignoreCase = true)
+                            is JSONArray -> (0 until type.length()).any {
+                                type.optString(it).contains("Product", ignoreCase = true)
+                            }
+                            else -> false
+                        }
+                        if (isProduct) addImageValue(value.opt("image"))
+                        val keys = value.keys()
+                        while (keys.hasNext()) collectProductImages(value.opt(keys.next()))
+                    }
+                }
+            }
+            val jsonLdScripts = Regex(
+                """<script\b(?=[^>]*type\s*=\s*["']application/ld\+json["'])[^>]*>(.*?)</script\s*>""",
+                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+            )
+            jsonLdScripts.findAll(html).forEach { script ->
+                try {
+                    val parsed = org.json.JSONTokener(script.groupValues[1].trim()).nextValue()
+                    collectProductImages(parsed)
+                } catch (_: Exception) {
+                    // Ignore malformed JSON-LD and continue through the metadata fallbacks.
+                }
+            }
+
+            val imageCandidates = mutableListOf<String>()
+            imageCandidates.addAll(structuredImages)
+            listOf(
+                "og:image",
+                "og:image:secure_url",
+                "og:image:url",
+                "twitter:image",
+                "twitter:image:src",
+                "image"
+            ).forEach { key -> metaValue(key)?.let { imageCandidates.add(it) } }
+
+            val imageSourceLink = Regex("""<link\b[^>]*>""", RegexOption.IGNORE_CASE)
+                .findAll(html)
+                .map { attributes(it.value) }
+                .firstOrNull { it["rel"].orEmpty().contains("image_src", ignoreCase = true) }
+            imageSourceLink?.get("href")?.let { imageCandidates.add(it) }
+
+            // Last fallback: inspect product/gallery image elements, including lazy-loaded sources.
+            val scoredHtmlImages = mutableListOf<Pair<Int, String>>()
+            Regex("""<(?:img|source)\b[^>]*>""", RegexOption.IGNORE_CASE).findAll(html).forEach { match ->
+                val attrs = attributes(match.value)
+                val identity = listOf(attrs["id"], attrs["class"], attrs["alt"], attrs["itemprop"])
+                    .filterNotNull().joinToString(" ").lowercase(Locale.ROOT)
+                val excluded = listOf("logo", "avatar", "icon", "sprite", "payment", "badge", "flag")
+                    .any { identity.contains(it) }
+                val score = when {
+                    identity.contains("product") || identity.contains("landingimage") -> 100
+                    identity.contains("main") || identity.contains("hero") -> 80
+                    identity.contains("gallery") || identity.contains("zoom") -> 70
+                    attrs["itemprop"].equals("image", ignoreCase = true) -> 65
+                    else -> 10
+                } - if (excluded) 100 else 0
+
+                listOf("data-old-hires", "data-zoom-image", "data-large-image", "data-src",
+                    "data-lazy-src", "src").forEach { key ->
+                    attrs[key]?.let { scoredHtmlImages.add(score to it) }
+                }
+                val srcset = attrs["srcset"] ?: attrs["data-srcset"]
+                if (!srcset.isNullOrBlank()) {
+                    val largest = srcset.split(",")
+                        .map { it.trim().substringBeforeLast(" ").trim() }
+                        .lastOrNull { it.isNotBlank() }
+                    largest?.let { scoredHtmlImages.add((score + 5) to it) }
+                }
+            }
+            scoredHtmlImages.sortedByDescending { it.first }.forEach { imageCandidates.add(it.second) }
+
+            val imageUrl = imageCandidates.asSequence()
+                .mapNotNull { resolveImage(it) }
+                .distinct()
+                .firstOrNull()
+
             val price = clean(metaValue("product:price:amount", "og:price:amount", "price"))
             val currency = clean(metaValue("product:price:currency", "og:price:currency"))
             return JSONObject()
                 .put("ok", true)
                 .put("title", title ?: JSONObject.NULL)
-                .put("imageUrl", resolvedImage ?: JSONObject.NULL)
+                .put("imageUrl", imageUrl ?: JSONObject.NULL)
                 .put("currentPrice", price ?: JSONObject.NULL)
                 .put("currency", currency ?: JSONObject.NULL)
                 .put("finalUrl", connection.url.toString())
