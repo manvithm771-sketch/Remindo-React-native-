@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import {
   ArrowLeft,
-  CheckCircle2,
   ChevronRight,
 } from "lucide-react";
 import type { RequiredPermissionStatus } from "../services/storage";
@@ -88,7 +87,6 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-[16px] font-semibold">{index + 1}. {item.title}</h3>
                       <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${granted ? "text-[#8BD0A3]" : "text-[#E3CEAE]"}`}>
-                        {granted ? <CheckCircle2 className="h-4 w-4" /> : null}
                         {granted ? "Enabled" : "Not enabled"}
                       </span>
                     </div>
