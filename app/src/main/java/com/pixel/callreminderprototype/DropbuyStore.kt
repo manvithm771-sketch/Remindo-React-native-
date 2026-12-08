@@ -2,11 +2,9 @@ package com.pixel.callreminderprototype
 
 import android.content.Context
 import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import org.json.JSONArray
 import org.json.JSONObject
@@ -200,7 +198,7 @@ object DropbuyStore {
         (previousIds - currentIds).forEach { workManager.cancelUniqueWork(UNIQUE_WORK_PREFIX + it) }
         products.forEach { product ->
             if (product.alerted) workManager.cancelUniqueWork(UNIQUE_WORK_PREFIX + product.id)
-            else scheduleNext(context, product.id, product.checkIntervalMinutes.toLong(), replaceExisting = runImmediately)
+            else scheduleNext(context, product.id, if (runImmediately) 0L else product.checkIntervalMinutes.toLong(), replaceExisting = runImmediately)
         }
     }
     private fun isValidProductUrl(raw: String): Boolean {
