@@ -68,7 +68,6 @@ export function SettingsInfoView({ page, onBack }: SettingsInfoViewProps) {
         </section>
       ) : (
         <section className="mx-auto mt-8 w-full max-w-[560px]" aria-label="Seven frequently asked questions">
-          <p className="mb-5 text-[14px] text-[#A4A4A8]">Find answers to common questions about Remindo.</p>
           <div className="overflow-hidden rounded-[22px] border border-[#343437] bg-[#1C1C1E]">
             {faqs.map((faq, index) => {
               const expanded = expandedFaq === index;
