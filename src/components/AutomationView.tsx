@@ -6,6 +6,7 @@ interface AutomationViewProps {
   defaultCity?: string;
   onOpenSetup: (presetKind: "tablets" | "auto" | "hydration") => void;
   onOpenWeather: () => void;
+  onOpenDropbuy: () => void;
 }
 
 // 5x7 LED dot-matrix patterns matching the uploaded clock digits (including slashed 0)
@@ -211,6 +212,7 @@ export function AutomationView({
   defaultCity,
   onOpenSetup,
   onOpenWeather,
+  onOpenDropbuy,
 }: AutomationViewProps) {
   const [now, setNow] = useState(() => new Date());
   const [weatherTemp, setWeatherTemp] = useState(28);
@@ -352,6 +354,24 @@ export function AutomationView({
             </button>
           </div>
         </section>
+
+        {/* Dropbuy Box */}
+        <button
+          type="button"
+          onClick={onOpenDropbuy}
+          className="flex h-[156px] w-full items-center gap-4 rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-4 py-4 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
+        >
+          <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center">
+            <img
+              src="./automation-assets/hydration-drop.png"
+              alt=""
+              className="max-h-[72px] w-auto object-contain"
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[16px] font-semibold text-[#181411]">Dropbuy</h2>
+          </div>
+        </button>
 
         {/* Hydration Box */}
         <button
