@@ -151,7 +151,7 @@ export function AddWeatherView({
   const actionLabel = item ? "Edit Weather Report" : "Add Weather Report";
 
   return (
-    <div className="flex min-h-screen flex-col pt-3 text-[#1E2523]" style={{ backgroundColor: "#E8F5EE", backgroundImage: "radial-gradient(ellipse at 50% 0%, rgba(139,199,169,0.34) 0%, transparent 52%), linear-gradient(180deg, #D9F0E5 0%, #E8F5EE 28%, #F3FAF6 58%, #E6F4EC 82%, #DDEFE6 100%)" }}>
+    <div className="flex min-h-screen flex-col pt-3 text-[#1E2523]" style={{ backgroundColor: "#FADFB6" }}>
       <header className="mx-auto flex w-full max-w-3xl items-center gap-1 pl-1 pr-5 pt-6 pb-3 md:pl-2 md:pr-8">
         <button
           type="button"
