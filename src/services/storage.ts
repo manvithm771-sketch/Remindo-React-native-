@@ -41,6 +41,8 @@ declare global {
       getUserAccount?(): string;
       saveUserAccount?(raw: string): string;
       fetchProductMetadata?(url: string, requestId: string): boolean;
+      getDropbuyProducts?(): string;
+      replaceDropbuyProducts?(raw: string): string;
     };
   }
 }
@@ -558,14 +560,19 @@ export interface DropbuyProduct {
   currency?: string;
   targetPrice: string;
   createdAt: number;
+  lastCheckedAt?: number;
+  alerted?: boolean;
+  lastCheckError?: string;
 }
 
 export const DropbuyStore = {
   all(): DropbuyProduct[] {
-    const parsed = safeParse<DropbuyProduct[]>(
-      typeof localStorage !== "undefined" ? localStorage.getItem(DROPBUY_KEY) : null,
-      []
-    );
+    const parsed = isNativeAndroid() && window.RemindoNative?.getDropbuyProducts
+      ? nativeJson<DropbuyProduct[]>(() => window.RemindoNative!.getDropbuyProducts!(), [])
+      : safeParse<DropbuyProduct[]>(
+          typeof localStorage !== "undefined" ? localStorage.getItem(DROPBUY_KEY) : null,
+          []
+        );
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((item) =>
       item &&
@@ -577,10 +584,23 @@ export const DropbuyStore = {
   },
 
   saveAll(items: DropbuyProduct[]): void {
-    if (typeof localStorage === "undefined") {
-      throw new Error("Local product storage is unavailable.");
+    const serialized = JSON.stringify(items);
+    if (isNativeAndroid()) {
+      if (!window.RemindoNative?.replaceDropbuyProducts) {
+        throw new Error("Native Dropbuy storage is unavailable.");
+      }
+      const result = window.RemindoNative.replaceDropbuyProducts(serialized);
+      if (result.startsWith('{"error"')) {
+        let message = "Unable to save Dropbuy products.";
+        try { message = JSON.parse(result).error || message; } catch { /* use fallback */ }
+        throw new Error(message);
+      }
+    } else {
+      if (typeof localStorage === "undefined") {
+        throw new Error("Local product storage is unavailable.");
+      }
+      localStorage.setItem(DROPBUY_KEY, serialized);
     }
-    localStorage.setItem(DROPBUY_KEY, JSON.stringify(items));
   },
 
   add(item: DropbuyProduct): DropbuyProduct[] {
