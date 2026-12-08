@@ -16,7 +16,6 @@ const permissionItems = [
   {
     id: "notifications" as const,
     title: "Notifications",
-    description: "Allows Remindo to show reminder alerts and notifications so you can see when a scheduled reminder is due.",
     purpose: "Used to display reminder notifications on your device.",
     action: () => RequiredPermissionsStore.requestNotifications(),
     actionLabel: "Allow notifications",
@@ -24,7 +23,6 @@ const permissionItems = [
   {
     id: "exactAlarms" as const,
     title: "Alarms & reminders",
-    description: "Allows Remindo to schedule reminders at the exact times you choose, rather than relying on delayed background updates.",
     purpose: "Needed for time-accurate reminder scheduling.",
     action: () => RequiredPermissionsStore.openExactAlarmSettings(),
     actionLabel: "Open alarm settings",
@@ -32,7 +30,6 @@ const permissionItems = [
   {
     id: "phoneState" as const,
     title: "Phone status",
-    description: "Android requires this access for Remindo to check whether its reminder-calling account is enabled.",
     purpose: "Used only for that calling-account availability check. Remindo does not use this permission to read your call history or contacts.",
     action: () => RequiredPermissionsStore.requestPhoneStatePermission(),
     actionLabel: "Allow phone status",
@@ -40,7 +37,6 @@ const permissionItems = [
   {
     id: "callingAccount" as const,
     title: "Reminder calling account",
-    description: "Lets Android present a scheduled Remindo reminder using the system incoming-call interface.",
     purpose: "Required for Remindo's reminder-call experience. This is enabled from Android Calling Accounts settings.",
     action: () => RequiredPermissionsStore.openCallingAccountSetup(),
     actionLabel: "Open calling account settings",
@@ -91,9 +87,9 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
                       </span>
                     </div>
                     <p className="mt-2 text-[13px] leading-5 text-[#C1C1C6]">{item.description}</p>
-                    <div className="mt-3 rounded-[13px] bg-[#29292C] px-3 py-2.5">
-                      <p className="text-[12px] font-semibold text-[#E3CEAE]">Why Remindo needs it</p>
-                      <p className="mt-1 text-[12px] leading-5 text-[#B8B8BD]">{item.purpose}</p>
+                    <div className="mt-3 rounded-[14px] border border-[#48484B] bg-[#29292C] px-4 py-3">
+                      <p className="text-[13px] font-semibold text-[#E3CEAE]">Why Remindo needs this permission</p>
+                      <p className="mt-1.5 text-[13px] leading-[21px] text-[#E4E4E7]">{item.purpose}</p>
                     </div>
                     {!granted && (
                       <button
