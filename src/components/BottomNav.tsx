@@ -83,9 +83,9 @@ export function BottomNav({ selectedTab, onSelectTab, onOpenSettings }: BottomNa
         type="button"
         onClick={onOpenSettings}
         aria-label="Open Settings"
-        className="pointer-events-auto flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full border border-[#24140B] bg-[#362013] text-[#DFCAAF] shadow-[0_8px_22px_rgba(36,20,11,0.22)] transition-colors hover:bg-[#493020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E3CEAE]"
+        className="pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full border border-[#24140B] bg-[#362013] text-[#DFCAAF] shadow-[0_8px_22px_rgba(36,20,11,0.22)] transition-colors hover:bg-[#493020] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E3CEAE]"
       >
-        <Settings className="h-[23px] w-[23px]" strokeWidth={1.9} />
+        <Settings className="h-[25px] w-[25px]" strokeWidth={1.9} />
       </button>
     </div>
   );
