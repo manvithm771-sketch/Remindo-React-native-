@@ -123,7 +123,8 @@ object DropbuyStore {
         currentPrice: String?,
         checkedAt: Long,
         error: String? = null,
-        reachedTarget: Boolean = false
+        reachedTarget: Boolean = false,
+        currency: String? = null
     ): DropbuyProduct? {
         val items = all(context)
         val index = items.indexOfFirst { it.id == id }
@@ -131,6 +132,7 @@ object DropbuyStore {
         val old = items[index]
         val updated = old.copy(
             currentPrice = currentPrice ?: old.currentPrice,
+            currency = currency?.takeIf { it.isNotBlank() } ?: old.currency,
             lastCheckedAt = checkedAt,
             alerted = old.alerted || reachedTarget,
             lastCheckError = error.orEmpty()
