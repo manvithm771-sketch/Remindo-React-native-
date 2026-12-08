@@ -32,6 +32,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import java.util.Locale
+import java.net.HttpURLConnection
+import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -233,6 +235,79 @@ class MainActivity : Activity() {
             webView.postDelayed(refreshPermissionEvent, 350)
             webView.postDelayed(refreshPermissionEvent, 900)
             webView.postDelayed(refreshPermissionEvent, 1800)
+        }
+    }
+
+    private fun readProductMetadata(rawUrl: String): JSONObject {
+        val uri = Uri.parse(rawUrl)
+        require((uri.scheme == "https" || uri.scheme == "http") && !uri.host.isNullOrBlank()) {
+            "Enter a valid product website link."
+        }
+        val connection = (URL(rawUrl).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 7000
+            readTimeout = 9000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
+            setRequestProperty("Accept", "text/html,application/xhtml+xml")
+        }
+        try {
+            val status = connection.responseCode
+            require(status in 200..299) { "This store did not allow the product page to be read." }
+            require(connection.contentType.orEmpty().contains("html", ignoreCase = true)) {
+                "The link did not return a product webpage."
+            }
+            val html = connection.inputStream.bufferedReader().use { reader ->
+                val result = StringBuilder()
+                val buffer = CharArray(8192)
+                var total = 0
+                while (total < 1_500_000) {
+                    val count = reader.read(buffer, 0, minOf(buffer.size, 1_500_000 - total))
+                    if (count <= 0) break
+                    result.append(buffer, 0, count)
+                    total += count
+                }
+                result.toString()
+            }
+            fun attributes(tag: String): Map<String, String> {
+                return Regex("""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*["']([^"']*)["']""")
+                    .findAll(tag)
+                    .associate { it.groupValues[1].lowercase(Locale.ROOT) to it.groupValues[2] }
+            }
+            val meta = Regex("""<meta\b[^>]*>""", RegexOption.IGNORE_CASE)
+                .findAll(html).map { attributes(it.value) }.toList()
+            fun metaValue(vararg keys: String): String? {
+                for (key in keys) {
+                    val value = meta.firstNotNullOfOrNull { tag ->
+                        val marker = (tag["property"] ?: tag["name"] ?: tag["itemprop"] ?: "").lowercase(Locale.ROOT)
+                        if (marker == key.lowercase(Locale.ROOT)) tag["content"] else null
+                    }?.trim()
+                    if (!value.isNullOrBlank()) return value
+                }
+                return null
+            }
+            fun clean(value: String?): String? = value?.let {
+                android.text.Html.fromHtml(it, android.text.Html.FROM_HTML_MODE_LEGACY)
+                    .toString().trim().takeIf { text -> text.isNotBlank() }
+            }
+            val title = clean(metaValue("og:title", "twitter:title", "title"))
+                ?: clean(Regex("""<title\b[^>]*>(.*?)</title>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+                    .find(html)?.groupValues?.getOrNull(1))
+            val image = metaValue("og:image", "og:image:url", "twitter:image")
+            val resolvedImage = image?.let {
+                try { URL(URL(connection.url.toString()), it).toString() } catch (_: Exception) { null }
+            }
+            val price = clean(metaValue("product:price:amount", "og:price:amount", "price"))
+            val currency = clean(metaValue("product:price:currency", "og:price:currency"))
+            return JSONObject()
+                .put("ok", true)
+                .put("title", title ?: JSONObject.NULL)
+                .put("imageUrl", resolvedImage ?: JSONObject.NULL)
+                .put("currentPrice", price ?: JSONObject.NULL)
+                .put("currency", currency ?: JSONObject.NULL)
+                .put("finalUrl", connection.url.toString())
+        } finally {
+            connection.disconnect()
         }
     }
 
@@ -892,6 +967,30 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        @JavascriptInterface
+        fun fetchProductMetadata(url: String, requestId: String): Boolean {
+            val safeRequestId = requestId.take(100)
+            val cleanUrl = url.trim().take(4096)
+            if (cleanUrl.isBlank() || safeRequestId.isBlank()) return false
+            Thread {
+                val result = try {
+                    readProductMetadata(cleanUrl)
+                } catch (error: Exception) {
+                    JSONObject().put("ok", false)
+                        .put("error", error.message ?: "Product details could not be detected.")
+                }
+                result.put("requestId", safeRequestId)
+                val encoded = JSONObject.quote(result.toString())
+                webView.post {
+                    webView.evaluateJavascript(
+                        "window.dispatchEvent(new CustomEvent('remindo-product-metadata',{detail:JSON.parse($encoded)}));",
+                        null
+                    )
+                }
+            }.start()
+            return true
+        }
+
         fun getUserAccount(): String {
             // Migrate the previous SharedPreferences account exactly once.
             if (!DurableJsonStore.exists(this@MainActivity, "user-account")) {
