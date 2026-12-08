@@ -90,9 +90,9 @@ export function App() {
       ? "#161E67"
       : screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy"
         ? "#000000"
-        : screen.kind === "dropbuy" || screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
+        : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
           ? "#000000"
-          : screen.kind === "automation-editor" || screen.kind === "automation-item-editor" || screen.kind === "weather-report" || screen.kind === "add-weather"
+          : screen.kind === "automation-editor" || screen.kind === "automation-item-editor" || screen.kind === "weather-report" || screen.kind === "add-weather" || screen.kind === "dropbuy"
             ? "#CFF1D8"
             : "#FADFB6";
     window.RemindoNative.setStatusBarBackground(statusBarColor);
