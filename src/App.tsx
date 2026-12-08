@@ -86,11 +86,9 @@ export function App() {
         ? "#000000"
         : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
           ? "#000000"
-          : screen.kind === "automation-editor"
-            ? "#D9F0E5"
-            : screen.kind === "weather-report"
-              ? "#F5FAF7"
-              : "#FADFB6";
+          : screen.kind === "automation-editor" || screen.kind === "weather-report"
+            ? "#FADFB6"
+            : "#FADFB6";
     window.RemindoNative.setStatusBarBackground(statusBarColor);
   }, [screen, userAccount]);
 
