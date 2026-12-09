@@ -240,7 +240,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
 
   return (
-    <div className={`${draft ? "bg-black text-white settings-permissions-universe-bg" : selectedProduct ? "bg-black text-white" : "dropbuy-silent-universe text-[#1E2523]"} black-universe-dust-bg flex min-h-screen flex-col`}>
+    <div className={`${draft ? "bg-black text-white add-product-universe-bg" : selectedProduct ? "bg-black text-white" : "dropbuy-silent-universe text-[#1E2523]"} black-universe-dust-bg flex min-h-screen flex-col`}>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
         <header className="relative flex items-center justify-center px-5 pt-6 pb-4">
           <button
@@ -318,7 +318,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <div className="space-y-1.5"><label htmlFor="dropbuy-target-price" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Target Price</label><input id="dropbuy-target-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={targetPrice} onChange={(event) => setTargetPrice(event.target.value)} placeholder="Enter target price" className="h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 text-[14px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none focus:border-[#E8E2CE]" /></div>
             </section>
             <section className="space-y-3">
-              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Check Frequency</div>
+              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Check in Every</div>
               <div className="grid grid-cols-4 gap-2">
                 {[["15","15m"],["30","30m"],["60","1h"],["120","2h"],["240","4h"],["360","6h"],["720","12h"],["1440","1d"],["2880","2d"],["4320","3d"],["10080","1w"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => { setCheckIntervalMinutes(value); setCustomInterval(""); }} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
                 <button type="button" aria-pressed={checkIntervalMinutes === "custom"} onClick={() => setCheckIntervalMinutes("custom")} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === "custom" ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>Custom</button>
