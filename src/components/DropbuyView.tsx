@@ -382,6 +382,10 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
               <h1 className="rounded-[13px] border-2 border-[#B8B4A2] bg-[#211F18]/80 px-4 py-2 text-[16px] font-extrabold uppercase tracking-wide text-[#E8E2CE]">Add Product</h1>
             </div>
+            <section className="space-y-3">
+              <div className="space-y-1.5"><label htmlFor="dropbuy-product-name" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Name</label><input id="dropbuy-product-name" type="text" value={draft.title} onChange={(event) => setDraft((current) => current ? { ...current, title: event.target.value } : current)} placeholder="Product name" className="h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 text-[13px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none focus:border-[#E8E2CE]" /></div>
+              <div className="space-y-1.5"><label htmlFor="dropbuy-product-link" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Link</label><input id="dropbuy-product-link" type="url" inputMode="url" value={draft.url} onChange={(event) => setDraft((current) => current ? { ...current, url: event.target.value } : current)} placeholder="Product website link" className="h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 text-[13px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none focus:border-[#E8E2CE]" /></div>
+            </section>
             <section className="flex justify-center">
               <div className="flex h-[112px] w-[112px] shrink-0 items-center justify-center overflow-hidden rounded-[17px] border-2 border-[#B8B4A2] bg-[#211F18]">{activeDraftImage && !imageFailed ? <img src={activeDraftImage} alt={draft.title} onError={() => { if (draft.imageUrls && imageIndex + 1 < draft.imageUrls.length) setImageIndex((index) => index + 1); else setImageFailed(true); }} className="h-full w-full object-contain" /> : <ShoppingBag className="h-9 w-9 text-[#B8B4A2]" />}</div>
             </section>
