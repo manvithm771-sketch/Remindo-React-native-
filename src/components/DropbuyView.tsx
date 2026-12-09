@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, MoreVertical, Plus, ShoppingBag } from "lucide-react";
+import { ChevronLeft, Plus, ShoppingBag } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { SwipeRightButton } from "./SwipeRightButton";
@@ -246,13 +246,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
           <h1 className={`${draft ? "text-[27px] font-bold text-white" : selectedProduct ? "text-[23px] font-semibold text-[#FADFB6]" : "text-[27px] font-semibold text-[#FADFB6]"} tracking-tight`}>
             {draft ? "Add product" : selectedProduct ? "Product details" : "Dropbuy"}
           </h1>
-          {draft && (
-            <MoreVertical
-              aria-hidden="true"
-              className="absolute right-5 h-6 w-6 text-white"
-              strokeWidth={2.5}
-            />
-          )}
           {!draft && !selectedProduct && (
             <button
               type="button"
