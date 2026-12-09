@@ -247,11 +247,13 @@ export function App() {
   return (
     <div
       className={`min-h-screen ${
-        selectedTab === "reminder"
-          ? "bg-[#FADFB6] text-[#19191D]"
-          : selectedTab === "automation"
+        screen.kind === "settings"
+          ? "bg-black text-white"
+          : selectedTab === "reminder"
             ? "bg-[#FADFB6] text-[#19191D]"
-            : "bg-[#FADFB6] text-[#19191D]"
+            : selectedTab === "automation"
+              ? "bg-[#FADFB6] text-[#19191D]"
+              : "bg-[#FADFB6] text-[#19191D]"
       }`}
     >
       {screen.kind === "settings" && (
