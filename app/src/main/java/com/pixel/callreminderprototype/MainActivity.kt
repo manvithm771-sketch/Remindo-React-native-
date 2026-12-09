@@ -490,10 +490,25 @@ class MainActivity : Activity() {
         (function () {
           function meta(names) {
             for (var i = 0; i < names.length; i++) {
-              var node = document.querySelector('meta[property="' + names[i] + '"],meta[name="' + names[i] + '"]');
-              if (node && node.content) return node.content.trim();
+              var nodes = document.querySelectorAll('meta[property="' + names[i] + '"],meta[name="' + names[i] + '"]');
+              for (var j = 0; j < nodes.length; j++) {
+                var value = (nodes[j].getAttribute('content') || '').trim();
+                if (value) return value;
+              }
             }
             return '';
+          }
+          function cleanPrice(value) {
+            if (value == null) return '';
+            var text = String(value).replace(/\\u00a0/g, ' ').trim();
+            var match = text.match(/(?:₹|Rs\\.?|INR|\\$|USD|€|EUR|£|GBP)?\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/i);
+            return match ? match[0].replace(/\\s+/g, ' ').trim() : '';
+          }
+          function visible(node) {
+            if (!node) return false;
+            var style = window.getComputedStyle(node);
+            var rect = node.getBoundingClientRect();
+            return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || 1) > 0 && rect.width > 0 && rect.height > 0;
           }
           var title = meta(['og:title','twitter:title']);
           if (!title) {
@@ -501,60 +516,123 @@ class MainActivity : Activity() {
             title = heading && heading.innerText ? heading.innerText.trim() : document.title || '';
           }
           var image = meta(['og:image','twitter:image']);
-          if (image) {
-            try { image = new URL(image, location.href).href; } catch (_) {}
-          }
+          if (image) { try { image = new URL(image, location.href).href; } catch (_) {} }
           if (!image) {
             var images = Array.prototype.slice.call(document.images || []);
-            for (var i = 0; i < images.length; i++) {
-              if (images[i].naturalWidth >= 160 && images[i].naturalHeight >= 120 && images[i].src) {
-                image = images[i].src;
+            for (var im = 0; im < images.length; im++) {
+              if (images[im].naturalWidth >= 160 && images[im].naturalHeight >= 120 && images[im].src) { image = images[im].src; break; }
+            }
+          }
+
+          var price = '';
+          var currency = '';
+          var source = '';
+
+          // First preference: product-specific structured data (Schema.org), not arbitrary page text.
+          function inspectObject(root) {
+            var queue = Array.isArray(root) ? root.slice() : [root];
+            var seen = [];
+            while (queue.length) {
+              var item = queue.shift();
+              if (!item || typeof item !== 'object' || seen.indexOf(item) >= 0) continue;
+              seen.push(item);
+              var type = item['@type'];
+              var isProduct = type === 'Product' || (Array.isArray(type) && type.indexOf('Product') >= 0);
+              if (item['@graph']) queue.push.apply(queue, Array.isArray(item['@graph']) ? item['@graph'] : [item['@graph']]);
+              if (item.itemListElement) queue.push.apply(queue, Array.isArray(item.itemListElement) ? item.itemListElement : [item.itemListElement]);
+              if (item.mainEntity) queue.push(item.mainEntity);
+              if (item.hasVariant) queue.push.apply(queue, Array.isArray(item.hasVariant) ? item.hasVariant : [item.hasVariant]);
+              if (item.offers) {
+                var offers = Array.isArray(item.offers) ? item.offers : [item.offers];
+                for (var o = 0; o < offers.length; o++) {
+                  var offer = offers[o];
+                  if (!offer || typeof offer !== 'object') continue;
+                  var amount = cleanPrice(offer.price != null ? offer.price : offer.lowPrice);
+                  if (amount && (isProduct || offer['@type'] === 'Offer' || offer['@type'] === 'AggregateOffer')) {
+                    return { price: amount, currency: offer.priceCurrency || item.priceCurrency || '', source: 'schema-product-offer' };
+                  }
+                }
+              }
+              if (isProduct && item.price != null) {
+                var direct = cleanPrice(item.price);
+                if (direct) return { price: direct, currency: item.priceCurrency || '', source: 'schema-product-price' };
+              }
+              if (item.priceSpecification) {
+                var specs = Array.isArray(item.priceSpecification) ? item.priceSpecification : [item.priceSpecification];
+                for (var p = 0; p < specs.length; p++) {
+                  var specPrice = cleanPrice(specs[p] && (specs[p].price != null ? specs[p].price : specs[p].minPrice));
+                  if (specPrice && isProduct) return { price: specPrice, currency: specs[p].priceCurrency || '', source: 'schema-price-specification' };
+                }
+              }
+            }
+            return null;
+          }
+          var jsonScripts = Array.prototype.slice.call(document.querySelectorAll('script[type="application/ld+json"]'));
+          for (var s = 0; s < jsonScripts.length && !price; s++) {
+            try {
+              var structured = inspectObject(JSON.parse(jsonScripts[s].textContent || ''));
+              if (structured) { price = structured.price; currency = structured.currency; source = structured.source; }
+            } catch (_) {}
+          }
+
+          // Second preference: product price metadata.
+          if (!price) {
+            var metaPrice = cleanPrice(meta(['product:price:amount','og:price:amount','twitter:data1']));
+            if (metaPrice) {
+              price = metaPrice;
+              currency = meta(['product:price:currency','og:price:currency']);
+              source = 'product-price-meta';
+            }
+          }
+
+          // Third preference: common store-specific current-price elements.
+          if (!price) {
+            var selectors = [
+              '[itemprop="price"][content]', '[itemprop="price"]',
+              '#corePrice_feature_div .a-offscreen', '#corePriceDisplay_desktop_feature_div .a-offscreen',
+              '.Nx9bqj.CxhGGd', '._30jeq3._16Jk6d', '.pdp-price strong',
+              '[data-testid="price"]', '[data-testid="product-price"]',
+              '[data-product-price]', '.price__current', '.price-item--regular',
+              '.product__price .price', '.product-price', '.selling-price',
+              '.priceToPay .a-offscreen', '.price .amount'
+            ];
+            for (var q = 0; q < selectors.length && !price; q++) {
+              var nodes = document.querySelectorAll(selectors[q]);
+              for (var n = 0; n < nodes.length; n++) {
+                if (!visible(nodes[n])) continue;
+                var rawValue = nodes[n].getAttribute('content') || nodes[n].getAttribute('data-price') || nodes[n].innerText || nodes[n].textContent || '';
+                var candidate = cleanPrice(rawValue);
+                if (!candidate) continue;
+                var context = ((nodes[n].parentElement && nodes[n].parentElement.innerText) || '').toLowerCase();
+                if (/emi|per month|save |you save|cashback|coupon|mrp|list price|was /.test(context) && !/selling|deal|sale|current/.test(context)) continue;
+                price = candidate;
+                source = 'visible-product-price-element';
                 break;
               }
             }
           }
-          var price = meta(['product:price:amount','og:price:amount']);
-          var currency = meta(['product:price:currency','og:price:currency']);
+
+          // Last resort: price-like text close to the product heading only; never scan the whole page/footer.
           if (!price) {
-            var priceNode = document.querySelector('[itemprop="price"],[property="product:price:amount"]');
-            if (priceNode) price = priceNode.getAttribute('content') || priceNode.innerText || '';
-          }
-          if (!price) {
-            var scripts = Array.prototype.slice.call(document.querySelectorAll('script[type="application/ld+json"]'));
-            for (var s = 0; s < scripts.length && !price; s++) {
-              try {
-                var parsed = JSON.parse(scripts[s].textContent || '');
-                var queue = Array.isArray(parsed) ? parsed.slice() : [parsed];
-                while (queue.length && !price) {
-                  var item = queue.shift();
-                  if (!item || typeof item !== 'object') continue;
-                  if (item.offers) {
-                    var offers = Array.isArray(item.offers) ? item.offers : [item.offers];
-                    for (var o = 0; o < offers.length; o++) {
-                      if (offers[o] && offers[o].price != null) {
-                        price = String(offers[o].price);
-                        currency = offers[o].priceCurrency || currency;
-                        break;
-                      }
-                    }
-                  }
-                  if (item['@graph']) queue.push.apply(queue, item['@graph']);
-                }
-              } catch (_) {}
+            var headingNode = document.querySelector('h1');
+            var productRegion = headingNode && (headingNode.closest('[data-testid*="product"], [itemtype*="Product"], .product-detail, .product-info, .pdp-details') || headingNode.parentElement && headingNode.parentElement.parentElement);
+            if (productRegion) {
+              var text = productRegion.innerText || '';
+              var matches = text.match(/(?:₹|Rs\\.?|INR|\\$|USD|€|EUR|£|GBP)\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/gi);
+              if (matches && matches.length) { price = cleanPrice(matches[0]); source = 'product-region-text'; }
             }
           }
-          if (!price) {
-            var bodyText = document.body ? document.body.innerText : '';
-            var match = bodyText.match(/(?:₹|Rs\\.?\\s?|INR\\s?|\\$|USD\\s?|€|EUR\\s?)[\\s]*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/i);
-            if (match) price = match[0].trim();
+
+          var fullPrice = price;
+          var symbolMatch = fullPrice.match(/^(₹|Rs\\.?|INR|\\$|USD|€|EUR|£|GBP)\\s*/i);
+          if (symbolMatch) {
+            var token = symbolMatch[1].toUpperCase();
+            currency = token === 'INR' || token.indexOf('RS') === 0 ? '₹' : token === 'USD' ? '$' : token === 'EUR' ? '€' : token === 'GBP' ? '£' : symbolMatch[1];
+            price = fullPrice.slice(symbolMatch[0].length).trim();
+          } else {
+            currency = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency;
           }
-          var symbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency;
-          var prefix = price.match(/^(₹|Rs\\.?|INR|\\$|USD|€|EUR)\\s*/i);
-          if (prefix) {
-            symbol = /^Rs|^INR/i.test(prefix[1]) ? '₹' : prefix[1] === 'USD' ? '$' : prefix[1] === 'EUR' ? '€' : prefix[1];
-            price = price.slice(prefix[0].length);
-          }
-          return JSON.stringify({title:title || '', image:image || '', price:price || '', currency:symbol || ''});
+          return JSON.stringify({title:title || '', image:image || '', price:price || '', currency:currency || '', priceSource:source || ''});
         })();
     """.trimIndent()
 
