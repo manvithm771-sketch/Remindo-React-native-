@@ -842,6 +842,27 @@ class MainActivity : Activity() {
 
 
         @JavascriptInterface
+        fun vibrateTap() {
+            try {
+                val vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                    getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+                } else {
+                    @Suppress("DEPRECATION")
+                    getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+                } ?: return
+                if (!vibrator.hasVibrator()) return
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    vibrator.vibrate(android.os.VibrationEffect.createOneShot(28L, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(28L)
+                }
+            } catch (_: Exception) {
+                // Haptics are optional; never interrupt the button action.
+            }
+        }
+
+        @JavascriptInterface
         fun setStatusBarBackground(colorHex: String) {
             val value = colorHex.trim()
             if (!Regex("^#[0-9A-Fa-f]{6}$").matches(value)) return
