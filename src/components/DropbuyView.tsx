@@ -54,7 +54,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const pendingPreviewRequestId = useRef("");
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [targetPrice, setTargetPrice] = useState("");
-  const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("60");
+  const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("");
   const [editCurrentPrice, setEditCurrentPrice] = useState("");
   const [currencyCode, setCurrencyCode] = useState("INR");
   const currencySymbol = (() => {
@@ -227,6 +227,11 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   };
 
   const completeAddSlide = () => {
+    if (!checkIntervalMinutes) {
+      setMetadataNotice("Select a price check interval.");
+      resetAddSlide();
+      return;
+    }
     if (!editCurrentPrice.trim()) {
       setMetadataNotice("Enter the current product price.");
       resetAddSlide();
@@ -304,7 +309,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       setProducts(next);
       setDraft(null);
       setTargetPrice("");
-      setCheckIntervalMinutes("60");
+      setCheckIntervalMinutes("");
       setEditCurrentPrice("");
       setMetadataNotice("");
       setImageFailed(false);
