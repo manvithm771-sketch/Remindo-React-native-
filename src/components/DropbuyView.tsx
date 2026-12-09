@@ -305,11 +305,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <h1 className="rounded-[13px] border-2 border-[#B8B4A2] bg-[#211F18]/80 px-4 py-2 text-[16px] font-extrabold uppercase tracking-wide text-[#E8E2CE]">Add Product</h1>
             </div>
             <section className="space-y-3">
-              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Product Information</div>
-              <div className="space-y-1.5"><p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Name</p><div className="flex min-h-[106px] items-center gap-4 rounded-[18px] border-2 border-[#B8B4A2] bg-[#080704]/95 px-4 py-3"><Pencil className="h-5 w-5 shrink-0 text-[#D1CDBB]" /><p className="min-w-0 break-words text-[14px] font-bold leading-[1.35] text-[#F1EEDC]">{draft.title}</p></div></div>
-              <div className="space-y-1.5"><p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product URL</p><div className="flex min-h-[54px] items-center gap-3 rounded-[18px] border-2 border-[#B8B4A2] bg-[#080704]/95 px-4 py-3"><ShoppingBag className="h-5 w-5 shrink-0 text-[#D1CDBB]" /><a href={draft.url} target="_blank" rel="noreferrer" title={draft.url} className="min-w-0 flex-1 truncate text-[12px] font-semibold text-[#B8B4A2] no-underline">{draft.url}</a></div></div>
-            </section>
-            <section className="space-y-3">
               <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Image</div>
               <div className="flex items-center gap-3">
                 <div className="flex h-[112px] w-[112px] shrink-0 items-center justify-center overflow-hidden rounded-[17px] border-2 border-[#B8B4A2] bg-[#211F18]">{activeDraftImage && !imageFailed ? <img src={activeDraftImage} alt={draft.title} onError={() => { if (draft.imageUrls && imageIndex + 1 < draft.imageUrls.length) setImageIndex((index) => index + 1); else setImageFailed(true); }} className="h-full w-full object-contain" /> : <ShoppingBag className="h-9 w-9 text-[#B8B4A2]" />}</div>
