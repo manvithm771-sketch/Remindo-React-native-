@@ -370,24 +370,24 @@ class MainActivity : Activity() {
                 priceCard.addView(priceLabel,LinearLayout.LayoutParams(-1,dp(30)))
                 panel.addView(priceCard,LinearLayout.LayoutParams(-1,dp(68)).apply { bottomMargin = dp(12) })
 
-                val swipeTrack = FrameLayout(this).apply {
-                    background = shape(android.graphics.Color.rgb(220,105,39),android.graphics.Color.rgb(151,66,24),18)
-                    isClickable = true
-                }
-                val swipeLabel = label("SWIPE TO ADD PRODUCT",14f,android.graphics.Color.WHITE,true).apply {
+                val actionRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
                 }
-                swipeTrack.addView(swipeLabel,FrameLayout.LayoutParams(-1,-1))
-                val swipeArrow = TextView(this).apply {
-                    text = "➜"; textSize = 25f; setTextColor(android.graphics.Color.rgb(151,66,24))
-                    gravity = Gravity.CENTER; background = shape(android.graphics.Color.WHITE,null,14)
-                    elevation = dp(3).toFloat()
+                val cancelButton = label("CANCEL",14f,cream,true).apply {
+                    gravity = Gravity.CENTER
+                    background = shape(android.graphics.Color.rgb(33,31,24),edge,15)
+                    isClickable = true
+                    isFocusable = true
                 }
-                val arrowSize = dp(52)
-                val arrowParams = FrameLayout.LayoutParams(arrowSize,arrowSize,Gravity.CENTER_VERTICAL or Gravity.START).apply {
-                    leftMargin = dp(7)
+                val continueButton = label("CONTINUE",14f,greenText,true).apply {
+                    gravity = Gravity.CENTER
+                    background = shape(green,edge,15)
+                    isClickable = true
+                    isFocusable = true
                 }
-                swipeTrack.addView(swipeArrow,arrowParams)
+                actionRow.addView(cancelButton,LinearLayout.LayoutParams(0,dp(54),1f).apply { rightMargin = dp(6) })
+                actionRow.addView(continueButton,LinearLayout.LayoutParams(0,dp(54),1f).apply { leftMargin = dp(6) })
 
                 fun continueWithSelectedPrice() {
                     val amount = chosenPrice
@@ -396,8 +396,8 @@ class MainActivity : Activity() {
                         return
                     }
                     val current = productPreviewWebView ?: return
-                    swipeTrack.isEnabled = false
-                    swipeLabel.text = "PLEASE WAIT…"
+                    continueButton.isEnabled = false
+                    continueButton.text = "PLEASE WAIT…"
                     current.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
                         try {
                             val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
@@ -416,52 +416,18 @@ class MainActivity : Activity() {
                                 finishWithImage(fallback)
                             }
                         } catch (_:Exception) {
-                            swipeTrack.isEnabled = true
-                            swipeLabel.text = "SWIPE TO ADD PRODUCT"
-                            swipeArrow.translationX = 0f
+                            continueButton.isEnabled = true
+                            continueButton.text = "CONTINUE"
                             Toast.makeText(this@MainActivity,"Could not read product details. Try again.",Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
 
-                var swipeStartX = 0f
-                var swipeTriggered = false
-                swipeTrack.setOnTouchListener { _, event ->
-                    val maxTravel = (swipeTrack.width - arrowSize - dp(14)).coerceAtLeast(0).toFloat()
-                    when (event.actionMasked) {
-                        android.view.MotionEvent.ACTION_DOWN -> {
-                            swipeStartX = event.x
-                            swipeTriggered = false
-                            true
-                        }
-                        android.view.MotionEvent.ACTION_MOVE -> {
-                            val travel = (event.x - swipeStartX).coerceIn(0f,maxTravel)
-                            swipeArrow.translationX = travel
-                            swipeLabel.alpha = (1f - travel / (maxTravel.coerceAtLeast(1f)) * 0.65f).coerceIn(0.25f,1f)
-                            true
-                        }
-                        android.view.MotionEvent.ACTION_UP -> {
-                            val travel = (event.x - swipeStartX).coerceIn(0f,maxTravel)
-                            if (maxTravel > 0 && travel >= maxTravel * 0.78f && !swipeTriggered) {
-                                swipeTriggered = true
-                                swipeArrow.animate().translationX(maxTravel).setDuration(100).withEndAction {
-                                    continueWithSelectedPrice()
-                                }.start()
-                            } else {
-                                swipeArrow.animate().translationX(0f).setDuration(180).start()
-                                swipeLabel.animate().alpha(1f).setDuration(180).start()
-                            }
-                            true
-                        }
-                        android.view.MotionEvent.ACTION_CANCEL -> {
-                            swipeArrow.animate().translationX(0f).setDuration(180).start()
-                            swipeLabel.animate().alpha(1f).setDuration(180).start()
-                            true
-                        }
-                        else -> true
-                    }
+                cancelButton.setOnClickListener {
+                    closeProductPreview(JSONObject().put("requestId",requestId).put("cancelled",true))
                 }
-                panel.addView(swipeTrack,LinearLayout.LayoutParams(-1,dp(68)).apply { topMargin = dp(2) })
+                continueButton.setOnClickListener { continueWithSelectedPrice() }
+                panel.addView(actionRow,LinearLayout.LayoutParams(-1,dp(54)).apply { topMargin = dp(2) })
                 productPreviewWebView = preview
                 productPreviewActionBar = panel
                 rootLayout.setBackgroundColor(android.graphics.Color.rgb(31,29,18))
