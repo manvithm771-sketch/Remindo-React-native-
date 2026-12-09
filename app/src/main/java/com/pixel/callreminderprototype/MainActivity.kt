@@ -367,45 +367,100 @@ class MainActivity : Activity() {
                 }
                 priceLabel = label("Scanning price…",20f,greenText,true)
                 priceCard.addView(priceLabel,LinearLayout.LayoutParams(-1,dp(30)))
-                priceCard.addView(label("likely · tap to confirm or pick another",12f,greenText,true))
-                panel.addView(priceCard,LinearLayout.LayoutParams(-1,dp(78)).apply { bottomMargin = dp(10) })
-                priceCard.setOnClickListener { if (chosenPrice.isNotBlank()) priceLabel?.text = currency + chosenPrice + "  ✓" }
-                val continueButton = label("CONTINUE  ›",16f,greenText,true).apply {
-                    gravity = Gravity.CENTER; background = shape(green,edge,18); isClickable = true
-                    setOnClickListener {
-                        val amount = chosenPrice
-                        if (amount.toDoubleOrNull() == null || amount.toDouble() <= 0) {
-                            Toast.makeText(this@MainActivity,"Select or enter a valid product price",Toast.LENGTH_SHORT).show(); return@setOnClickListener
-                        }
-                        val current = productPreviewWebView ?: return@setOnClickListener
-                        isEnabled = false; text = "PLEASE WAIT…"
-                        current.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
-                            try {
-                                val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
-                                val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
-                                val candidates = data.optJSONArray("images") ?: JSONArray()
-                                val finishWithImage: (String?) -> Unit = { fallbackImage ->
-                                    val result = JSONObject().put("requestId",requestId).put("cancelled",false)
-                                        .put("url",current.url ?: rawUrl).put("title",data.optString("title",""))
-                                        .put("imageUrl",data.optString("image","").ifBlank { fallbackImage ?: "" })
-                                        .put("imageUrls",candidates).put("currentPrice",amount)
-                                        .put("currency",currency)
-                                    closeProductPreview(result)
-                                }
-                                // Always prepare a compressed screenshot crop as the final fallback.
-                                // The original image URLs remain first choice and preserve full quality.
-                                captureProductImageFallback(current) { fallback ->
-                                    if (!fallback.isNullOrBlank()) candidates.put(fallback)
-                                    finishWithImage(fallback)
-                                }
-                            } catch (_:Exception) {
-                                isEnabled = true; text = "CONTINUE  ›"
-                                Toast.makeText(this@MainActivity,"Could not read product details. Try again.",Toast.LENGTH_SHORT).show()
+                panel.addView(priceCard,LinearLayout.LayoutParams(-1,dp(68)).apply { bottomMargin = dp(12) })
+
+                val swipeTrack = FrameLayout(this).apply {
+                    background = shape(android.graphics.Color.rgb(220,105,39),android.graphics.Color.rgb(151,66,24),18)
+                    isClickable = true
+                }
+                val swipeLabel = label("SWIPE TO ADD PRODUCT",14f,android.graphics.Color.WHITE,true).apply {
+                    gravity = Gravity.CENTER
+                }
+                swipeTrack.addView(swipeLabel,FrameLayout.LayoutParams(-1,-1))
+                val swipeArrow = TextView(this).apply {
+                    text = "➜"; textSize = 25f; setTextColor(android.graphics.Color.rgb(151,66,24))
+                    gravity = Gravity.CENTER; background = shape(android.graphics.Color.WHITE,null,14)
+                    elevation = dp(3).toFloat()
+                }
+                val arrowSize = dp(52)
+                val arrowParams = FrameLayout.LayoutParams(arrowSize,arrowSize,Gravity.CENTER_VERTICAL or Gravity.START).apply {
+                    leftMargin = dp(7)
+                }
+                swipeTrack.addView(swipeArrow,arrowParams)
+
+                fun continueWithSelectedPrice() {
+                    val amount = chosenPrice
+                    if (amount.toDoubleOrNull() == null || amount.toDouble() <= 0) {
+                        Toast.makeText(this@MainActivity,"A valid product price has not been detected",Toast.LENGTH_SHORT).show()
+                        return
+                    }
+                    val current = productPreviewWebView ?: return
+                    swipeTrack.isEnabled = false
+                    swipeLabel.text = "PLEASE WAIT…"
+                    current.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
+                        try {
+                            val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
+                            val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
+                            val candidates = data.optJSONArray("images") ?: JSONArray()
+                            val finishWithImage: (String?) -> Unit = { fallbackImage ->
+                                val result = JSONObject().put("requestId",requestId).put("cancelled",false)
+                                    .put("url",current.url ?: rawUrl).put("title",data.optString("title",""))
+                                    .put("imageUrl",data.optString("image","").ifBlank { fallbackImage ?: "" })
+                                    .put("imageUrls",candidates).put("currentPrice",amount)
+                                    .put("currency",currency)
+                                closeProductPreview(result)
                             }
+                            captureProductImageFallback(current) { fallback ->
+                                if (!fallback.isNullOrBlank()) candidates.put(fallback)
+                                finishWithImage(fallback)
+                            }
+                        } catch (_:Exception) {
+                            swipeTrack.isEnabled = true
+                            swipeLabel.text = "SWIPE TO ADD PRODUCT"
+                            swipeArrow.translationX = 0f
+                            Toast.makeText(this@MainActivity,"Could not read product details. Try again.",Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
-                panel.addView(continueButton,LinearLayout.LayoutParams(-1,dp(78)).apply { topMargin = dp(10) })
+
+                var swipeStartX = 0f
+                var swipeTriggered = false
+                swipeTrack.setOnTouchListener { _, event ->
+                    val maxTravel = (swipeTrack.width - arrowSize - dp(14)).coerceAtLeast(0).toFloat()
+                    when (event.actionMasked) {
+                        android.view.MotionEvent.ACTION_DOWN -> {
+                            swipeStartX = event.x
+                            swipeTriggered = false
+                            true
+                        }
+                        android.view.MotionEvent.ACTION_MOVE -> {
+                            val travel = (event.x - swipeStartX).coerceIn(0f,maxTravel)
+                            swipeArrow.translationX = travel
+                            swipeLabel.alpha = (1f - travel / (maxTravel.coerceAtLeast(1f)) * 0.65f).coerceIn(0.25f,1f)
+                            true
+                        }
+                        android.view.MotionEvent.ACTION_UP -> {
+                            val travel = (event.x - swipeStartX).coerceIn(0f,maxTravel)
+                            if (maxTravel > 0 && travel >= maxTravel * 0.78f && !swipeTriggered) {
+                                swipeTriggered = true
+                                swipeArrow.animate().translationX(maxTravel).setDuration(100).withEndAction {
+                                    continueWithSelectedPrice()
+                                }.start()
+                            } else {
+                                swipeArrow.animate().translationX(0f).setDuration(180).start()
+                                swipeLabel.animate().alpha(1f).setDuration(180).start()
+                            }
+                            true
+                        }
+                        android.view.MotionEvent.ACTION_CANCEL -> {
+                            swipeArrow.animate().translationX(0f).setDuration(180).start()
+                            swipeLabel.animate().alpha(1f).setDuration(180).start()
+                            true
+                        }
+                        else -> true
+                    }
+                }
+                panel.addView(swipeTrack,LinearLayout.LayoutParams(-1,dp(68)).apply { topMargin = dp(2) })
                 productPreviewWebView = preview
                 productPreviewActionBar = panel
                 rootLayout.setBackgroundColor(android.graphics.Color.rgb(31,29,18))
