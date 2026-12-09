@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, ChevronDown, ChevronLeft, Pencil, Plus, ShoppingBag, Target, TrendingDown, TrendingUp, Upload } from "lucide-react";
+import { Activity, ArrowRight, Check, ChevronDown, ChevronLeft, Pencil, Plus, ShoppingBag, Target, TrendingDown, TrendingUp, Upload } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { triggerTapHaptic } from "../services/soundEffects";
@@ -63,6 +63,14 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [imageIndex, setImageIndex] = useState(0);
   const activeDraftImage = draft?.imageUrls?.[imageIndex] || draft?.imageUrl;
   const [selectedProduct, setSelectedProduct] = useState<DropbuyProduct | null>(null);
+  const [addSlideStatus, setAddSlideStatus] = useState<"idle" | "waiting" | "added">("idle");
+  const [addSlideDragging, setAddSlideDragging] = useState(false);
+  const [addSlideX, setAddSlideX] = useState(0);
+  const [addSlideProgress, setAddSlideProgress] = useState(0);
+  const addSlideTrackRef = useRef<HTMLDivElement>(null);
+  const addSlideStartXRef = useRef(0);
+  const addSlideStartDragXRef = useRef(0);
+  const addSlideTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     // Keep the Android status-bar area on the same universe-dust background
@@ -200,6 +208,70 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     }
   };
 
+  const getAddSlideMaxX = () => Math.max(0, (addSlideTrackRef.current?.clientWidth ?? 0) - 58);
+
+  const resetAddSlide = () => {
+    setAddSlideDragging(false);
+    setAddSlideX(0);
+    setAddSlideProgress(0);
+    setAddSlideStatus("idle");
+  };
+
+  const completeAddSlide = () => {
+    if (!editCurrentPrice.trim()) {
+      setMetadataNotice("Enter the current product price.");
+      resetAddSlide();
+      return;
+    }
+    const targetAmount = Number(targetPrice.replace(/,/g, "").trim());
+    if (!Number.isFinite(targetAmount) || targetAmount <= 0) {
+      setMetadataNotice("Enter a valid target price.");
+      resetAddSlide();
+      return;
+    }
+    setAddSlideDragging(false);
+    setAddSlideX(getAddSlideMaxX());
+    setAddSlideProgress(1);
+    setAddSlideStatus("waiting");
+    addSlideTimerRef.current = window.setTimeout(() => {
+      setAddSlideStatus("added");
+      addSlideTimerRef.current = window.setTimeout(() => {
+        handleSaveProduct(Number(checkIntervalMinutes));
+        resetAddSlide();
+      }, 550);
+    }, 650);
+  };
+
+  const handleAddSlidePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (addSlideStatus !== "idle") return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    addSlideStartXRef.current = event.clientX;
+    addSlideStartDragXRef.current = addSlideX;
+    setAddSlideDragging(true);
+  };
+
+  const handleAddSlidePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!addSlideDragging || addSlideStatus !== "idle") return;
+    const maxX = getAddSlideMaxX();
+    if (maxX <= 0) return;
+    const nextX = Math.max(0, Math.min(maxX, addSlideStartDragXRef.current + event.clientX - addSlideStartXRef.current));
+    setAddSlideX(nextX);
+    setAddSlideProgress(nextX / maxX);
+    if (nextX >= maxX - 4) completeAddSlide();
+  };
+
+  const handleAddSlidePointerEnd = () => {
+    if (!addSlideDragging || addSlideStatus !== "idle") return;
+    const maxX = getAddSlideMaxX();
+    if (maxX > 0 && addSlideX >= maxX * 0.85) {
+      completeAddSlide();
+    } else {
+      setAddSlideDragging(false);
+      setAddSlideX(0);
+      setAddSlideProgress(0);
+    }
+  };
+
   const handleSaveProduct = (intervalOverride?: number) => {
     const amount = Number(targetPrice.replace(/,/g, "").trim());
     if (!draft || !Number.isFinite(amount) || amount <= 0) {
@@ -321,7 +393,40 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               </div>
             </section>
             {metadataNotice && <p role="status" className="rounded-xl border border-[#B8B4A2] bg-[#211F18] px-3 py-2 text-[12px] leading-relaxed text-[#E8E2CE]">{metadataNotice}</p>}
-            <button type="button" onClick={() => { if (!editCurrentPrice.trim()) { setMetadataNotice("Enter the current product price."); return; } handleSaveProduct(Number(checkIntervalMinutes)); }} className="mt-1 min-h-[66px] w-full rounded-[17px] border-2 border-[#B8B4A2] bg-[#35A85C] text-[15px] font-extrabold uppercase tracking-wide text-[#07170B] shadow-[0_3px_0_rgba(0,0,0,0.3)]">Save Product</button>
+            <div
+              ref={addSlideTrackRef}
+              aria-label="Swipe to Add Product"
+              className="relative mt-1 flex h-[58px] w-full select-none items-center justify-center overflow-hidden rounded-[28px] bg-[#F97316] shadow-sm"
+            >
+              <span
+                className="pointer-events-none text-[15px] font-semibold text-white transition-opacity duration-150"
+                style={{ opacity: addSlideStatus === "idle" ? Math.max(0.2, 1 - addSlideProgress * 1.35) : 1 }}
+              >
+                {addSlideStatus === "idle" ? "Add Product" : addSlideStatus === "waiting" ? "Adding..." : "Product added"}
+              </span>
+              <div
+                role="slider"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={addSlideStatus === "idle" ? Math.round(addSlideProgress * 100) : 100}
+                aria-label="Swipe right to add product"
+                tabIndex={0}
+                onPointerDown={handleAddSlidePointerDown}
+                onPointerMove={handleAddSlidePointerMove}
+                onPointerUp={handleAddSlidePointerEnd}
+                onPointerCancel={handleAddSlidePointerEnd}
+                onKeyDown={(event) => {
+                  if ((event.key === "Enter" || event.key === " ") && addSlideStatus === "idle") {
+                    event.preventDefault();
+                    completeAddSlide();
+                  }
+                }}
+                style={{ transform: addSlideStatus === "idle" ? `translateX(${addSlideX}px)` : undefined }}
+                className={`absolute top-[5px] flex h-[48px] w-[48px] touch-none items-center justify-center rounded-full bg-white text-[#F97316] shadow-md ${addSlideStatus === "idle" ? "left-[5px] cursor-grab active:cursor-grabbing" : "right-[5px]"} ${!addSlideDragging && addSlideStatus === "idle" ? "transition-transform duration-200 ease-out" : ""}`}
+              >
+                {addSlideStatus === "idle" ? <ArrowRight className="h-5 w-5 stroke-[2.5]" /> : <Check className="h-5 w-5 stroke-[2.75]" />}
+              </div>
+            </div>
           </main>
 ) : (
           <main className="flex flex-1 flex-col px-5 pt-3 pb-8">
