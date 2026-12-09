@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, Plus, ShoppingBag } from "lucide-react";
+import { ChevronLeft, Pencil, Plus, ShoppingBag } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { SwipeRightButton } from "./SwipeRightButton";
@@ -116,7 +116,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
         return;
       }
       const nextDraft: ProductDraft = {
-        url: result.url || productLink.trim(),
+        url: productLink.trim(),
         title: result.title?.trim() || getStoreName(result.url || productLink.trim()),
         imageUrl: result.imageUrl || result.imageUrls?.[0] || undefined,
         imageUrls: result.imageUrls?.filter((url) => typeof url === "string" && url.trim()) || undefined,
@@ -293,8 +293,20 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
         ) : draft ? (
           <main className="flex flex-1 flex-col px-5 pt-3 pb-8">
             <section className="space-y-3">
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product name</p><p className="break-words text-[15px] font-semibold text-[#181411]">{draft.title}</p></div>
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product link</p><a href={draft.url} target="_blank" rel="noreferrer" className="break-all text-[13px] text-[#70401F] underline">{draft.url}</a></div>
+              <section className="space-y-2">
+                <p className="text-[13px] font-extrabold uppercase tracking-[0.2em] text-[#D1CDBB]">Product Name</p>
+                <div className="flex min-h-[154px] items-center gap-5 rounded-[30px] border-[3px] border-[#B8B4A2] bg-[#080704] px-5 py-5 shadow-[0_0_0_1px_rgba(184,180,162,0.18)]">
+                  <Pencil className="h-9 w-9 shrink-0 text-[#D1CDBB]" />
+                  <p className="min-w-0 break-words text-[22px] font-bold leading-[1.35] text-[#F1EEDC]">{draft.title}</p>
+                </div>
+              </section>
+              <section className="space-y-2">
+                <p className="text-[13px] font-extrabold uppercase tracking-[0.2em] text-[#D1CDBB]">Product URL</p>
+                <div className="flex min-h-[104px] items-center gap-5 rounded-[30px] border-[3px] border-[#B8B4A2] bg-[#080704] px-5 py-5 shadow-[0_0_0_1px_rgba(184,180,162,0.18)]">
+                  <ShoppingBag className="h-9 w-9 shrink-0 text-[#D1CDBB]" />
+                  <a href={draft.url} target="_blank" rel="noreferrer" title={draft.url} className="min-w-0 flex-1 truncate text-[17px] font-semibold text-[#B8B4A2] no-underline">{draft.url}</a>
+                </div>
+              </section>
               <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3"><p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p><div className="flex min-h-[150px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">{activeDraftImage && !imageFailed ? <img src={activeDraftImage} alt={draft.title} onError={() => { if (draft.imageUrls && imageIndex + 1 < draft.imageUrls.length) setImageIndex((index) => index + 1); else setImageFailed(true); }} className="max-h-[220px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}</div></div>
               <div className="w-full rounded-[30px] border-[3px] border-[#B8B4A2] bg-[#292619] px-5 py-5 shadow-[0_0_0_1px_rgba(184,180,162,0.18)]"><p className="mb-3 text-[12px] font-bold uppercase tracking-[0.22em] text-[#D1CDBB]">Current Price</p><p className="break-words text-[42px] font-extrabold leading-none tracking-tight text-[#F1EEDC]">{draft.currentPrice ? `${draft.currency ? draft.currency + "" : "₹"}${draft.currentPrice}` : "Price not detected"}</p></div>
             <section className="mt-3">
