@@ -6,6 +6,7 @@ import {
 } from "../data/motivationQuotes";
 import type { TodoItem } from "../types/reminder";
 import { TodoTaskCard } from "./TodoTaskCard";
+import { triggerTapHaptic } from "../services/soundEffects";
 
 interface TodoListViewProps {
   todos: TodoItem[];
@@ -65,7 +66,7 @@ export function TodoListView({
 
           <button
             type="button"
-            onClick={onOpenAddTodo}
+            onClick={() => { triggerTapHaptic(); onOpenAddTodo(); }}
             aria-label="Add task"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#B95B1F] text-white shadow-xs transition-transform duration-150 hover:opacity-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#19191D]"
           >
