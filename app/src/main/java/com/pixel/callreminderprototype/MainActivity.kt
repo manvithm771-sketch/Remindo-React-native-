@@ -278,60 +278,91 @@ class MainActivity : Activity() {
         val uri = Uri.parse(rawUrl.trim())
         if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
         runOnUiThread {
-            closeProductPreview()
-            productPreviewRequestId = requestId
-            val preview = WebView(this).apply {
-                setBackgroundColor(android.graphics.Color.WHITE)
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.loadsImagesAutomatically = true
-                settings.javaScriptCanOpenWindowsAutomatically = false
-                settings.setSupportMultipleWindows(false)
-                webChromeClient = WebChromeClient()
-                webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView?, pageUrl: String?) {
-                        super.onPageFinished(view, pageUrl)
-                        view?.evaluateJavascript(
-                            PRODUCT_PREVIEW_OVERLAY_SCRIPT,
-                            null
-                        )
-                    }
-
-                    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                        val target = request?.url ?: return true
-                        if (target.scheme == "remindo-dropbuy") {
-                            when (target.host) {
-                                "cancel" -> closeProductPreview(JSONObject().put("requestId", requestId).put("cancelled", true))
-                                "confirm" -> {
-                                    val selected = target.getQueryParameter("price").orEmpty()
-                                    val payload = JSONObject()
-                                        .put("requestId", requestId)
-                                        .put("cancelled", false)
-                                        .put("url", view?.url ?: rawUrl)
-                                        .put("title", target.getQueryParameter("title").orEmpty())
-                                        .put("imageUrl", target.getQueryParameter("image").orEmpty())
-                                        .put("currentPrice", selected)
-                                        .put("currency", target.getQueryParameter("currency").orEmpty())
-                                    closeProductPreview(payload)
-                                }
-                            }
-                            return true
+            try {
+                closeProductPreview()
+                productPreviewRequestId = requestId
+                val preview = WebView(this).apply {
+                    setBackgroundColor(android.graphics.Color.WHITE)
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.loadsImagesAutomatically = true
+                    settings.javaScriptCanOpenWindowsAutomatically = false
+                    settings.setSupportMultipleWindows(false)
+                    android.webkit.CookieManager.getInstance().setAcceptCookie(true)
+                    android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                    webChromeClient = WebChromeClient()
+                    webViewClient = object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, pageUrl: String?) {
+                            super.onPageFinished(view, pageUrl)
+                            view?.evaluateJavascript(PRODUCT_PREVIEW_OVERLAY_SCRIPT, null)
                         }
-                        return target.scheme != "https" && target.scheme != "http"
+
+                        override fun onReceivedError(
+                            view: WebView?,
+                            request: WebResourceRequest?,
+                            error: android.webkit.WebResourceError?
+                        ) {
+                            super.onReceivedError(view, request, error)
+                            if (request?.isForMainFrame == true) {
+                                val message = error?.description?.toString() ?: "Network error"
+                                closeProductPreview(
+                                    JSONObject().put("requestId", requestId)
+                                        .put("cancelled", true).put("error", message)
+                                )
+                            }
+                        }
+
+                        override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                            val target = request?.url ?: return true
+                            if (target.scheme == "remindo-dropbuy") {
+                                when (target.host) {
+                                    "cancel" -> closeProductPreview(JSONObject().put("requestId", requestId).put("cancelled", true))
+                                    "confirm" -> {
+                                        val selected = target.getQueryParameter("price").orEmpty()
+                                        val payload = JSONObject()
+                                            .put("requestId", requestId)
+                                            .put("cancelled", false)
+                                            .put("url", view?.url ?: rawUrl)
+                                            .put("title", target.getQueryParameter("title").orEmpty())
+                                            .put("imageUrl", target.getQueryParameter("image").orEmpty())
+                                            .put("currentPrice", selected)
+                                            .put("currency", target.getQueryParameter("currency").orEmpty())
+                                        closeProductPreview(payload)
+                                    }
+                                }
+                                return true
+                            }
+                            return target.scheme != "https" && target.scheme != "http"
+                        }
                     }
                 }
+                productPreviewWebView = preview
+                val topInset = ViewCompat.getRootWindowInsets(rootLayout)
+                    ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+                rootLayout.addView(
+                    preview,
+                    FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT
+                    ).apply { topMargin = topInset }
+                )
+                preview.loadUrl(uri.toString())
+                val encodedRequestId = JSONObject.quote(requestId)
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$encodedRequestId}}));",
+                    null
+                )
+            } catch (error: Exception) {
+                productPreviewWebView?.let { rootLayout.removeView(it); it.destroy() }
+                productPreviewWebView = null
+                productPreviewRequestId = null
+                val encodedRequestId = JSONObject.quote(requestId)
+                val encodedMessage = JSONObject.quote(error.message ?: "Android could not display the website.")
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('remindo-product-preview-open-error',{detail:{requestId:$encodedRequestId,error:$encodedMessage}}));",
+                    null
+                )
             }
-            productPreviewWebView = preview
-            val topInset = ViewCompat.getRootWindowInsets(rootLayout)
-                ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
-            rootLayout.addView(
-                preview,
-                FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-                ).apply { topMargin = topInset }
-            )
-            preview.loadUrl(uri.toString())
         }
         return true
     }
