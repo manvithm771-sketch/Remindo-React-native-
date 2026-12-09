@@ -461,10 +461,11 @@ class MainActivity : Activity() {
                                         .put("currency",if (manualMode) "₹" else currency)
                                     closeProductPreview(result)
                                 }
-                                if (candidates.length() == 0 && data.optString("image").isBlank()) {
-                                    captureProductImageFallback(current) { fallback -> finishWithImage(fallback) }
-                                } else {
-                                    finishWithImage(null)
+                                // Always prepare a compressed screenshot crop as the final fallback.
+                                // The original image URLs remain first choice and preserve full quality.
+                                captureProductImageFallback(current) { fallback ->
+                                    if (!fallback.isNullOrBlank()) candidates.put(fallback)
+                                    finishWithImage(fallback)
                                 }
                             } catch (_:Exception) {
                                 isEnabled = true; text = "CONTINUE  ›"
