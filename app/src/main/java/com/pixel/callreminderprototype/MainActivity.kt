@@ -314,16 +314,7 @@ class MainActivity : Activity() {
                     webViewClient = object : WebViewClient() {
                         override fun onPageStarted(view: WebView?, pageUrl: String?, favicon: Bitmap?) {
                             super.onPageStarted(view, pageUrl, favicon)
-                            if (!previewNavigationStarted) {
-                                previewNavigationStarted = true
-                                val encodedRequestId = JSONObject.quote(requestId)
-                                webView.post {
-                                    webView.evaluateJavascript(
-                                        "window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$encodedRequestId}}));",
-                                        null
-                                    )
-                                }
-                            }
+                            previewNavigationStarted = true
                         }
 
                         override fun onReceivedError(
@@ -469,6 +460,18 @@ class MainActivity : Activity() {
                         Gravity.BOTTOM
                     )
                 )
+
+                // Tell React that the native in-app browser is now visibly attached.
+                // Do not wait for onPageStarted: some stores delay or redirect before
+                // their first navigation callback, which previously left the link
+                // dialog sitting above the preview or timing out.
+                val encodedRequestId = JSONObject.quote(requestId)
+                webView.post {
+                    webView.evaluateJavascript(
+                        "window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$encodedRequestId}}));",
+                        null
+                    )
+                }
                 preview.loadUrl(uri.toString())
             } catch (error: Exception) {
                 productPreviewWebView?.let { rootLayout.removeView(it); it.destroy() }
