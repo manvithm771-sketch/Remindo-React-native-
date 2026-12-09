@@ -92,7 +92,7 @@ export function App() {
         ? "#000000"
         : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
           ? "#000000"
-          : screen.kind === "automation-editor" || screen.kind === "automation-item-editor" || screen.kind === "weather-report" || screen.kind === "add-weather" || screen.kind === "dropbuy"
+          : screen.kind === "automation-editor" || screen.kind === "automation-item-editor" || screen.kind === "weather-report" || screen.kind === "add-weather" || screen.kind === "dropbuy" || screen.kind === "todo-editor" || screen.kind === "editor"
             ? "#CFF1D8"
             : "#FADFB6";
     window.RemindoNative.setStatusBarBackground(statusBarColor);
