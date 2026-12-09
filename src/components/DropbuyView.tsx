@@ -331,7 +331,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
       {linkDialogOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-5"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-0"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setLinkDialogOpen(false);
           }}
@@ -340,7 +340,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="dropbuy-link-title"
-            className="w-full max-w-sm rounded-[26px] border-2 border-[#471700] bg-[#FEEBCC] p-5 shadow-[4px_5px_0_#471700]"
+            className="w-full max-w-none rounded-t-[26px] rounded-b-none border-2 border-b-0 border-[#471700] bg-[#FEEBCC] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 id="dropbuy-link-title" className="text-[17px] font-semibold text-[#3E1C06]">Add product link</h2>
