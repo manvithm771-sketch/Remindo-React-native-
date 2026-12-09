@@ -121,7 +121,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenFaq, o
   };
 
   return (
-    <main className="relative -top-2 min-h-screen w-full bg-black px-4 pb-10 pt-[env(safe-area-inset-top)] text-white">
+    <main className="black-universe-dust-bg relative -top-2 min-h-screen w-full bg-black px-4 pb-10 pt-[env(safe-area-inset-top)] text-white">
       <h1 className="text-center text-[27px] font-semibold tracking-tight">Settings</h1>
 
       <section className="mt-[36px] flex flex-col items-center text-center" aria-label="User profile">
