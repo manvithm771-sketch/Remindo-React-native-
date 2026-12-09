@@ -530,7 +530,7 @@ class MainActivity : Activity() {
           // Amazon pages do not consistently wrap the H1 in a semantic Product
           // container. Prefer the retailer's product-detail roots before generic fallbacks.
           var productRegion =
-            document.querySelector('#dp-container, #ppd, #centerCol, #右Col') ||
+            document.querySelector('#dp-container, #ppd, #centerCol, #rightCol') ||
             (headingNode && headingNode.closest(
               '[itemtype*="Product"],[data-testid*="product"],.product-detail,.product-info,.pdp-details,.product__info-container'
             ));
