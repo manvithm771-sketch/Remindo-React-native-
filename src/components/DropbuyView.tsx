@@ -271,19 +271,30 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     const nextX = Math.max(0, Math.min(maxX, addSlideStartDragXRef.current + event.clientX - addSlideStartXRef.current));
     setAddSlideX(nextX);
     setAddSlideProgress(nextX / maxX);
-    if (nextX >= maxX - 4) completeAddSlide();
   };
 
-  const handleAddSlidePointerEnd = () => {
+  const handleAddSlidePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!addSlideDragging || addSlideStatus !== "idle") return;
     const maxX = getAddSlideMaxX();
-    if (maxX > 0 && addSlideX >= maxX * 0.85) {
+    const finalX = maxX > 0
+      ? Math.max(0, Math.min(maxX, addSlideStartDragXRef.current + event.clientX - addSlideStartXRef.current))
+      : 0;
+    if (maxX > 0 && finalX >= maxX - 4) {
+      setAddSlideX(maxX);
+      setAddSlideProgress(1);
       completeAddSlide();
     } else {
       setAddSlideDragging(false);
       setAddSlideX(0);
       setAddSlideProgress(0);
     }
+  };
+
+  const handleAddSlidePointerCancel = () => {
+    if (addSlideStatus !== "idle") return;
+    setAddSlideDragging(false);
+    setAddSlideX(0);
+    setAddSlideProgress(0);
   };
 
   const handleSaveProduct = (intervalOverride?: number) => {
@@ -426,7 +437,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 onPointerDown={handleAddSlidePointerDown}
                 onPointerMove={handleAddSlidePointerMove}
                 onPointerUp={handleAddSlidePointerEnd}
-                onPointerCancel={handleAddSlidePointerEnd}
+                onPointerCancel={handleAddSlidePointerCancel}
                 onKeyDown={(event) => {
                   if ((event.key === "Enter" || event.key === " ") && addSlideStatus === "idle") {
                     event.preventDefault();
