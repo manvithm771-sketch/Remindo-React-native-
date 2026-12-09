@@ -50,6 +50,7 @@ import org.json.JSONObject
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var rootLayout: FrameLayout
+    private var productPreviewWebView: WebView? = null
     private lateinit var telecom: TelecomManager
     private lateinit var accountHandle: PhoneAccountHandle
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
@@ -243,6 +244,156 @@ class MainActivity : Activity() {
             webView.postDelayed(refreshPermissionEvent, 1800)
         }
     }
+
+
+    private fun closeProductPreview(result: JSONObject? = null) {
+        runOnUiThread {
+            val preview = productPreviewWebView ?: return@runOnUiThread
+            rootLayout.removeView(preview)
+            preview.stopLoading()
+            preview.destroy()
+            productPreviewWebView = null
+            if (result != null) {
+                val encoded = JSONObject.quote(result.toString())
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('remindo-product-preview-result',{detail:JSON.parse($encoded)}));",
+                    null
+                )
+            }
+        }
+    }
+
+    private fun showProductPreview(rawUrl: String, requestId: String): Boolean {
+        val uri = Uri.parse(rawUrl.trim())
+        if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
+        runOnUiThread {
+            closeProductPreview()
+            val preview = WebView(this).apply {
+                setBackgroundColor(android.graphics.Color.WHITE)
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.loadsImagesAutomatically = true
+                settings.javaScriptCanOpenWindowsAutomatically = false
+                settings.setSupportMultipleWindows(false)
+                webChromeClient = WebChromeClient()
+                webViewClient = object : WebViewClient() {
+                    override fun onPageFinished(view: WebView?, pageUrl: String?) {
+                        super.onPageFinished(view, pageUrl)
+                        view?.evaluateJavascript(
+                            PRODUCT_PREVIEW_OVERLAY_SCRIPT,
+                            null
+                        )
+                    }
+
+                    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                        val target = request?.url ?: return true
+                        if (target.scheme == "remindo-dropbuy") {
+                            when (target.host) {
+                                "cancel" -> closeProductPreview(JSONObject().put("requestId", requestId).put("cancelled", true))
+                                "confirm" -> {
+                                    val selected = target.getQueryParameter("price").orEmpty()
+                                    val payload = JSONObject()
+                                        .put("requestId", requestId)
+                                        .put("cancelled", false)
+                                        .put("url", view?.url ?: rawUrl)
+                                        .put("title", target.getQueryParameter("title").orEmpty())
+                                        .put("imageUrl", target.getQueryParameter("image").orEmpty())
+                                        .put("currentPrice", selected)
+                                        .put("currency", target.getQueryParameter("currency").orEmpty())
+                                    closeProductPreview(payload)
+                                }
+                            }
+                            return true
+                        }
+                        return target.scheme != "https" && target.scheme != "http"
+                    }
+                }
+            }
+            productPreviewWebView = preview
+            val topInset = ViewCompat.getRootWindowInsets(rootLayout)
+                ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+            rootLayout.addView(
+                preview,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                ).apply { topMargin = topInset }
+            )
+            preview.loadUrl(uri.toString())
+        }
+        return true
+    }
+
+    private val PRODUCT_PREVIEW_OVERLAY_SCRIPT = """
+        (function () {
+          if (document.getElementById('remindo-dropbuy-price-panel')) return;
+          var selected = '';
+          var mode = 'automatic';
+          var panel = document.createElement('div');
+          panel.id = 'remindo-dropbuy-price-panel';
+          panel.innerHTML = '<div id="rdp-handle"></div><div id="rdp-heading">Select product price</div><div id="rdp-tabs"><button id="rdp-auto" class="active">Automatic</button><button id="rdp-manual">Manual</button></div><div id="rdp-status">Scanning this product page…</div><div id="rdp-prices"></div><div id="rdp-actions"><button id="rdp-cancel">Cancel</button><button id="rdp-confirm">Confirm</button></div>';
+          var style = document.createElement('style');
+          style.textContent = '#remindo-dropbuy-price-panel{position:fixed;z-index:2147483647;left:0;right:0;bottom:0;background:#fff;color:#24190f;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -5px 24px rgba(0,0,0,.22);font:14px Arial,sans-serif;box-sizing:border-box}#rdp-handle{width:38px;height:4px;border-radius:8px;background:#c9c0b6;margin:0 auto 12px}#rdp-heading{font-size:16px;font-weight:700;margin-bottom:10px}#rdp-tabs{display:flex;gap:8px}#rdp-tabs button{flex:1;border:1px solid #6b3515;border-radius:20px;padding:9px;background:#fff;color:#6b3515;font-weight:700}#rdp-tabs button.active{background:#6b3515;color:#fff}#rdp-status{font-size:12px;color:#76685c;margin:10px 0 7px}#rdp-prices{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;min-height:36px}#rdp-prices button{white-space:nowrap;border:1px solid #b98c62;border-radius:10px;background:#fff4e7;padding:9px 12px;color:#24190f;font-weight:700}#rdp-prices button.active{background:#6b3515;color:#fff;border-color:#6b3515}#rdp-actions{display:flex;gap:10px;margin-top:6px}#rdp-actions button{height:46px;flex:1;border-radius:24px;font-size:14px;font-weight:700}#rdp-cancel{border:2px solid #6b3515;background:#fff;color:#6b3515}#rdp-confirm{border:0;background:#6b3515;color:#fff}';
+          document.documentElement.appendChild(style);
+          document.body.appendChild(panel);
+          var status = panel.querySelector('#rdp-status');
+          var prices = panel.querySelector('#rdp-prices');
+          function getCandidates() {
+            var text = document.body ? document.body.innerText : '';
+            var matches = text.match(/(?:₹|Rs\.?\s?|INR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/gi) || [];
+            return Array.from(new Set(matches.map(function (v) { return v.replace(/\s+/g,' ').trim(); }))).slice(0,12);
+          }
+          function renderCandidates() {
+            prices.innerHTML = '';
+            getCandidates().forEach(function (candidate) {
+              var button = document.createElement('button');
+              button.textContent = candidate;
+              if (candidate === selected) button.className = 'active';
+              button.addEventListener('click', function () {
+                selected = candidate;
+                renderCandidates();
+                status.textContent = 'Selected price: ' + selected;
+              });
+              prices.appendChild(button);
+            });
+            if (!selected && prices.firstChild) {
+              selected = prices.firstChild.textContent || '';
+              prices.firstChild.className = 'active';
+              status.textContent = 'Automatic price candidate detected. Review before confirming.';
+            } else if (!prices.firstChild) {
+              status.textContent = mode === 'manual' ? 'Tap a price displayed on the product page.' : 'No price candidate found. Switch to Manual and tap the product price.';
+            }
+          }
+          function setMode(next) {
+            mode = next;
+            panel.querySelector('#rdp-auto').classList.toggle('active', mode === 'automatic');
+            panel.querySelector('#rdp-manual').classList.toggle('active', mode === 'manual');
+            status.textContent = mode === 'manual' ? 'Tap the product price on the webpage to select it.' : 'Scanning this product page…';
+            renderCandidates();
+          }
+          panel.querySelector('#rdp-auto').addEventListener('click', function () { setMode('automatic'); });
+          panel.querySelector('#rdp-manual').addEventListener('click', function () { setMode('manual'); });
+          panel.querySelector('#rdp-cancel').addEventListener('click', function () { location.href = 'remindo-dropbuy://cancel'; });
+          panel.querySelector('#rdp-confirm').addEventListener('click', function () {
+            if (!selected) { status.textContent = 'Select a product price before confirming.'; return; }
+            var title = document.querySelector('meta[property="og:title"]')?.content || document.title || '';
+            var image = document.querySelector('meta[property="og:image"]')?.content || document.querySelector('img')?.src || '';
+            var currency = selected.indexOf('₹') >= 0 || /INR|Rs/i.test(selected) ? '₹' : '';
+            location.href = 'remindo-dropbuy://confirm?price=' + encodeURIComponent(selected.replace(/^(₹|Rs\.?|INR)\s*/i,'')) + '&title=' + encodeURIComponent(title) + '&image=' + encodeURIComponent(image) + '&currency=' + encodeURIComponent(currency);
+          });
+          document.addEventListener('click', function (event) {
+            if (mode !== 'manual' || panel.contains(event.target)) return;
+            var text = (event.target && (event.target.innerText || event.target.textContent) || '').trim();
+            var match = text.match(/(?:₹|Rs\.?\s?|INR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
+            if (match) {
+              selected = match[0].replace(/\s+/g,' ').trim();
+              status.textContent = 'Selected price: ' + selected;
+              renderCandidates();
+            }
+          }, true);
+          renderCandidates();
+        })();
+    """.trimIndent()
 
     private fun readProductMetadata(rawUrl: String): JSONObject {
         val uri = Uri.parse(rawUrl)
@@ -1266,6 +1417,14 @@ class MainActivity : Activity() {
                 }
             }.start()
             return true
+        }
+
+        @JavascriptInterface
+        fun openProductPreview(url: String, requestId: String): Boolean {
+            val cleanUrl = url.trim().take(4096)
+            val safeRequestId = requestId.trim().take(100)
+            if (safeRequestId.isBlank()) return false
+            return showProductPreview(cleanUrl, safeRequestId)
         }
 
         @JavascriptInterface
