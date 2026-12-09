@@ -365,11 +365,6 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER; setPadding(dp(8),dp(3),dp(8),dp(3)); background = shape(android.graphics.Color.rgb(43,41,31),null,12)
                 })
                 header.addView(titleStack,LinearLayout.LayoutParams(0,dp(68),1f))
-                val phone = label("▣",25f,greenText,true).apply {
-                    gravity = Gravity.CENTER; background = shape(green,edge,18); isClickable = true
-                    setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW,uri)) } catch (_:Exception) {} }
-                }
-                header.addView(phone,LinearLayout.LayoutParams(dp(62),dp(62)))
 
                 val panel = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(14),dp(18),dp(18))
