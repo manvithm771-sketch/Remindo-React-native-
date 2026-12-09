@@ -49,6 +49,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [productLink, setProductLink] = useState("");
   const loadingMetadata = false;
   const [previewRequestId, setPreviewRequestId] = useState("");
+  const [isOpeningPreview, setIsOpeningPreview] = useState(false);
   const pendingPreviewRequestId = useRef("");
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [targetPrice, setTargetPrice] = useState("");
@@ -61,6 +62,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     const handlePreviewOpened = (event: Event) => {
       const detail = (event as CustomEvent<{ requestId: string }>).detail;
       if (!detail || detail.requestId !== pendingPreviewRequestId.current) return;
+      setIsOpeningPreview(false);
       setLinkDialogOpen(false);
     };
     const handlePreviewOpenError = (event: Event) => {
@@ -68,6 +70,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       if (!detail || detail.requestId !== pendingPreviewRequestId.current) return;
       pendingPreviewRequestId.current = "";
       setPreviewRequestId("");
+      setIsOpeningPreview(false);
       setLinkDialogOpen(true);
       setMetadataNotice(detail.error || "The product website could not be opened. Check the link and try again.");
     };
@@ -80,10 +83,22 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   }, []);
 
   useEffect(() => {
+    if (!isOpeningPreview) return;
+    const timeoutId = window.setTimeout(() => {
+      pendingPreviewRequestId.current = "";
+      setPreviewRequestId("");
+      setIsOpeningPreview(false);
+      setMetadataNotice("The product website did not start loading. Check your connection and try again.");
+    }, 20000);
+    return () => window.clearTimeout(timeoutId);
+  }, [isOpeningPreview]);
+
+  useEffect(() => {
     const handlePreviewResult = (event: Event) => {
       const result = (event as CustomEvent<ProductPreviewResult>).detail;
       if (!result || result.requestId !== previewRequestId) return;
       setPreviewRequestId("");
+      setIsOpeningPreview(false);
       pendingPreviewRequestId.current = "";
       if (result.cancelled) {
         setLinkDialogOpen(true);
@@ -138,12 +153,14 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
     const bridge = window.RemindoNative?.openProductPreview;
     if (!bridge) {
+      setIsOpeningPreview(false);
       setMetadataNotice("The in-app product preview is available in the Remindo Android app.");
       return;
     }
     const requestId = createId();
     pendingPreviewRequestId.current = requestId;
     setPreviewRequestId(requestId);
+    setIsOpeningPreview(true);
     setMetadataNotice("");
     setImageFailed(false);
     // Keep the link-entry screen in place until Android confirms that the
@@ -151,6 +168,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     if (!bridge(parsed.toString(), requestId)) {
       pendingPreviewRequestId.current = "";
       setPreviewRequestId("");
+      setIsOpeningPreview(false);
       setLinkDialogOpen(true);
       setMetadataNotice("Could not open this product website. Please check the link and try again.");
     }
@@ -438,10 +456,10 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <button
                 type="button"
                 onClick={() => void handleConfirmLink()}
-                disabled={!productLink.trim()}
+                disabled={!productLink.trim() || isOpeningPreview}
                 className="min-h-[48px] rounded-xl bg-[#35C65F] px-4 text-[14px] font-extrabold text-[#07170B] disabled:opacity-40"
               >
-                CONTINUE
+                {isOpeningPreview ? "OPENING WEBSITE…" : "CONTINUE"}
               </button>
             </div>
           </div>
