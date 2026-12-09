@@ -346,7 +346,7 @@ class MainActivity : Activity() {
           panel.innerHTML = '<div id="rdp-handle"></div><div id="rdp-tabs"><button id="rdp-auto" class="active">AUTOMATIC</button><button id="rdp-manual">MANUAL</button></div><div id="rdp-status">Scanning for prices…</div><div id="rdp-prices"></div><button id="rdp-continue" disabled>CONTINUE</button>';
           var header = document.createElement('div');
           header.id = 'remindo-dropbuy-price-header';
-          var host = location.hostname.replace(/^www\\./, '');
+          var host = location.hostname.replace(/^www\./, '');
           header.innerHTML = '<button id="rdp-back" aria-label="Back">‹</button><div><div id="rdp-title">SELECT PRICE</div><div id="rdp-host">🔒 ' + host + '</div></div><div id="rdp-mark">▣</div>';
           var style = document.createElement('style');
           style.textContent =
@@ -375,8 +375,8 @@ class MainActivity : Activity() {
           var continueButton = panel.querySelector('#rdp-continue');
           function getCandidates() {
             var text = document.body ? document.body.innerText : '';
-            var matches = text.match(/(?:₹|Rs\\.?\\s?|INR\\s?)[\\s]*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/gi) || [];
-            return Array.from(new Set(matches.map(function (v) { return v.replace(/\\s+/g,' ').trim(); }))).slice(0,10);
+            var matches = text.match(/(?:₹|Rs\.?\s?|INR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/gi) || [];
+            return Array.from(new Set(matches.map(function (v) { return v.replace(/\s+/g,' ').trim(); }))).slice(0,10);
           }
           function renderCandidates() {
             var candidates = getCandidates();
@@ -425,20 +425,21 @@ class MainActivity : Activity() {
             var title = document.querySelector('meta[property="og:title"]')?.content || document.title || '';
             var image = document.querySelector('meta[property="og:image"]')?.content || document.querySelector('img')?.src || '';
             var currency = selected.indexOf('₹') >= 0 || /INR|Rs/i.test(selected) ? '₹' : '';
-            location.href = 'remindo-dropbuy://confirm?price=' + encodeURIComponent(selected.replace(/^(₹|Rs\\.?|INR)\\s*/i,'')) + '&title=' + encodeURIComponent(title) + '&image=' + encodeURIComponent(image) + '&currency=' + encodeURIComponent(currency);
+            location.href = 'remindo-dropbuy://confirm?price=' + encodeURIComponent(selected.replace(/^(₹|Rs\.?|INR)\s*/i,'')) + '&title=' + encodeURIComponent(title) + '&image=' + encodeURIComponent(image) + '&currency=' + encodeURIComponent(currency);
           });
           document.addEventListener('click', function (event) {
             if (mode !== 'manual' || panel.contains(event.target) || header.contains(event.target)) return;
             var text = (event.target && (event.target.innerText || event.target.textContent) || '').trim();
-            var match = text.match(/(?:₹|Rs\\.?\\s?|INR\\s?)[\\s]*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/i);
+            var match = text.match(/(?:₹|Rs\.?\s?|INR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
             if (match) {
-              selected = match[0].replace(/\\s+/g,' ').trim();
+              selected = match[0].replace(/\s+/g,' ').trim();
               status.textContent = 'Selected price: ' + selected;
               renderCandidates();
             }
           }, true);
           renderCandidates();
-          var observer = new MutationObserver(function () {
+          var observer = new MutationObserver(function (records) {
+            if (records.every(function (record) { return panel.contains(record.target) || header.contains(record.target); })) return;
             if (mode === 'automatic') renderCandidates();
           });
           observer.observe(document.body, {childList:true,subtree:true,characterData:true});
