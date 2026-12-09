@@ -452,11 +452,20 @@ class MainActivity : Activity() {
                             try {
                                 val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
                                 val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
-                                val result = JSONObject().put("requestId",requestId).put("cancelled",false)
-                                    .put("url",current.url ?: rawUrl).put("title",data.optString("title",""))
-                                    .put("imageUrl",data.optString("image","")).put("currentPrice",amount)
-                                    .put("currency",if (manualMode) "₹" else currency)
-                                closeProductPreview(result)
+                                val candidates = data.optJSONArray("images") ?: JSONArray()
+                                val finishWithImage: (String?) -> Unit = { fallbackImage ->
+                                    val result = JSONObject().put("requestId",requestId).put("cancelled",false)
+                                        .put("url",current.url ?: rawUrl).put("title",data.optString("title",""))
+                                        .put("imageUrl",data.optString("image","").ifBlank { fallbackImage ?: "" })
+                                        .put("imageUrls",candidates).put("currentPrice",amount)
+                                        .put("currency",if (manualMode) "₹" else currency)
+                                    closeProductPreview(result)
+                                }
+                                if (candidates.length() == 0 && data.optString("image").isBlank()) {
+                                    captureProductImageFallback(current) { fallback -> finishWithImage(fallback) }
+                                } else {
+                                    finishWithImage(null)
+                                }
                             } catch (_:Exception) {
                                 isEnabled = true; text = "CONTINUE  ›"
                                 Toast.makeText(this@MainActivity,"Could not read product details. Try again.",Toast.LENGTH_SHORT).show()
@@ -481,6 +490,70 @@ class MainActivity : Activity() {
             }
         }
         return true
+    }
+
+    private fun captureProductImageFallback(view: WebView, callback: (String?) -> Unit) {
+        val locateScript = """
+            (function () {
+              var candidates = Array.prototype.slice.call(document.images || []).filter(function (img) {
+                var r = img.getBoundingClientRect();
+                var alt = (img.alt || '').toLowerCase();
+                return img.naturalWidth >= 140 && img.naturalHeight >= 140 &&
+                  r.width >= 100 && r.height >= 100 &&
+                  !/logo|icon|avatar|banner|sprite|payment|badge|recommend|related/.test(alt);
+              });
+              candidates.sort(function (a, b) {
+                function score(img) {
+                  var c = String(img.className || '') + ' ' + String(img.parentElement && img.parentElement.className || '');
+                  var r = img.getBoundingClientRect();
+                  return Math.min(r.width, 500) + (/product|gallery|main|hero|zoom/i.test(c) ? 500 : 0);
+                }
+                return score(b) - score(a);
+              });
+              if (!candidates.length) return '';
+              var img = candidates[0];
+              img.scrollIntoView({block:'center', inline:'center'});
+              var r = img.getBoundingClientRect();
+              return JSON.stringify({left:r.left,top:r.top,width:r.width,height:r.height,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight});
+            })();
+        """.trimIndent()
+        view.evaluateJavascript(locateScript) { raw ->
+            try {
+                val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
+                if (decoded.isNullOrBlank()) { callback(null); return@evaluateJavascript }
+                val rect = JSONObject(decoded)
+                if (rect.optDouble("naturalWidth") < 140 || rect.optDouble("naturalHeight") < 140) {
+                    callback(null); return@evaluateJavascript
+                }
+                view.postDelayed({
+                    try {
+                        val density = resources.displayMetrics.density
+                        val full = Bitmap.createBitmap(view.width.coerceAtLeast(1), view.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+                        view.draw(android.graphics.Canvas(full))
+                        val left = (rect.optDouble("left") * density).toInt().coerceIn(0, full.width - 1)
+                        val top = (rect.optDouble("top") * density).toInt().coerceIn(0, full.height - 1)
+                        val width = (rect.optDouble("width") * density).toInt().coerceAtLeast(1).coerceAtMost(full.width - left)
+                        val height = (rect.optDouble("height") * density).toInt().coerceAtLeast(1).coerceAtMost(full.height - top)
+                        var cropped = Bitmap.createBitmap(full, left, top, width, height)
+                        full.recycle()
+                        val scale = minOf(1f, 512f / maxOf(cropped.width, cropped.height).toFloat())
+                        if (scale < 1f) {
+                            val resized = Bitmap.createScaledBitmap(cropped, (cropped.width * scale).toInt().coerceAtLeast(1), (cropped.height * scale).toInt().coerceAtLeast(1), true)
+                            cropped.recycle()
+                            cropped = resized
+                        }
+                        val bytes = ByteArrayOutputStream()
+                        cropped.compress(Bitmap.CompressFormat.JPEG, 76, bytes)
+                        cropped.recycle()
+                        callback("data:image/jpeg;base64," + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP))
+                    } catch (_: Exception) {
+                        callback(null)
+                    }
+                }, 500)
+            } catch (_: Exception) {
+                callback(null)
+            }
+        }
     }
 
     private fun dp(value: Int): Int =
@@ -515,14 +588,78 @@ class MainActivity : Activity() {
             var heading = document.querySelector('h1');
             title = heading && heading.innerText ? heading.innerText.trim() : document.title || '';
           }
-          var image = meta(['og:image','twitter:image']);
-          if (image) { try { image = new URL(image, location.href).href; } catch (_) {} }
-          if (!image) {
-            var images = Array.prototype.slice.call(document.images || []);
-            for (var im = 0; im < images.length; im++) {
-              if (images[im].naturalWidth >= 160 && images[im].naturalHeight >= 120 && images[im].src) { image = images[im].src; break; }
+          // Build a ranked list of real product-image URLs. Never choose the first arbitrary
+          // page image: logos, banners and recommendation tiles are common false positives.
+          var imageCandidates = [];
+          function addImageCandidate(value, score) {
+            if (!value || typeof value !== 'string') return;
+            var resolved = '';
+            try { resolved = new URL(value.trim(), location.href).href; } catch (_) { return; }
+            if (!/^https?:/i.test(resolved) || /\\.(svg|gif)(?:[?#]|$)/i.test(resolved)) return;
+            if (imageCandidates.some(function (entry) { return entry.url === resolved; })) return;
+            imageCandidates.push({ url: resolved, score: score || 0 });
+          }
+          function collectStructuredProductImages(root) {
+            var queue = Array.isArray(root) ? root.slice() : [root];
+            var seen = [];
+            while (queue.length) {
+              var item = queue.shift();
+              if (!item || typeof item !== 'object' || seen.indexOf(item) >= 0) continue;
+              seen.push(item);
+              var type = item['@type'];
+              var isProduct = type === 'Product' || (Array.isArray(type) && type.indexOf('Product') >= 0);
+              if (isProduct && item.image) {
+                var values = Array.isArray(item.image) ? item.image : [item.image];
+                values.forEach(function (entry) {
+                  addImageCandidate(typeof entry === 'string' ? entry : entry && (entry.url || entry.contentUrl || entry['@id']), 120);
+                });
+              }
+              Object.keys(item).forEach(function (key) {
+                var value = item[key];
+                if (value && typeof value === 'object') {
+                  if (Array.isArray(value)) queue.push.apply(queue, value);
+                  else queue.push(value);
+                }
+              });
             }
           }
+          Array.prototype.forEach.call(document.querySelectorAll('script[type="application/ld+json"]'), function (node) {
+            try { collectStructuredProductImages(JSON.parse(node.textContent || '')); } catch (_) {}
+          });
+          addImageCandidate(meta(['og:image','twitter:image']), 100);
+          var preferredImageSelectors = [
+            '#landingImage', '#imgTagWrapperId img', '#main-image-container img',
+            'img[data-old-hires]', '[data-testid*="product"] img',
+            '.product-gallery img', '.pdp-image img', '.product-image img',
+            '.swiper-slide-active img', '[class*="ProductImage"] img',
+            '[class*="product-image"] img', '[class*="gallery"] img'
+          ];
+          preferredImageSelectors.forEach(function (selector) {
+            try {
+              document.querySelectorAll(selector).forEach(function (img) {
+                var src = img.getAttribute('data-old-hires') || img.getAttribute('data-src') ||
+                  img.getAttribute('data-zoom-image') || img.currentSrc || img.src;
+                var rect = img.getBoundingClientRect();
+                if (src && (img.naturalWidth >= 120 || rect.width >= 120)) addImageCandidate(src, 90 + Math.min(rect.width, 500) / 100);
+              });
+            } catch (_) {}
+          });
+          Array.prototype.slice.call(document.images || []).forEach(function (img) {
+            var rect = img.getBoundingClientRect();
+            var alt = (img.alt || '').toLowerCase();
+            var classes = ((img.className && String(img.className)) || '').toLowerCase();
+            var parentClasses = img.parentElement ? String(img.parentElement.className || '').toLowerCase() : '';
+            var bad = /logo|icon|avatar|banner|sprite|payment|badge|recommend|related|review|flag/.test(alt + ' ' + classes + ' ' + parentClasses);
+            if (bad || img.naturalWidth < 140 || img.naturalHeight < 140) return;
+            var score = 20 + Math.min(img.naturalWidth, 1000) / 100;
+            if (/product|pdp|gallery|hero|main|zoom/.test(classes + ' ' + parentClasses)) score += 45;
+            if (title && alt && (title.toLowerCase().indexOf(alt.slice(0, 18)) >= 0 || alt.indexOf(title.toLowerCase().slice(0, 18)) >= 0)) score += 25;
+            if (rect.width > 180 && rect.height > 180) score += 15;
+            addImageCandidate(img.currentSrc || img.src || img.getAttribute('data-src'), bad ? 0 : score);
+          });
+          imageCandidates.sort(function (a, b) { return b.score - a.score; });
+          imageCandidates = imageCandidates.slice(0, 8).map(function (entry) { return entry.url; });
+          var image = imageCandidates[0] || '';
 
           var price = '';
           var currency = '';
@@ -632,7 +769,7 @@ class MainActivity : Activity() {
           } else {
             currency = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency;
           }
-          return JSON.stringify({title:title || '', image:image || '', price:price || '', currency:currency || '', priceSource:source || ''});
+          return JSON.stringify({title:title || '', image:image || '', images:imageCandidates, price:price || '', currency:currency || '', priceSource:source || ''});
         })();
     """.trimIndent()
 
