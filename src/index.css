@@ -60,8 +60,10 @@
   background-size: cover;
 }
 
-/* Keep the Permissions page artwork at the device viewport size; do not let the long card stack enlarge and crop it. */
-.settings-permissions-universe-bg {
+/* Shared full-screen Universe Dust background for all Settings information pages. */
+.settings-universe-dust-bg {
+  min-height: 100vh;
+  min-height: 100dvh;
   background-color: #000000;
   background-image: url("/assets/aistudio/black-universe-dust.png");
   background-position: center top;
