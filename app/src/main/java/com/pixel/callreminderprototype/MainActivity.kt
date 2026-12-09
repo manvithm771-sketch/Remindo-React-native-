@@ -377,113 +377,102 @@ class MainActivity : Activity() {
 
     private val PRODUCT_PREVIEW_OVERLAY_SCRIPT = """
         (function () {
-          if (document.getElementById('remindo-dropbuy-price-panel')) return;
-          var selected = '';
-          var mode = 'automatic';
-          var panel = document.createElement('div');
-          panel.id = 'remindo-dropbuy-price-panel';
-          panel.innerHTML = '<div id="rdp-handle"></div><div id="rdp-tabs"><button id="rdp-auto" class="active">AUTOMATIC</button><button id="rdp-manual">MANUAL</button></div><div id="rdp-status">Scanning for prices…</div><div id="rdp-prices"></div><button id="rdp-continue" disabled>CONTINUE</button>';
-          var header = document.createElement('div');
-          header.id = 'remindo-dropbuy-price-header';
-          var host = location.hostname.replace(/^www\./, '');
-          header.innerHTML = '<button id="rdp-back" aria-label="Back">‹</button><div><div id="rdp-title">SELECT PRICE</div><div id="rdp-host">🔒 ' + host + '</div></div><div id="rdp-mark">▣</div>';
+          if (!document.body) return;
+          var old = document.getElementById('remindo-dropbuy-action-bar');
+          if (old) return;
           var style = document.createElement('style');
+          style.id = 'remindo-dropbuy-action-style';
           style.textContent =
-            'html{scroll-padding-top:76px}body{padding-top:76px!important;padding-bottom:260px!important}' +
-            '#remindo-dropbuy-price-header{position:fixed;z-index:2147483646;top:0;left:0;right:0;height:76px;background:#0d0c08;color:#f5edcf;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;box-sizing:border-box;font-family:Arial,sans-serif}' +
-            '#rdp-back{width:52px;height:52px;border:2px solid #d6cdb2;border-radius:14px;background:transparent;color:#fff;font-size:34px;line-height:1}' +
-            '#rdp-title{text-align:center;font-size:19px;font-weight:900;letter-spacing:1px}' +
-            '#rdp-host{margin-top:5px;text-align:center;background:#24221a;color:#d0c9b8;border-radius:5px;padding:4px 10px;font-size:11px}' +
-            '#rdp-mark{width:48px;height:48px;border-radius:12px;background:#39c765;color:#06170b;display:flex;align-items:center;justify-content:center;font-size:25px;border:2px solid #c9bda1}' +
-            '#remindo-dropbuy-price-panel{position:fixed;z-index:2147483647;left:0;right:0;bottom:0;background:linear-gradient(145deg,#242116,#17150e);color:#f6efd7;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border:2px solid #bcb39a;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -5px 24px rgba(0,0,0,.45);font:14px Arial,sans-serif;box-sizing:border-box;max-height:44vh;overflow:auto}' +
-            '#rdp-handle{width:38px;height:4px;border-radius:8px;background:#938b77;margin:0 auto 16px}' +
-            '#rdp-tabs{display:flex;gap:0;border:2px solid #c5bda7;border-radius:16px;padding:3px;margin-bottom:14px}' +
-            '#rdp-tabs button{flex:1;border:0;border-radius:12px;padding:13px 8px;background:transparent;color:#bcb6a7;font-size:14px;font-weight:900;letter-spacing:.5px}' +
-            '#rdp-tabs button.active{background:#eee5c8;color:#17150e}' +
-            '#rdp-status{font-size:13px;font-weight:700;color:#eee8d8;text-align:center;margin:8px 0 10px;min-height:18px}' +
-            '#rdp-prices{display:flex;flex-direction:column;gap:7px;max-height:112px;overflow:auto}' +
-            '#rdp-prices button{width:100%;text-align:left;border:1px solid #a99f86;border-radius:9px;background:#174d2b;padding:10px 13px;color:#f5f1e6;font-weight:800;font-size:14px}' +
-            '#rdp-prices button.active{background:#36b85d;border:2px solid #d9d0b8;color:#07180b}' +
-            '#rdp-continue{width:100%;height:48px;margin-top:12px;border:0;border-radius:10px;background:#35c65f;color:#06170b;font-size:15px;font-weight:900;letter-spacing:.6px}' +
-            '#rdp-continue:disabled{opacity:.45}';
+            'body{padding-bottom:94px!important}' +
+            '#remindo-dropbuy-action-bar{position:fixed;z-index:2147483647;left:0;right:0;bottom:0;display:flex;gap:12px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#11110f;border-top:1px solid #b9ae91;box-shadow:0 -4px 18px rgba(0,0,0,.28);box-sizing:border-box;font-family:Arial,sans-serif}' +
+            '#remindo-dropbuy-action-bar button{flex:1;min-width:0;height:50px;border-radius:12px;font-size:14px;font-weight:900;letter-spacing:.5px}' +
+            '#rdp-cancel{border:2px solid #b9ae91;background:transparent;color:#f4ebd0}' +
+            '#rdp-confirm{border:0;background:#35c65f;color:#07170b}' +
+            '#rdp-confirm:disabled{opacity:.55}';
           document.documentElement.appendChild(style);
-          document.documentElement.appendChild(header);
-          document.body.appendChild(panel);
-          var status = panel.querySelector('#rdp-status');
-          var prices = panel.querySelector('#rdp-prices');
-          var continueButton = panel.querySelector('#rdp-continue');
-          function getCandidates() {
-            var text = document.body ? document.body.innerText : '';
-            var matches = text.match(/(?:₹|Rs\.?\s?|INR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/gi) || [];
-            return Array.from(new Set(matches.map(function (v) { return v.replace(/\s+/g,' ').trim(); }))).slice(0,10);
+          var bar = document.createElement('div');
+          bar.id = 'remindo-dropbuy-action-bar';
+          bar.innerHTML = '<button type="button" id="rdp-cancel">CANCEL</button><button type="button" id="rdp-confirm">CONFIRM</button>';
+          document.body.appendChild(bar);
+
+          function meta(names) {
+            for (var i = 0; i < names.length; i++) {
+              var node = document.querySelector('meta[property="' + names[i] + '"],meta[name="' + names[i] + '"]');
+              if (node && node.content) return node.content.trim();
+            }
+            return '';
           }
-          function renderCandidates() {
-            var candidates = getCandidates();
-            prices.innerHTML = '';
-            candidates.forEach(function (candidate) {
-              var button = document.createElement('button');
-              button.textContent = candidate;
-              if (candidate === selected) button.className = 'active';
-              button.addEventListener('click', function () {
-                selected = candidate;
-                renderCandidates();
-                status.textContent = 'Selected price: ' + selected;
+          function productData() {
+            var title = meta(['og:title','twitter:title']) || document.querySelector('h1')?.innerText?.trim() || document.title || '';
+            var image = meta(['og:image','twitter:image']);
+            if (image) {
+              try { image = new URL(image, location.href).href; } catch (_) {}
+            }
+            if (!image) {
+              var imgs = Array.from(document.images || []);
+              var candidate = imgs.find(function (img) {
+                return img.naturalWidth >= 160 && img.naturalHeight >= 120 && img.src;
               });
-              prices.appendChild(button);
-            });
-            continueButton.disabled = !selected;
-            if (!selected && candidates.length && mode === 'automatic') {
-              selected = candidates[0];
-              renderCandidates();
-              status.textContent = 'Price detected. Review the selected price.';
-            } else if (!candidates.length) {
-              status.textContent = mode === 'manual' ? 'Tap the product price on the webpage.' : 'Scanning for prices…';
-            } else if (!selected) {
-              status.textContent = 'Select the product price to continue.';
+              if (candidate) image = candidate.src;
             }
+            var price = meta(['product:price:amount','og:price:amount','twitter:data1']);
+            var currency = meta(['product:price:currency','og:price:currency']);
+            if (!price) {
+              var priceNode = document.querySelector('[itemprop="price"],[property="product:price:amount"]');
+              if (priceNode) price = priceNode.getAttribute('content') || priceNode.innerText || '';
+            }
+            if (!price) {
+              var scripts = Array.from(document.querySelectorAll('script[type="application/ld+json"]'));
+              for (var s = 0; s < scripts.length && !price; s++) {
+                try {
+                  var parsed = JSON.parse(scripts[s].textContent || '');
+                  var queue = Array.isArray(parsed) ? parsed.slice() : [parsed];
+                  while (queue.length && !price) {
+                    var item = queue.shift();
+                    if (!item || typeof item !== 'object') continue;
+                    if (item.offers) {
+                      var offers = Array.isArray(item.offers) ? item.offers : [item.offers];
+                      for (var o = 0; o < offers.length; o++) {
+                        if (offers[o] && offers[o].price != null) {
+                          price = String(offers[o].price);
+                          currency = offers[o].priceCurrency || currency;
+                          break;
+                        }
+                      }
+                    }
+                    if (item['@graph']) queue.push.apply(queue, item['@graph']);
+                  }
+                } catch (_) {}
+              }
+            }
+            if (!price) {
+              var visible = (document.body && document.body.innerText || '').match(/(?:₹|Rs\.?\s?|INR\s?|\$|USD\s?|€|EUR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
+              if (visible) price = visible[0].trim();
+            }
+            var currencySymbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency;
+            if (price && /^(₹|Rs\.?|INR|\$|USD|€|EUR)/i.test(price)) {
+              var match = price.match(/^(₹|Rs\.?|INR|\$|USD|€|EUR)\s*/i);
+              if (match) {
+                currencySymbol = match[1] === 'INR' || /^Rs/i.test(match[1]) ? '₹' : match[1] === 'USD' ? '$' : match[1] === 'EUR' ? '€' : match[1];
+                price = price.slice(match[0].length);
+              }
+            }
+            return { title: title, image: image, price: price, currency: currencySymbol || '' };
           }
-          function setMode(next) {
-            mode = next;
-            panel.querySelector('#rdp-auto').classList.toggle('active', mode === 'automatic');
-            panel.querySelector('#rdp-manual').classList.toggle('active', mode === 'manual');
-            if (mode === 'automatic') {
-              selected = '';
-              status.textContent = 'Scanning for prices…';
-              renderCandidates();
-            } else {
-              selected = '';
-              renderCandidates();
-              status.textContent = 'Tap the product price on the webpage.';
-            }
-          }
-          panel.querySelector('#rdp-auto').addEventListener('click', function () { setMode('automatic'); });
-          panel.querySelector('#rdp-manual').addEventListener('click', function () { setMode('manual'); });
-          header.querySelector('#rdp-back').addEventListener('click', function () { location.href = 'remindo-dropbuy://cancel'; });
-          continueButton.addEventListener('click', function () {
-            if (!selected) return;
-            var title = document.querySelector('meta[property="og:title"]')?.content || document.title || '';
-            var image = document.querySelector('meta[property="og:image"]')?.content || document.querySelector('img')?.src || '';
-            var currency = selected.indexOf('₹') >= 0 || /INR|Rs/i.test(selected) ? '₹' : '';
-            location.href = 'remindo-dropbuy://confirm?price=' + encodeURIComponent(selected.replace(/^(₹|Rs\.?|INR)\s*/i,'')) + '&title=' + encodeURIComponent(title) + '&image=' + encodeURIComponent(image) + '&currency=' + encodeURIComponent(currency);
+
+          document.getElementById('rdp-cancel').addEventListener('click', function () {
+            location.href = 'remindo-dropbuy://cancel';
           });
-          document.addEventListener('click', function (event) {
-            if (mode !== 'manual' || panel.contains(event.target) || header.contains(event.target)) return;
-            var text = (event.target && (event.target.innerText || event.target.textContent) || '').trim();
-            var match = text.match(/(?:₹|Rs\.?\s?|INR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
-            if (match) {
-              selected = match[0].replace(/\s+/g,' ').trim();
-              status.textContent = 'Selected price: ' + selected;
-              renderCandidates();
-            }
-          }, true);
-          renderCandidates();
-          var observer = new MutationObserver(function (records) {
-            if (records.every(function (record) { return panel.contains(record.target) || header.contains(record.target); })) return;
-            if (mode === 'automatic') renderCandidates();
+          document.getElementById('rdp-confirm').addEventListener('click', function () {
+            var button = document.getElementById('rdp-confirm');
+            button.disabled = true;
+            button.textContent = 'PLEASE WAIT…';
+            var data = productData();
+            location.href = 'remindo-dropbuy://confirm?title=' + encodeURIComponent(data.title) +
+              '&image=' + encodeURIComponent(data.image) +
+              '&price=' + encodeURIComponent(data.price) +
+              '&currency=' + encodeURIComponent(data.currency);
           });
-          observer.observe(document.body, {childList:true,subtree:true,characterData:true});
-          setTimeout(renderCandidates, 900);
-          setTimeout(renderCandidates, 2200);
         })();
     """.trimIndent()
 
