@@ -298,7 +298,7 @@ class MainActivity : Activity() {
                 productPreviewRequestId = requestId
                 val topInset = ViewCompat.getRootWindowInsets(rootLayout)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
                 val headerHeight = dp(88)
-                val panelHeight = dp(286)
+                val panelHeight = dp(236)
                 var chosenPrice = ""
                 var currency = "₹"
                 var priceLabel: TextView? = null
@@ -337,7 +337,7 @@ class MainActivity : Activity() {
                                     currency = data.optString("currency", "₹").ifBlank { "₹" }
                                     chosenPrice = found.replace(Regex("[^0-9.,]"), "").replace(",", "")
                                     priceLabel?.text = if (found.isBlank()) "No price detected — tap Rescan" else currency + found
-                                } catch (_: Exception) { priceLabel?.text = "No price detected — use Manual" }
+                                } catch (_: Exception) { priceLabel?.text = "No price detected" }
                             }
                         }
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
@@ -381,31 +381,6 @@ class MainActivity : Activity() {
                 }
                 val handle = View(this).apply { background = shape(android.graphics.Color.rgb(105,101,79),null,20) }
                 panel.addView(handle,LinearLayout.LayoutParams(dp(58),dp(5)).apply { gravity = Gravity.CENTER; bottomMargin = dp(16) })
-                val statusRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                val dot = View(this).apply { background = shape(green,null,20) }
-                statusRow.addView(dot,LinearLayout.LayoutParams(dp(12),dp(12)).apply { marginEnd = dp(10) })
-                val status = label("We found these prices — tap the right one",12f,cream,true)
-                status.maxLines = 2
-                statusRow.addView(status,LinearLayout.LayoutParams(0,dp(42),1f))
-                val rescan = label("⟳  RESCAN",11f,muted,true).apply {
-                    gravity = Gravity.CENTER; setPadding(dp(10),0,dp(10),0); background = shape(android.graphics.Color.rgb(43,41,31)); isClickable = true
-                    setOnClickListener {
-                        status.text = "Scanning this product page…"
-                        preview.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
-                            try {
-                                val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
-                                val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
-                                val found = data.optString("price","").trim()
-                                chosenPrice = found.replace(Regex("[^0-9.,]"),"").replace(",","")
-                                currency = data.optString("currency","₹").ifBlank { "₹" }
-                                priceLabel?.text = if (found.isBlank()) "No price detected — use Manual" else currency + found
-                                status.text = if (found.isBlank()) "No price found — tap Rescan" else "We found these prices — tap the right one"
-                            } catch (_:Exception) { status.text = "Could not scan — tap Rescan" }
-                        }
-                    }
-                }
-                statusRow.addView(rescan,LinearLayout.LayoutParams(-2,dp(36)))
-                panel.addView(statusRow,LinearLayout.LayoutParams(-1,dp(48)).apply { bottomMargin = dp(8) })
                 val priceCard = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16),dp(10),dp(16),dp(10))
                     background = shape(green,edge,18); isClickable = true
