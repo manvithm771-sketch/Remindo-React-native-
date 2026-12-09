@@ -29,7 +29,7 @@ object DropbuyStore {
     private const val DATA_FILE = "dropbuy-products"
     private const val UNIQUE_WORK_PREFIX = "remindo-dropbuy-price-check-"
     const val DEFAULT_CHECK_INTERVAL_MINUTES = 360
-    private val ALLOWED_INTERVALS = setOf(10, 15, 30, 45, 60, 90, 120)
+    private fun isValidCheckInterval(minutes: Int): Boolean = minutes in 5..43200
 
     fun all(context: Context): MutableList<DropbuyProduct> {
         val raw = DurableJsonStore.read(context, DATA_FILE, "[]")
@@ -53,7 +53,7 @@ object DropbuyStore {
                         currentPrice = item.optString("currentPrice", ""),
                         currency = item.optString("currency", ""),
                         targetPrice = targetPrice,
-                        checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf { it in ALLOWED_INTERVALS } ?: DEFAULT_CHECK_INTERVAL_MINUTES,
+                        checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf(::isValidCheckInterval) ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = item.optLong("lastCheckedAt", 0L),
                         alerted = item.optBoolean("alerted", false),
