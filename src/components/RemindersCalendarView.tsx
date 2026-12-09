@@ -109,7 +109,7 @@ export function RemindersCalendarView({ reminders, automations, onBack }: Remind
   const monthLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date(calYear, calMonth, 1));
 
   return (
-    <div className="relative -top-2 flex min-h-[calc(100vh+8px)] flex-col overflow-hidden bg-black text-white" >
+    <div className="black-universe-dust-bg relative -top-2 flex min-h-[calc(100vh+8px)] flex-col overflow-hidden bg-black text-white" >
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 pl-1 pr-5 pt-6 pb-1 md:pl-2 md:pr-8">
         <div className="flex min-w-0 items-center gap-1">
           <button type="button" onClick={onBack} aria-label="Back" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10">
