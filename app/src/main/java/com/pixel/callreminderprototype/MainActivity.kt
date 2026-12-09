@@ -199,18 +199,6 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onBackPressed() {
-        if (productPreviewWebView != null) {
-            closeProductPreview(
-                JSONObject()
-                    .put("requestId", productPreviewRequestId ?: "")
-                    .put("cancelled", true)
-            )
-            return
-        }
-        super.onBackPressed()
-    }
-
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemNavigationBar()
@@ -218,8 +206,17 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack()
-        else super.onBackPressed()
+        if (productPreviewWebView != null) {
+            closeProductPreview(
+                JSONObject()
+                    .put("requestId", productPreviewRequestId ?: "")
+                    .put("cancelled", true)
+            )
+        } else if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     @Deprecated("Deprecated in Java")
