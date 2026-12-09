@@ -99,8 +99,7 @@ class MainActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = true
-            hide(WindowInsetsCompat.Type.navigationBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            show(WindowInsetsCompat.Type.navigationBars())
         }
 
         val assetLoader = WebViewAssetLoader.Builder()
@@ -179,12 +178,15 @@ class MainActivity : Activity() {
         )
         setContentView(rootLayout)
         ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { _, insets ->
-            // Root background remains visible behind the status bar. Only the WebView
-            // is offset, so React content starts below the clock/status icons.
+            // Keep the app content below the status bar and above the visible
+            // Android system navigation area. The root background remains visible
+            // behind both system bars so each page can supply its matching colour/artwork.
             val topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            val bottomInset = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
             val params = webView.layoutParams as FrameLayout.LayoutParams
-            if (params.topMargin != topInset) {
+            if (params.topMargin != topInset || params.bottomMargin != bottomInset) {
                 params.topMargin = topInset
+                params.bottomMargin = bottomInset
                 params.height = FrameLayout.LayoutParams.MATCH_PARENT
                 webView.layoutParams = params
             }
@@ -199,17 +201,15 @@ class MainActivity : Activity() {
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
-    private fun hideSystemNavigationBar() {
+    private fun showSystemNavigationBar() {
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            hide(WindowInsetsCompat.Type.navigationBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            show(WindowInsetsCompat.Type.navigationBars())
         }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemNavigationBar()
+        if (hasFocus) showSystemNavigationBar()
     }
 
     @Deprecated("Deprecated in Java")
@@ -1445,8 +1445,10 @@ class MainActivity : Activity() {
                     window.statusBarColor = color
                     window.navigationBarColor = color
                     if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
-                    WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
-                        android.graphics.Color.luminance(color) > 0.5f
+                    WindowInsetsControllerCompat(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = android.graphics.Color.luminance(color) > 0.5f
+                        isAppearanceLightNavigationBars = android.graphics.Color.luminance(color) > 0.5f
+                    }
                 }
             }
         }
