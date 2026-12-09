@@ -523,10 +523,13 @@ class MainActivity : Activity() {
             return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || 1) > 0 && rect.width > 0 && rect.height > 0;
           }
           var title = meta(['og:title','twitter:title']);
+          var headingNode = document.querySelector('h1');
           if (!title) {
-            var heading = document.querySelector('h1');
-            title = heading && heading.innerText ? heading.innerText.trim() : document.title || '';
+            title = headingNode && headingNode.innerText ? headingNode.innerText.trim() : document.title || '';
           }
+          var productRegion = headingNode && headingNode.closest(
+            '[itemtype*="Product"],[data-testid*="product"],.product-detail,.product-info,.pdp-details,.product__info-container'
+          );
           // Select from the product gallery actually rendered in this WebView.
           // Visible, large gallery images outrank social metadata and JSON-LD fallbacks.
           var imageCandidates = [];
@@ -553,6 +556,8 @@ class MainActivity : Activity() {
             if (width < 160 || height < 160) return;
             var cls = (String(img.className || '') + ' ' + String(img.parentElement && img.parentElement.className || '')).toLowerCase();
             var score = 100 + Math.min(rect.width, 700) / 4 + Math.min(rect.height, 700) / 5;
+            if (productRegion && productRegion.contains(img)) score += 300;
+            if (productRegion && !productRegion.contains(img)) score -= 120;
             if (/product|gallery|pdp|main|hero|zoom|carousel/.test(cls)) score += 100;
             if (/thumb|thumbnail|recommend|related/.test(cls)) score -= 150;
             if (rect.top > window.innerHeight * 1.8) score -= 100;
@@ -603,8 +608,9 @@ class MainActivity : Activity() {
             return { text: amount, node: node };
           }
           var bestPrice = null;
+          var priceSearchRoot = productRegion || document;
           for (var i = 0; i < priceSelectors.length; i++) {
-            var priceNodes = document.querySelectorAll(priceSelectors[i]);
+            var priceNodes = priceSearchRoot.querySelectorAll(priceSelectors[i]);
             for (var j = 0; j < priceNodes.length; j++) {
               var candidate = parseVisiblePrice(priceNodes[j]);
               if (!candidate) continue;
@@ -613,19 +619,7 @@ class MainActivity : Activity() {
             }
             if (bestPrice) break;
           }
-          // Conservative fallback: inspect only a compact product-details container
-          // associated with the main heading, never the whole document.
-          if (!bestPrice) {
-            var heading = document.querySelector('h1');
-            var region = heading && heading.closest('[itemtype*="Product"],[data-testid*="product"],.product-detail,.product-info,.pdp-details,.product__info-container');
-            if (region) {
-              var nodes = region.querySelectorAll('[class*="price"],[id*="price"],[itemprop="price"]');
-              for (var k = 0; k < nodes.length; k++) {
-                var candidate = parseVisiblePrice(nodes[k]);
-                if (candidate) { bestPrice = candidate; break; }
-              }
-            }
-          }
+
           if (bestPrice) {
             price = bestPrice.text;
             source = 'visible-product-selling-price';
