@@ -298,12 +298,10 @@ class MainActivity : Activity() {
                 productPreviewRequestId = requestId
                 val topInset = ViewCompat.getRootWindowInsets(rootLayout)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
                 val headerHeight = dp(88)
-                val panelHeight = dp(372)
+                val panelHeight = dp(286)
                 var chosenPrice = ""
                 var currency = "₹"
-                var manualMode = false
                 var priceLabel: TextView? = null
-                var manualField: android.widget.EditText? = null
                 val cream = android.graphics.Color.rgb(235,228,202)
                 val muted = android.graphics.Color.rgb(184,177,151)
                 val dark = android.graphics.Color.rgb(20,19,13)
@@ -338,7 +336,7 @@ class MainActivity : Activity() {
                                     val found = data.optString("price", "").trim()
                                     currency = data.optString("currency", "₹").ifBlank { "₹" }
                                     chosenPrice = found.replace(Regex("[^0-9.,]"), "").replace(",", "")
-                                    priceLabel?.text = if (found.isBlank()) "No price detected — use Manual" else currency + found
+                                    priceLabel?.text = if (found.isBlank()) "No price detected — tap Rescan" else currency + found
                                 } catch (_: Exception) { priceLabel?.text = "No price detected — use Manual" }
                             }
                         }
@@ -383,11 +381,6 @@ class MainActivity : Activity() {
                 }
                 val handle = View(this).apply { background = shape(android.graphics.Color.rgb(105,101,79),null,20) }
                 panel.addView(handle,LinearLayout.LayoutParams(dp(58),dp(5)).apply { gravity = Gravity.CENTER; bottomMargin = dp(16) })
-                val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; background = shape(dark,edge,16); setPadding(dp(3),dp(3),dp(3),dp(3)) }
-                val auto = label("AUTOMATIC",14f,dark,true).apply { gravity = Gravity.CENTER; background = shape(cream,null,13) }
-                val manual = label("MANUAL",14f,muted,true).apply { gravity = Gravity.CENTER; background = shape(android.graphics.Color.TRANSPARENT,null,13) }
-                tabs.addView(auto,LinearLayout.LayoutParams(0,dp(52),1f)); tabs.addView(manual,LinearLayout.LayoutParams(0,dp(52),1f))
-                panel.addView(tabs,LinearLayout.LayoutParams(-1,dp(58)).apply { bottomMargin = dp(16) })
                 val statusRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                 val dot = View(this).apply { background = shape(green,null,20) }
                 statusRow.addView(dot,LinearLayout.LayoutParams(dp(12),dp(12)).apply { marginEnd = dp(10) })
@@ -406,8 +399,8 @@ class MainActivity : Activity() {
                                 chosenPrice = found.replace(Regex("[^0-9.,]"),"").replace(",","")
                                 currency = data.optString("currency","₹").ifBlank { "₹" }
                                 priceLabel?.text = if (found.isBlank()) "No price detected — use Manual" else currency + found
-                                status.text = if (found.isBlank()) "No price found — switch to Manual" else "We found these prices — tap the right one"
-                            } catch (_:Exception) { status.text = "Could not scan — switch to Manual" }
+                                status.text = if (found.isBlank()) "No price found — tap Rescan" else "We found these prices — tap the right one"
+                            } catch (_:Exception) { status.text = "Could not scan — tap Rescan" }
                         }
                     }
                 }
@@ -421,28 +414,11 @@ class MainActivity : Activity() {
                 priceCard.addView(priceLabel,LinearLayout.LayoutParams(-1,dp(30)))
                 priceCard.addView(label("likely · tap to confirm or pick another",12f,greenText,true))
                 panel.addView(priceCard,LinearLayout.LayoutParams(-1,dp(78)).apply { bottomMargin = dp(10) })
-                manualField = android.widget.EditText(this).apply {
-                    hint = "Enter current product price"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-                    setSingleLine(true); textSize = 16f; setTextColor(cream); setHintTextColor(muted); setPadding(dp(14),0,dp(14),0)
-                    background = shape(android.graphics.Color.rgb(43,41,31),edge); visibility = View.GONE
-                }
-                panel.addView(manualField,LinearLayout.LayoutParams(-1,dp(54)).apply { bottomMargin = dp(10) })
-                fun switchMode(isManual: Boolean) {
-                    manualMode = isManual
-                    auto.background = shape(if (isManual) android.graphics.Color.TRANSPARENT else cream,null,13)
-                    auto.setTextColor(if (isManual) muted else dark)
-                    manual.background = shape(if (isManual) cream else android.graphics.Color.TRANSPARENT,null,13)
-                    manual.setTextColor(if (isManual) dark else muted)
-                    status.text = if (isManual) "Enter the current price shown on the website" else "We found these prices — tap the right one"
-                    priceCard.visibility = if (isManual) View.GONE else View.VISIBLE
-                    manualField?.visibility = if (isManual) View.VISIBLE else View.GONE
-                }
-                auto.setOnClickListener { switchMode(false) }; manual.setOnClickListener { switchMode(true) }
                 priceCard.setOnClickListener { if (chosenPrice.isNotBlank()) priceLabel?.text = currency + chosenPrice + "  ✓" }
                 val continueButton = label("CONTINUE  ›",16f,greenText,true).apply {
                     gravity = Gravity.CENTER; background = shape(green,edge,18); isClickable = true
                     setOnClickListener {
-                        val amount = if (manualMode) manualField?.text?.toString()?.trim().orEmpty() else chosenPrice
+                        val amount = chosenPrice
                         if (amount.toDoubleOrNull() == null || amount.toDouble() <= 0) {
                             Toast.makeText(this@MainActivity,"Select or enter a valid product price",Toast.LENGTH_SHORT).show(); return@setOnClickListener
                         }
@@ -458,7 +434,7 @@ class MainActivity : Activity() {
                                         .put("url",current.url ?: rawUrl).put("title",data.optString("title",""))
                                         .put("imageUrl",data.optString("image","").ifBlank { fallbackImage ?: "" })
                                         .put("imageUrls",candidates).put("currentPrice",amount)
-                                        .put("currency",if (manualMode) "₹" else currency)
+                                        .put("currency",currency)
                                     closeProductPreview(result)
                                 }
                                 // Always prepare a compressed screenshot crop as the final fallback.
