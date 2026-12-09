@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, ChevronDown, ChevronLeft, Pencil, Plus, RefreshCw, ShoppingBag, Target, TrendingDown, TrendingUp, Upload } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
-import { SwipeRightButton } from "./SwipeRightButton";
 import { triggerTapHaptic } from "../services/soundEffects";
 
 interface DropbuyViewProps {
