@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, Link2, MoreVertical, Plus, ShoppingBag } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
@@ -17,6 +17,7 @@ interface ProductPreviewResult {
   currentPrice?: string;
   currency?: string;
   url?: string;
+  error?: string;
 }
 
 interface ProductDraft {
@@ -48,6 +49,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [productLink, setProductLink] = useState("");
   const loadingMetadata = false;
   const [previewRequestId, setPreviewRequestId] = useState("");
+  const pendingPreviewRequestId = useRef("");
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [targetPrice, setTargetPrice] = useState("");
   const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("30");
@@ -56,12 +58,36 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [selectedProduct, setSelectedProduct] = useState<DropbuyProduct | null>(null);
 
   useEffect(() => {
+    const handlePreviewOpened = (event: Event) => {
+      const detail = (event as CustomEvent<{ requestId: string }>).detail;
+      if (!detail || detail.requestId !== pendingPreviewRequestId.current) return;
+      setLinkDialogOpen(false);
+    };
+    const handlePreviewOpenError = (event: Event) => {
+      const detail = (event as CustomEvent<{ requestId: string; error?: string }>).detail;
+      if (!detail || detail.requestId !== pendingPreviewRequestId.current) return;
+      pendingPreviewRequestId.current = "";
+      setPreviewRequestId("");
+      setLinkDialogOpen(true);
+      setMetadataNotice(detail.error || "The product website could not be opened. Check the link and try again.");
+    };
+    window.addEventListener("remindo-product-preview-opened", handlePreviewOpened);
+    window.addEventListener("remindo-product-preview-open-error", handlePreviewOpenError);
+    return () => {
+      window.removeEventListener("remindo-product-preview-opened", handlePreviewOpened);
+      window.removeEventListener("remindo-product-preview-open-error", handlePreviewOpenError);
+    };
+  }, []);
+
+  useEffect(() => {
     const handlePreviewResult = (event: Event) => {
       const result = (event as CustomEvent<ProductPreviewResult>).detail;
       if (!result || result.requestId !== previewRequestId) return;
       setPreviewRequestId("");
+      pendingPreviewRequestId.current = "";
       if (result.cancelled) {
         setLinkDialogOpen(true);
+        if (result.error) setMetadataNotice("Website could not load: " + result.error);
         return;
       }
       const nextDraft: ProductDraft = {
@@ -116,11 +142,14 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       return;
     }
     const requestId = createId();
+    pendingPreviewRequestId.current = requestId;
     setPreviewRequestId(requestId);
-    setLinkDialogOpen(false);
     setMetadataNotice("");
     setImageFailed(false);
+    // Keep the link-entry screen in place until Android confirms that the
+    // website WebView has actually been attached above the React WebView.
     if (!bridge(parsed.toString(), requestId)) {
+      pendingPreviewRequestId.current = "";
       setPreviewRequestId("");
       setLinkDialogOpen(true);
       setMetadataNotice("Could not open this product website. Please check the link and try again.");
