@@ -400,6 +400,9 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 <X className="h-4 w-4" />
               </button>
             </div>
+            <p className="mb-3 text-[13px] leading-relaxed text-[#70401F]">
+              Add the product link from any shop.
+            </p>
             <div className="flex min-h-[50px] items-center gap-2 rounded-xl border-2 border-[#D8B98F] bg-white/70 px-3">
               <Link2 className="h-4 w-4 shrink-0 text-[#8B735D]" />
               <input
