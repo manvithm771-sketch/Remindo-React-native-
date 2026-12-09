@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
 import { fetchWeatherSnapshot } from "../services/weather";
+import { triggerTapHaptic } from "../services/soundEffects";
 
 interface AutomationViewProps {
   defaultCity?: string;
@@ -255,7 +256,7 @@ export function AutomationView({
         {/* Weather Card */}
         <button
           type="button"
-          onClick={onOpenWeather}
+          onClick={() => { triggerTapHaptic(); onOpenWeather(); }}
           aria-label="Open Weather Report"
           className="block w-full rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] p-4 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
         >
@@ -297,7 +298,7 @@ export function AutomationView({
           <div className="flex flex-col gap-2.5">
             <button
               type="button"
-              onClick={() => onOpenSetup("tablets")}
+              onClick={() => { triggerTapHaptic(); onOpenSetup("tablets"); }}
               className="flex flex-1 flex-col items-center justify-between rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-3 py-4 text-center shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
             >
               <h2 className="w-full truncate text-center text-[14px] font-semibold text-[#181411]">
@@ -331,7 +332,7 @@ export function AutomationView({
 
             <button
               type="button"
-              onClick={() => onOpenSetup("auto")}
+              onClick={() => { triggerTapHaptic(); onOpenSetup("auto"); }}
               className="flex flex-1 flex-col items-center justify-between rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-3 py-4 text-center shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
             >
               <h2 className="w-full truncate text-center text-[14px] font-semibold text-[#181411]">
@@ -358,7 +359,7 @@ export function AutomationView({
         {/* Dropbuy Box */}
         <button
           type="button"
-          onClick={onOpenDropbuy}
+          onClick={() => { triggerTapHaptic(); onOpenDropbuy(); }}
           className="flex h-[156px] w-full flex-col items-start gap-2 rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-4 py-3 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
         >
           <h2 className="w-full text-left text-[16px] font-semibold text-[#181411]">Dropbuy</h2>
@@ -408,7 +409,7 @@ export function AutomationView({
         {/* Hydration Box */}
         <button
           type="button"
-          onClick={() => onOpenSetup("hydration")}
+          onClick={() => { triggerTapHaptic(); onOpenSetup("hydration"); }}
           className="flex w-full items-center gap-4 rounded-[24px] border-[2px] border-[#471700] bg-[#FEEBCC] px-4 py-4 text-left shadow-[3px_4px_0_#471700] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#471700]"
         >
           <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center">
