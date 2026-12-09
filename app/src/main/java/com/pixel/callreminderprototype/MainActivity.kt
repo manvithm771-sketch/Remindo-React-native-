@@ -330,16 +330,7 @@ class MainActivity : Activity() {
                             super.onPageFinished(view, pageUrl)
                             val id = JSONObject.quote(requestId)
                             webView.post { webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$id}}));", null) }
-                            view?.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
-                                try {
-                                    val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
-                                    val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
-                                    val found = data.optString("price", "").trim()
-                                    currency = data.optString("currency", "₹").ifBlank { "₹" }
-                                    chosenPrice = found.replace(Regex("[^0-9.,]"), "").replace(",", "")
-                                    priceLabel?.text = if (found.isBlank()) "No price detected — tap Rescan" else currency + found
-                                } catch (_: Exception) { priceLabel?.text = "No price detected" }
-                            }
+                            view?.postDelayed({ pollProductDetection(view, 0, "", 0) }, 500)
                         }
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
                             super.onReceivedError(view, request, error)
@@ -389,38 +380,77 @@ class MainActivity : Activity() {
                 actionRow.addView(cancelButton,LinearLayout.LayoutParams(0,dp(54),1f).apply { rightMargin = dp(6) })
                 actionRow.addView(continueButton,LinearLayout.LayoutParams(0,dp(54),1f).apply { leftMargin = dp(6) })
 
+                var detectedImageUrl = ""
+                var detectionFinished = false
+                fun pollProductDetection(target: WebView, attempt: Int, previousSignature: String, stableReads: Int) {
+                    if (productPreviewWebView !== target || detectionFinished) return
+                    if (attempt >= 18) {
+                        priceLabel?.text = "Could not verify image and price"
+                        continueButton.text = "RETRY DETECTION"
+                        continueButton.isEnabled = true
+                        continueButton.setOnClickListener {
+                            detectionFinished = false
+                            chosenPrice = ""
+                            detectedImageUrl = ""
+                            continueButton.isEnabled = false
+                            continueButton.text = "DETECTING…"
+                            priceLabel?.text = "Checking product image and price…"
+                            pollProductDetection(target, 0, "", 0)
+                        }
+                        return
+                    }
+                    target.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
+                        try {
+                            val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
+                            val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
+                            val amount = data.optString("price", "").trim()
+                            val image = data.optString("image", "").trim()
+                            val validAmount = amount.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } == true
+                            val validImage = image.startsWith("https://") || image.startsWith("http://")
+                            val signature = if (validAmount && validImage) "$amount|$image" else ""
+                            val nextStable = if (signature.isNotBlank() && signature == previousSignature) stableReads + 1 else if (signature.isNotBlank()) 1 else 0
+                            if (validAmount && validImage && nextStable >= 2) {
+                                chosenPrice = amount
+                                currency = data.optString("currency", "₹").ifBlank { "₹" }
+                                detectedImageUrl = image
+                                detectionFinished = true
+                                priceLabel?.text = "$currency$chosenPrice  •  Image verified"
+                                continueButton.text = "CONTINUE"
+                                continueButton.isEnabled = true
+                                continueButton.text = "DETECTING…"
+                continueButton.isEnabled = false
+                continueButton.setOnClickListener { continueWithSelectedPrice() }
+                            } else {
+                                priceLabel?.text = when {
+                                    validAmount && !validImage -> "Price found — locating product image…"
+                                    !validAmount && validImage -> "Image found — locating selling price…"
+                                    else -> "Checking product image and price…"
+                                }
+                                continueButton.text = "DETECTING…"
+                                continueButton.isEnabled = false
+                                target.postDelayed({ pollProductDetection(target, attempt + 1, signature, nextStable) }, 700)
+                            }
+                        } catch (_: Exception) {
+                            target.postDelayed({ pollProductDetection(target, attempt + 1, "", 0) }, 700)
+                        }
+                    }
+                }
+
                 fun continueWithSelectedPrice() {
                     val amount = chosenPrice
-                    if (amount.toDoubleOrNull() == null || amount.toDouble() <= 0) {
-                        Toast.makeText(this@MainActivity,"A valid product price has not been detected",Toast.LENGTH_SHORT).show()
+                    if (!detectionFinished || amount.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } != true || detectedImageUrl.isBlank()) {
+                        Toast.makeText(this@MainActivity,"Wait until the product image and selling price are verified",Toast.LENGTH_SHORT).show()
                         return
                     }
                     val current = productPreviewWebView ?: return
                     continueButton.isEnabled = false
                     continueButton.text = "PLEASE WAIT…"
-                    current.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
-                        try {
-                            val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
-                            val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
-                            val candidates = data.optJSONArray("images") ?: JSONArray()
-                            val finishWithImage: (String?) -> Unit = { fallbackImage ->
-                                val result = JSONObject().put("requestId",requestId).put("cancelled",false)
-                                    .put("url",current.url ?: rawUrl).put("title",data.optString("title",""))
-                                    .put("imageUrl",data.optString("image","").ifBlank { fallbackImage ?: "" })
-                                    .put("imageUrls",candidates).put("currentPrice",amount)
-                                    .put("currency",currency)
-                                closeProductPreview(result)
-                            }
-                            captureProductImageFallback(current) { fallback ->
-                                if (!fallback.isNullOrBlank()) candidates.put(fallback)
-                                finishWithImage(fallback)
-                            }
-                        } catch (_:Exception) {
-                            continueButton.isEnabled = true
-                            continueButton.text = "CONTINUE"
-                            Toast.makeText(this@MainActivity,"Could not read product details. Try again.",Toast.LENGTH_SHORT).show()
-                        }
-                    }
+                    val candidates = JSONArray().put(detectedImageUrl)
+                    val result = JSONObject().put("requestId",requestId).put("cancelled",false)
+                        .put("url",current.url ?: rawUrl).put("title", "")
+                        .put("imageUrl",detectedImageUrl).put("imageUrls",candidates)
+                        .put("currentPrice",amount).put("currency",currency)
+                    closeProductPreview(result)
                 }
 
                 cancelButton.setOnClickListener {
@@ -549,18 +579,43 @@ class MainActivity : Activity() {
             var heading = document.querySelector('h1');
             title = heading && heading.innerText ? heading.innerText.trim() : document.title || '';
           }
-          // Build a ranked list of real product-image URLs. Never choose the first arbitrary
-          // page image: logos, banners and recommendation tiles are common false positives.
+          // Select from the product gallery actually rendered in this WebView.
+          // Visible, large gallery images outrank social metadata and JSON-LD fallbacks.
           var imageCandidates = [];
           function addImageCandidate(value, score) {
             if (!value || typeof value !== 'string') return;
             var resolved = '';
             try { resolved = new URL(value.trim(), location.href).href; } catch (_) { return; }
             if (!/^https?:/i.test(resolved) || /\.(svg|gif)(?:[?#]|$)/i.test(resolved)) return;
-            if (imageCandidates.some(function (entry) { return entry.url === resolved; })) return;
+            var existing = imageCandidates.find(function (entry) { return entry.url === resolved; });
+            if (existing) { existing.score = Math.max(existing.score, score || 0); return; }
             imageCandidates.push({ url: resolved, score: score || 0 });
           }
-          function collectStructuredProductImages(root) {
+          function excludedImage(img) {
+            var alt = String(img.alt || '').toLowerCase();
+            var cls = String(img.className || '').toLowerCase();
+            var parent = img.parentElement ? String(img.parentElement.className || '').toLowerCase() : '';
+            var context = (img.closest('a,li,section,div') && img.closest('a,li,section,div').innerText || '').slice(0,180).toLowerCase();
+            return /logo|icon|avatar|banner|sprite|payment|badge|recommend|related|review|flag|thumbnail/.test(alt + ' ' + cls + ' ' + parent) ||
+              /similar products|customers also|you may also|frequently bought|recently viewed/.test(context);
+          }
+          Array.prototype.forEach.call(document.images || [], function (img) {
+            if (!visible(img) || excludedImage(img)) return;
+            var rect = img.getBoundingClientRect();
+            var width = Math.max(rect.width, img.naturalWidth || 0);
+            var height = Math.max(rect.height, img.naturalHeight || 0);
+            if (width < 160 || height < 160) return;
+            var cls = (String(img.className || '') + ' ' + String(img.parentElement && img.parentElement.className || '')).toLowerCase();
+            var score = 100 + Math.min(rect.width, 700) / 4 + Math.min(rect.height, 700) / 5;
+            if (/product|gallery|pdp|main|hero|zoom|carousel/.test(cls)) score += 100;
+            if (/thumb|thumbnail|recommend|related/.test(cls)) score -= 150;
+            if (rect.top > window.innerHeight * 1.8) score -= 100;
+            if (rect.width > 0 && rect.height > 0) score += 30;
+            addImageCandidate(img.currentSrc || img.src || img.getAttribute('data-zoom-image') || img.getAttribute('data-src'), score);
+          });
+          // Structured product images are a fallback only when the visible gallery
+          // has not exposed a usable image yet.
+          function collectProductImages(root) {
             var queue = Array.isArray(root) ? root.slice() : [root];
             var seen = [];
             while (queue.length) {
@@ -568,169 +623,119 @@ class MainActivity : Activity() {
               if (!item || typeof item !== 'object' || seen.indexOf(item) >= 0) continue;
               seen.push(item);
               var type = item['@type'];
-              var isProduct = type === 'Product' || (Array.isArray(type) && type.indexOf('Product') >= 0);
-              if (isProduct && item.image) {
-                var values = Array.isArray(item.image) ? item.image : [item.image];
-                values.forEach(function (entry) {
-                  addImageCandidate(typeof entry === 'string' ? entry : entry && (entry.url || entry.contentUrl || entry['@id']), 120);
+              if ((type === 'Product' || (Array.isArray(type) && type.indexOf('Product') >= 0)) && item.image) {
+                (Array.isArray(item.image) ? item.image : [item.image]).forEach(function (entry) {
+                  addImageCandidate(typeof entry === 'string' ? entry : entry && (entry.url || entry.contentUrl), 35);
                 });
               }
               Object.keys(item).forEach(function (key) {
                 var value = item[key];
-                if (value && typeof value === 'object') {
-                  if (Array.isArray(value)) queue.push.apply(queue, value);
-                  else queue.push(value);
-                }
+                if (value && typeof value === 'object') queue.push(value);
               });
             }
           }
           Array.prototype.forEach.call(document.querySelectorAll('script[type="application/ld+json"]'), function (node) {
-            try { collectStructuredProductImages(JSON.parse(node.textContent || '')); } catch (_) {}
+            try { collectProductImages(JSON.parse(node.textContent || '')); } catch (_) {}
           });
-          addImageCandidate(meta(['og:image','twitter:image']), 100);
-          var preferredImageSelectors = [
-            '#landingImage', '#imgTagWrapperId img', '#main-image-container img',
-            'img[data-old-hires]', '[data-testid*="product"] img',
-            '.product-gallery img', '.pdp-image img', '.product-image img',
-            '.swiper-slide-active img', '[class*="ProductImage"] img',
-            '[class*="product-image"] img', '[class*="gallery"] img'
-          ];
-          preferredImageSelectors.forEach(function (selector) {
-            try {
-              document.querySelectorAll(selector).forEach(function (img) {
-                var src = img.getAttribute('data-old-hires') || img.getAttribute('data-src') ||
-                  img.getAttribute('data-zoom-image') || img.currentSrc || img.src;
-                var rect = img.getBoundingClientRect();
-                if (src && (img.naturalWidth >= 120 || rect.width >= 120)) addImageCandidate(src, 90 + Math.min(rect.width, 500) / 100);
-              });
-            } catch (_) {}
-          });
-          Array.prototype.slice.call(document.images || []).forEach(function (img) {
-            var rect = img.getBoundingClientRect();
-            var alt = (img.alt || '').toLowerCase();
-            var classes = ((img.className && String(img.className)) || '').toLowerCase();
-            var parentClasses = img.parentElement ? String(img.parentElement.className || '').toLowerCase() : '';
-            var bad = /logo|icon|avatar|banner|sprite|payment|badge|recommend|related|review|flag/.test(alt + ' ' + classes + ' ' + parentClasses);
-            if (bad || img.naturalWidth < 140 || img.naturalHeight < 140) return;
-            var score = 20 + Math.min(img.naturalWidth, 1000) / 100;
-            if (/product|pdp|gallery|hero|main|zoom/.test(classes + ' ' + parentClasses)) score += 45;
-            if (title && alt && (title.toLowerCase().indexOf(alt.slice(0, 18)) >= 0 || alt.indexOf(title.toLowerCase().slice(0, 18)) >= 0)) score += 25;
-            if (rect.width > 180 && rect.height > 180) score += 15;
-            addImageCandidate(img.currentSrc || img.src || img.getAttribute('data-src'), bad ? 0 : score);
-          });
+          if (!imageCandidates.length) addImageCandidate(meta(['og:image','twitter:image']), 10);
           imageCandidates.sort(function (a, b) { return b.score - a.score; });
-          imageCandidates = imageCandidates.slice(0, 8).map(function (entry) { return entry.url; });
+          imageCandidates = imageCandidates.slice(0, 6).map(function (entry) { return entry.url; });
           var image = imageCandidates[0] || '';
 
           var price = '';
           var currency = '';
           var source = '';
 
-          // First preference: product-specific structured data (Schema.org), not arbitrary page text.
-          function inspectObject(root) {
-            var queue = Array.isArray(root) ? root.slice() : [root];
-            var seen = [];
-            while (queue.length) {
-              var item = queue.shift();
-              if (!item || typeof item !== 'object' || seen.indexOf(item) >= 0) continue;
-              seen.push(item);
-              var type = item['@type'];
-              var isProduct = type === 'Product' || (Array.isArray(type) && type.indexOf('Product') >= 0);
-              if (item['@graph']) queue.push.apply(queue, Array.isArray(item['@graph']) ? item['@graph'] : [item['@graph']]);
-              if (item.itemListElement) queue.push.apply(queue, Array.isArray(item.itemListElement) ? item.itemListElement : [item.itemListElement]);
-              if (item.mainEntity) queue.push(item.mainEntity);
-              if (item.hasVariant) queue.push.apply(queue, Array.isArray(item.hasVariant) ? item.hasVariant : [item.hasVariant]);
-              if (item.offers) {
-                var offers = Array.isArray(item.offers) ? item.offers : [item.offers];
-                for (var o = 0; o < offers.length; o++) {
-                  var offer = offers[o];
-                  if (!offer || typeof offer !== 'object') continue;
-                  var amount = cleanPrice(offer.price != null ? offer.price : offer.lowPrice);
-                  if (amount && (isProduct || offer['@type'] === 'Offer' || offer['@type'] === 'AggregateOffer')) {
-                    return { price: amount, currency: offer.priceCurrency || item.priceCurrency || '', source: 'schema-product-offer' };
-                  }
-                }
-              }
-              if (isProduct && item.price != null) {
-                var direct = cleanPrice(item.price);
-                if (direct) return { price: direct, currency: item.priceCurrency || '', source: 'schema-product-price' };
-              }
-              if (item.priceSpecification) {
-                var specs = Array.isArray(item.priceSpecification) ? item.priceSpecification : [item.priceSpecification];
-                for (var p = 0; p < specs.length; p++) {
-                  var specPrice = cleanPrice(specs[p] && (specs[p].price != null ? specs[p].price : specs[p].minPrice));
-                  if (specPrice && isProduct) return { price: specPrice, currency: specs[p].priceCurrency || '', source: 'schema-price-specification' };
-                }
-              }
+          // Read the live, visible selling-price element from the product details area.
+          // Do not use generic page metadata or aggregate JSON-LD prices: those frequently
+          // describe another variant, MRP, or a non-visible offer.
+          var price = '';
+          var currency = '';
+          var source = '';
+          var priceSelectors = [
+            '[data-testid="product-price"]','[data-testid="price"]',
+            '[itemprop="price"][content]','#corePrice_feature_div .a-price:not(.a-text-price) .a-offscreen',
+            '#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price) .a-offscreen',
+            '.priceToPay .a-offscreen','.Nx9bqj.CxhGGd','._30jeq3._16Jk6d',
+            '.pdp-price .selling-price','.pdp-price strong',
+            '.price__current','.price-item--sale','.product__price .price',
+            '.product-price .current-price','.selling-price','[data-product-price]'
+          ];
+          function priceNodeIsExcluded(node) {
+            var cls = '';
+            var cur = node;
+            for (var depth = 0; cur && depth < 4; depth++, cur = cur.parentElement) {
+              cls += ' ' + String(cur.className || '') + ' ' + String(cur.id || '');
             }
-            return null;
+            return /mrp|list-price|old-price|was-price|compare-at|strike|emi|installment|saving|discount|related|recommend|cross-sell/i.test(cls) ||
+              !!node.closest('del,s, strike,[aria-label*="MRP" i]');
           }
-          var jsonScripts = Array.prototype.slice.call(document.querySelectorAll('script[type="application/ld+json"]'));
-          for (var s = 0; s < jsonScripts.length && !price; s++) {
-            try {
-              var structured = inspectObject(JSON.parse(jsonScripts[s].textContent || ''));
-              if (structured) { price = structured.price; currency = structured.currency; source = structured.source; }
-            } catch (_) {}
+          function parseVisiblePrice(node) {
+            if (!visible(node) || priceNodeIsExcluded(node)) return null;
+            var raw = node.getAttribute('content') || node.getAttribute('data-price') ||
+              node.getAttribute('aria-label') || node.innerText || node.textContent || '';
+            raw = String(raw).replace(/\u00a0/g, ' ').trim();
+            if (!/(₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)/i.test(raw) && !/^\s*[0-9][0-9,.]*\s*$/.test(raw)) return null;
+            var match = raw.match(/(?:₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
+            if (!match) return null;
+            var amount = match[0].replace(/\s+/g, ' ').trim();
+            var parentText = String((node.parentElement && node.parentElement.innerText) || '').toLowerCase();
+            if (/emi|per month|save |you save|cashback|coupon|mrp|list price|was /.test(parentText) &&
+                !/selling|deal price|sale price|current price/.test(parentText)) return null;
+            return { text: amount, node: node };
           }
-
-          // Second preference: product price metadata.
-          if (!price) {
-            var metaPrice = cleanPrice(meta(['product:price:amount','og:price:amount','twitter:data1']));
-            if (metaPrice) {
-              price = metaPrice;
-              currency = meta(['product:price:currency','og:price:currency']);
-              source = 'product-price-meta';
+          var bestPrice = null;
+          for (var i = 0; i < priceSelectors.length; i++) {
+            var priceNodes = document.querySelectorAll(priceSelectors[i]);
+            for (var j = 0; j < priceNodes.length; j++) {
+              var candidate = parseVisiblePrice(priceNodes[j]);
+              if (!candidate) continue;
+              bestPrice = candidate;
+              break;
             }
+            if (bestPrice) break;
           }
-
-          // Third preference: common store-specific current-price elements.
-          if (!price) {
-            var selectors = [
-              '[itemprop="price"][content]', '[itemprop="price"]',
-              '#corePrice_feature_div .a-offscreen', '#corePriceDisplay_desktop_feature_div .a-offscreen',
-              '.Nx9bqj.CxhGGd', '._30jeq3._16Jk6d', '.pdp-price strong',
-              '[data-testid="price"]', '[data-testid="product-price"]',
-              '[data-product-price]', '.price__current', '.price-item--regular',
-              '.product__price .price', '.product-price', '.selling-price',
-              '.priceToPay .a-offscreen', '.price .amount'
-            ];
-            for (var q = 0; q < selectors.length && !price; q++) {
-              var nodes = document.querySelectorAll(selectors[q]);
-              for (var n = 0; n < nodes.length; n++) {
-                if (!visible(nodes[n])) continue;
-                var rawValue = nodes[n].getAttribute('content') || nodes[n].getAttribute('data-price') || nodes[n].innerText || nodes[n].textContent || '';
-                var candidate = cleanPrice(rawValue);
-                if (!candidate) continue;
-                var context = ((nodes[n].parentElement && nodes[n].parentElement.innerText) || '').toLowerCase();
-                if (/emi|per month|save |you save|cashback|coupon|mrp|list price|was /.test(context) && !/selling|deal|sale|current/.test(context)) continue;
-                price = candidate;
-                source = 'visible-product-price-element';
-                break;
+          // Conservative fallback: inspect only a compact product-details container
+          // associated with the main heading, never the whole document.
+          if (!bestPrice) {
+            var heading = document.querySelector('h1');
+            var region = heading && heading.closest('[itemtype*="Product"],[data-testid*="product"],.product-detail,.product-info,.pdp-details,.product__info-container');
+            if (region) {
+              var nodes = region.querySelectorAll('[class*="price"],[id*="price"],[itemprop="price"]');
+              for (var k = 0; k < nodes.length; k++) {
+                var candidate = parseVisiblePrice(nodes[k]);
+                if (candidate) { bestPrice = candidate; break; }
               }
             }
           }
-
-          // Last resort: price-like text close to the product heading only; never scan the whole page/footer.
-          if (!price) {
-            var headingNode = document.querySelector('h1');
-            var productRegion = headingNode && (headingNode.closest('[data-testid*="product"], [itemtype*="Product"], .product-detail, .product-info, .pdp-details') || headingNode.parentElement && headingNode.parentElement.parentElement);
-            if (productRegion) {
-              var text = productRegion.innerText || '';
-              var matches = text.match(/(?:₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/gi);
-              if (matches && matches.length) { price = cleanPrice(matches[0]); source = 'product-region-text'; }
-            }
+          if (bestPrice) {
+            price = bestPrice.text;
+            source = 'visible-product-selling-price';
           }
 
           var fullPrice = price;
           var symbolMatch = fullPrice.match(/^(₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)\s*/i);
           if (symbolMatch) {
             var token = symbolMatch[1].toUpperCase();
-            currency = token === 'INR' || token.indexOf('RS') === 0 ? '₹' : token === 'USD' ? '$' : token === 'EUR' ? '€' : token === 'GBP' ? '£' : symbolMatch[1];
+            currency = token === 'INR' || token.indexOf('RS') === 0 ? '₹' : token === 'USD' ? '
+        })();
+    """.trimIndent()
+
+ : token === 'EUR' ? '€' : token === 'GBP' ? '£' : symbolMatch[1];
             price = fullPrice.slice(symbolMatch[0].length).trim();
-          } else {
-            currency = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency;
           }
-          return JSON.stringify({title:title || '', image:image || '', images:imageCandidates, price:price || '', currency:currency || '', priceSource:source || ''});
+          var numericPrice = price.replace(/,/g, '');
+          var validAmount = /^\d+(?:\.\d{1,2})?$/.test(numericPrice) && Number(numericPrice) > 0;
+          return JSON.stringify({
+            title:title || '',
+            image:image || '',
+            images:imageCandidates,
+            price:validAmount ? numericPrice : '',
+            currency:currency || '',
+            priceSource:source || '',
+            imageVerified:!!image,
+            priceVerified:!!validAmount
+          });
         })();
     """.trimIndent()
 
