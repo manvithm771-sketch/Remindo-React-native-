@@ -354,7 +354,7 @@ class MainActivity : Activity() {
                 val panel = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(14),dp(18),dp(18))
                     background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(android.graphics.Color.rgb(31,29,18),android.graphics.Color.rgb(13,13,10))).apply {
-                        cornerRadii = floatArrayOf(dp(36).toFloat(),dp(36).toFloat(),dp(36).toFloat(),dp(36).toFloat(),0f,0f,0f,0f)
+                        cornerRadii = floatArrayOf(dp(48).toFloat(),dp(48).toFloat(),dp(48).toFloat(),dp(48).toFloat(),0f,0f,0f,0f)
                         setStroke(dp(2),edge)
                     }
                     clipToOutline = true
