@@ -96,7 +96,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   useEffect(() => {
     const handlePreviewResult = (event: Event) => {
       const result = (event as CustomEvent<ProductPreviewResult>).detail;
-      if (!result || result.requestId !== previewRequestId) return;
+      if (!result || result.requestId !== pendingPreviewRequestId.current) return;
       setPreviewRequestId("");
       setIsOpeningPreview(false);
       pendingPreviewRequestId.current = "";
@@ -167,7 +167,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     // Keep the receiver attached so the native bridge can open the product WebView.
     try {
       const accepted = nativeBridge.openProductPreview(parsed.toString(), requestId);
-      if (!accepted) {
+      if (accepted === false) {
         pendingPreviewRequestId.current = "";
         setPreviewRequestId("");
         setIsOpeningPreview(false);
