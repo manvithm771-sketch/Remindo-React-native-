@@ -304,6 +304,7 @@ class MainActivity : Activity() {
                 var chosenPrice = ""
                 var currency = "₹"
                 var priceLabel: TextView? = null
+                var detectionStarted = false
                 val cream = android.graphics.Color.rgb(235,228,202)
                 val muted = android.graphics.Color.rgb(184,177,151)
                 val green = android.graphics.Color.rgb(50,171,91)
@@ -330,7 +331,10 @@ class MainActivity : Activity() {
                             super.onPageFinished(view, pageUrl)
                             val id = JSONObject.quote(requestId)
                             webView.post { webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$id}}));", null) }
-                            view?.postDelayed({ pollProductDetection(view, 0, "", 0) }, 500)
+                            if (!detectionStarted) {
+                                detectionStarted = true
+                                view?.postDelayed({ pollProductDetection(view, 0, "", 0) }, 500)
+                            }
                         }
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
                             super.onReceivedError(view, request, error)
@@ -391,6 +395,7 @@ class MainActivity : Activity() {
                         continueButton.isEnabled = true
                         continueButton.setOnClickListener {
                             detectionFinished = false
+                            detectionStarted = true
                             chosenPrice = ""
                             detectedImageUrl = ""
                             detectedProductTitle = ""
@@ -599,9 +604,7 @@ class MainActivity : Activity() {
             var alt = String(img.alt || '').toLowerCase();
             var cls = String(img.className || '').toLowerCase();
             var parent = img.parentElement ? String(img.parentElement.className || '').toLowerCase() : '';
-            var context = (img.closest('a,li,section,div') && img.closest('a,li,section,div').innerText || '').slice(0,180).toLowerCase();
-            return /logo|icon|avatar|banner|sprite|payment|badge|recommend|related|review|flag|thumbnail/.test(alt + ' ' + cls + ' ' + parent) ||
-              /similar products|customers also|you may also|frequently bought|recently viewed/.test(context);
+            return /logo|icon|avatar|banner|sprite|payment|badge|recommend|related|review|flag|thumbnail/.test(alt + ' ' + cls + ' ' + parent);
           }
           Array.prototype.forEach.call(document.images || [], function (img) {
             if (!visible(img) || !img.complete || img.naturalWidth < 160 || img.naturalHeight < 160 || excludedImage(img)) return;
@@ -617,31 +620,7 @@ class MainActivity : Activity() {
             if (rect.width > 0 && rect.height > 0) score += 30;
             addImageCandidate(img.currentSrc || img.src || img.getAttribute('data-zoom-image') || img.getAttribute('data-src'), score);
           });
-          // Structured product images are a fallback only when the visible gallery
-          // has not exposed a usable image yet.
-          function collectProductImages(root) {
-            var queue = Array.isArray(root) ? root.slice() : [root];
-            var seen = [];
-            while (queue.length) {
-              var item = queue.shift();
-              if (!item || typeof item !== 'object' || seen.indexOf(item) >= 0) continue;
-              seen.push(item);
-              var type = item['@type'];
-              if ((type === 'Product' || (Array.isArray(type) && type.indexOf('Product') >= 0)) && item.image) {
-                (Array.isArray(item.image) ? item.image : [item.image]).forEach(function (entry) {
-                  addImageCandidate(typeof entry === 'string' ? entry : entry && (entry.url || entry.contentUrl), 35);
-                });
-              }
-              Object.keys(item).forEach(function (key) {
-                var value = item[key];
-                if (value && typeof value === 'object') queue.push(value);
-              });
-            }
-          }
-          Array.prototype.forEach.call(document.querySelectorAll('script[type="application/ld+json"]'), function (node) {
-            try { collectProductImages(JSON.parse(node.textContent || '')); } catch (_) {}
-          });
-          if (!imageCandidates.length) addImageCandidate(meta(['og:image','twitter:image']), 10);
+          // Only a loaded image rendered in the actual product page can be verified.
           imageCandidates.sort(function (a, b) { return b.score - a.score; });
           imageCandidates = imageCandidates.slice(0, 6).map(function (entry) { return entry.url; });
           var image = imageCandidates[0] || '';
