@@ -1,6 +1,7 @@
 import { CalendarDays, Plus } from "lucide-react";
 import type { ReminderItem } from "../types/reminder";
 import { BrushStrokeRow } from "./BrushStrokeRow";
+import { triggerTapHaptic } from "../services/soundEffects";
 
 interface ReminderHomeViewProps {
   reminders: ReminderItem[];
@@ -52,7 +53,7 @@ export function ReminderHomeView({
           )}
           <button
             type="button"
-            onClick={onAddReminder}
+            onClick={() => { triggerTapHaptic(); onAddReminder(); }}
             aria-label="Add reminder"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#B95B1F] text-white shadow-xs transition-transform duration-150 hover:opacity-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#19191D]"
           >
