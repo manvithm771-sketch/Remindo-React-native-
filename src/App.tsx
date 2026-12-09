@@ -89,7 +89,7 @@ export function App() {
     const statusBarColor = !userAccount
       ? "#161E67"
       : screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-feedback" || screen.kind === "settings-privacy"
-        ? "#000000"
+        ? "UNIVERSE_DUST"
         : screen.kind === "dropbuy"
           ? "UNIVERSE_DUST"
           : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
