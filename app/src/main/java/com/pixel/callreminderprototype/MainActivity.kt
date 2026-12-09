@@ -281,6 +281,7 @@ class MainActivity : Activity() {
             try {
                 closeProductPreview()
                 productPreviewRequestId = requestId
+                var previewNavigationStarted = false
                 val preview = WebView(this).apply {
                     setBackgroundColor(android.graphics.Color.WHITE)
                     settings.javaScriptEnabled = true
@@ -292,6 +293,18 @@ class MainActivity : Activity() {
                     android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                     webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
+                        override fun onPageStarted(view: WebView?, pageUrl: String?, favicon: Bitmap?) {
+                            super.onPageStarted(view, pageUrl, favicon)
+                            if (!previewNavigationStarted) {
+                                previewNavigationStarted = true
+                                val encodedRequestId = JSONObject.quote(requestId)
+                                webView.evaluateJavascript(
+                                    "window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$encodedRequestId}}));",
+                                    null
+                                )
+                            }
+                        }
+
                         override fun onPageFinished(view: WebView?, pageUrl: String?) {
                             super.onPageFinished(view, pageUrl)
                             view?.evaluateJavascript(PRODUCT_PREVIEW_OVERLAY_SCRIPT, null)
@@ -347,11 +360,6 @@ class MainActivity : Activity() {
                     ).apply { topMargin = topInset }
                 )
                 preview.loadUrl(uri.toString())
-                val encodedRequestId = JSONObject.quote(requestId)
-                webView.evaluateJavascript(
-                    "window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$encodedRequestId}}));",
-                    null
-                )
             } catch (error: Exception) {
                 productPreviewWebView?.let { rootLayout.removeView(it); it.destroy() }
                 productPreviewWebView = null
