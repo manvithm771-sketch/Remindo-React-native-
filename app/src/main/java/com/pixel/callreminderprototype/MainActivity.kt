@@ -583,11 +583,17 @@ class MainActivity : Activity() {
             '[data-testid="product-price"]','[data-testid="price"]',
             '[itemprop="price"][content]',
             '#corePriceDisplay_mobile_feature_div .a-price:not(.a-text-price) .a-offscreen',
-            '#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price) .a-offscreen',
-            '#corePrice_feature_div .a-price:not(.a-text-price) .a-offscreen',
+            '#corePriceDisplay_mobile_feature_div .a-price:not(.a-text-price)',
             '#apex_mobile .a-price:not(.a-text-price) .a-offscreen',
+            '#apex_mobile .a-price:not(.a-text-price)',
+            '#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price) .a-offscreen',
+            '#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price)',
+            '#corePrice_feature_div .a-price:not(.a-text-price) .a-offscreen',
+            '#corePrice_feature_div .a-price:not(.a-text-price)',
             '#apex_desktop .a-price:not(.a-text-price) .a-offscreen',
-            '#apexPriceToPay .a-offscreen','.apexPriceToPay .a-offscreen',
+            '#apex_desktop .a-price:not(.a-text-price)',
+            '#apexPriceToPay .a-offscreen','#apexPriceToPay .a-price:not(.a-text-price)',
+            '.apexPriceToPay .a-offscreen','.a-price:not(.a-text-price) .a-offscreen',
             '.priceToPay .a-offscreen','#priceblock_dealprice','#priceblock_ourprice',
             '.a-price:not(.a-text-price) .a-offscreen',
             '.Nx9bqj.CxhGGd','._30jeq3._16Jk6d',
@@ -605,9 +611,17 @@ class MainActivity : Activity() {
               !!node.closest('del,s, strike,[aria-label*="MRP" i]');
           }
           function parseVisiblePrice(node) {
-            if (!visible(node) || priceNodeIsExcluded(node)) return null;
+            // Amazon's .a-offscreen price text is intentionally visually hidden for
+            // accessibility. Accept it only when its enclosing current-price block
+            // is visible; requiring the text node itself to be visible rejects valid
+            // Amazon mobile prices.
+            var amazonPriceBlock = node.matches('.a-offscreen') ? node.closest('.a-price:not(.a-text-price)') : null;
+            var visiblePriceContainer = amazonPriceBlock || node;
+            if ((!visible(node) && !(amazonPriceBlock && visible(amazonPriceBlock))) || priceNodeIsExcluded(node) ||
+                (amazonPriceBlock && priceNodeIsExcluded(amazonPriceBlock))) return null;
             var raw = node.getAttribute('content') || node.getAttribute('data-price') ||
               node.getAttribute('aria-label') || node.innerText || node.textContent || '';
+            if (!raw && amazonPriceBlock) raw = amazonPriceBlock.innerText || amazonPriceBlock.textContent || '';
             raw = String(raw).replace(/\u00a0/g, ' ').trim();
             if (!/(₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)/i.test(raw) && !/^\s*[0-9][0-9,.]*\s*$/.test(raw)) return null;
             var match = raw.match(/(?:₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
@@ -619,7 +633,12 @@ class MainActivity : Activity() {
             return { text: amount, node: node };
           }
           var bestPrice = null;
-          var priceSearchRoot = productRegion || document;
+          // Search Amazon's dedicated current-price containers first. The general
+          // product region can also contain sponsored/recommended products.
+          var amazonPriceRoot = document.querySelector(
+            '#corePriceDisplay_mobile_feature_div, #apex_mobile, #corePrice_feature_div, #corePriceDisplay_desktop_feature_div, #apex_desktop, #apexPriceToPay'
+          );
+          var priceSearchRoot = amazonPriceRoot || productRegion || document;
           for (var i = 0; i < priceSelectors.length; i++) {
             var priceNodes = priceSearchRoot.querySelectorAll(priceSelectors[i]);
             for (var j = 0; j < priceNodes.length; j++) {
