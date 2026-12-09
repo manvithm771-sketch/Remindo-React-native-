@@ -93,7 +93,7 @@ export function App() {
         : screen.kind === "dropbuy"
           ? "UNIVERSE_DUST"
           : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
-            ? "#000000"
+            ? "UNIVERSE_DUST"
             : screen.kind === "automation-editor" || screen.kind === "automation-item-editor" || screen.kind === "weather-report" || screen.kind === "add-weather" || screen.kind === "todo-editor" || screen.kind === "editor"
             ? "#CFF1D8"
             : "#FADFB6";
