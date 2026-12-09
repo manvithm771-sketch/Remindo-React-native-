@@ -511,14 +511,13 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 type="button"
                 onClick={() => { setLinkDialogOpen(false); setProductLink(""); setMetadataNotice(""); }}
                 aria-label="Close"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#655C4B] text-[23px] leading-none text-white"
+                className="flex h-9 w-9 items-center justify-center bg-transparent text-[23px] leading-none text-white"
               >
                 ×
               </button>
             </header>
             <div className="mx-auto w-full max-w-md">
-              <h3 className="mb-2 text-[22px] font-bold text-[#F4EBD0]">Add a product link</h3>
-              <p className="mb-5 text-[13px] leading-relaxed text-[#BEB7A5]">Add the product link from any shop.</p>
+              <h3 className="mb-5 text-[22px] font-bold text-[#F4EBD0]">Add the product link from any shop</h3>
               <input
                 autoFocus
                 type="url"
