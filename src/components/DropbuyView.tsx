@@ -151,8 +151,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       return;
     }
 
-    const bridge = window.RemindoNative?.openProductPreview;
-    if (!bridge) {
+    const nativeBridge = window.RemindoNative;
+    if (typeof nativeBridge?.openProductPreview !== "function") {
       setIsOpeningPreview(false);
       setMetadataNotice("The in-app product preview is available in the Remindo Android app.");
       return;
@@ -163,9 +163,18 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     setIsOpeningPreview(true);
     setMetadataNotice("");
     setImageFailed(false);
-    // Keep the link-entry screen in place until Android confirms that the
-    // website WebView has actually been attached above the React WebView.
-    if (!bridge(parsed.toString(), requestId)) {
+    // Invoke the Android JavaScript-interface method on its owning object.
+    // Keep the receiver attached so the native bridge can open the product WebView.
+    try {
+      const accepted = nativeBridge.openProductPreview(parsed.toString(), requestId);
+      if (!accepted) {
+        pendingPreviewRequestId.current = "";
+        setPreviewRequestId("");
+        setIsOpeningPreview(false);
+        setLinkDialogOpen(true);
+        setMetadataNotice("Could not open this product website. Please check the link and try again.");
+      }
+    } catch {
       pendingPreviewRequestId.current = "";
       setPreviewRequestId("");
       setIsOpeningPreview(false);
