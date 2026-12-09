@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, Pencil, Plus, ShoppingBag } from "lucide-react";
+import { Activity, ChevronDown, ChevronLeft, Pencil, Plus, RefreshCw, ShoppingBag, Target, TrendingDown, TrendingUp, Upload } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { SwipeRightButton } from "./SwipeRightButton";
@@ -55,7 +55,12 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const pendingPreviewRequestId = useRef("");
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [targetPrice, setTargetPrice] = useState("");
-  const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("30");
+  const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("60");
+  const [customInterval, setCustomInterval] = useState("");
+  const [editCurrentPrice, setEditCurrentPrice] = useState("");
+  const [currencyCode, setCurrencyCode] = useState("INR");
+  const [priceRefreshing, setPriceRefreshing] = useState(false);
+  const [notificationOptions, setNotificationOptions] = useState({ priceDrop: true, priceIncrease: false, targetHit: false, significantChange: false });
   const [metadataNotice, setMetadataNotice] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
@@ -124,6 +129,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
         currency: result.currency || (result.currentPrice?.includes("₹") ? "₹" : undefined),
       };
       setDraft(nextDraft);
+      setEditCurrentPrice(nextDraft.currentPrice || "");
+      setCurrencyCode(nextDraft.currency === "₹" ? "INR" : nextDraft.currency || "INR");
       setTargetPrice("");
       setMetadataNotice(nextDraft.currentPrice ? "" : "Select a product price in the website preview before confirming, or enter the current price manually if needed.");
       setImageFailed(false);
@@ -208,8 +215,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       url: draft.url,
       title: draft.title,
       ...(activeDraftImage && !imageFailed ? { imageUrl: activeDraftImage } : {}),
-      ...(draft.currentPrice ? { currentPrice: draft.currentPrice } : {}),
-      ...(draft.currency ? { currency: draft.currency } : {}),
+      ...(editCurrentPrice.trim() ? { currentPrice: editCurrentPrice.replace(/,/g, "").trim() } : {}),
+      currency: currencyCode,
       targetPrice: String(amount),
       checkIntervalMinutes: Number(checkIntervalMinutes),
       createdAt: Date.now(),
@@ -219,7 +226,9 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       setProducts(next);
       setDraft(null);
       setTargetPrice("");
-      setCheckIntervalMinutes("30");
+      setCheckIntervalMinutes("60");
+      setCustomInterval("");
+      setEditCurrentPrice("");
       setMetadataNotice("");
       setImageFailed(false);
       setImageIndex(0);
@@ -290,86 +299,56 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               {selectedProduct.alerted && <p className="mt-2 text-[12px] font-semibold text-[#28623C]">Target reached · Reminder call requested</p>}
             </section>
           </main>
-        ) : draft ? (
-          <main className="flex flex-1 flex-col px-5 pt-3 pb-8">
+         ) : draft ? (
+          <main className="flex flex-1 flex-col gap-4 px-5 pt-1 pb-8">
+            <div className="flex items-center justify-between">
+              <button type="button" onClick={() => { setDraft(null); setTargetPrice(""); setMetadataNotice(""); }} aria-label="Back" className="flex h-12 w-12 items-center justify-center rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18]/80 text-[#E8E2CE]"><ChevronLeft className="h-6 w-6" /></button>
+              <h1 className="rounded-[13px] border-2 border-[#B8B4A2] bg-[#211F18]/80 px-4 py-2 text-[16px] font-extrabold uppercase tracking-wide text-[#E8E2CE]">Add Product</h1>
+            </div>
             <section className="space-y-3">
-              <section className="space-y-2">
-                <p className="text-[13px] font-extrabold uppercase tracking-[0.2em] text-[#D1CDBB]">Product Name</p>
-                <div className="flex min-h-[154px] items-center gap-5 rounded-[30px] border-[3px] border-[#B8B4A2] bg-[#080704] px-5 py-5 shadow-[0_0_0_1px_rgba(184,180,162,0.18)]">
-                  <Pencil className="h-9 w-9 shrink-0 text-[#D1CDBB]" />
-                  <p className="min-w-0 break-words text-[22px] font-bold leading-[1.35] text-[#F1EEDC]">{draft.title}</p>
-                </div>
-              </section>
-              <section className="space-y-2">
-                <p className="text-[13px] font-extrabold uppercase tracking-[0.2em] text-[#D1CDBB]">Product URL</p>
-                <div className="flex min-h-[104px] items-center gap-5 rounded-[30px] border-[3px] border-[#B8B4A2] bg-[#080704] px-5 py-5 shadow-[0_0_0_1px_rgba(184,180,162,0.18)]">
-                  <ShoppingBag className="h-9 w-9 shrink-0 text-[#D1CDBB]" />
-                  <a href={draft.url} target="_blank" rel="noreferrer" title={draft.url} className="min-w-0 flex-1 truncate text-[17px] font-semibold text-[#B8B4A2] no-underline">{draft.url}</a>
-                </div>
-              </section>
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3"><p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p><div className="flex min-h-[150px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">{activeDraftImage && !imageFailed ? <img src={activeDraftImage} alt={draft.title} onError={() => { if (draft.imageUrls && imageIndex + 1 < draft.imageUrls.length) setImageIndex((index) => index + 1); else setImageFailed(true); }} className="max-h-[220px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}</div></div>
-              <div className="w-full rounded-[30px] border-[3px] border-[#B8B4A2] bg-[#292619] px-5 py-5 shadow-[0_0_0_1px_rgba(184,180,162,0.18)]"><p className="mb-3 text-[12px] font-bold uppercase tracking-[0.22em] text-[#D1CDBB]">Current Price</p><p className="break-words text-[42px] font-extrabold leading-none tracking-tight text-[#F1EEDC]">{draft.currentPrice ? `${draft.currency ? draft.currency + "" : "₹"}${draft.currentPrice}` : "Price not detected"}</p></div>
-            <section className="mt-3">
-              <label htmlFor="dropbuy-target-price" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Target price</label>
-              <input id="dropbuy-target-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={targetPrice} onChange={(event) => setTargetPrice(event.target.value)} placeholder="Enter your target price" className="min-h-[54px] w-full rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] px-4 text-[16px] font-semibold text-[#181411] placeholder:font-normal placeholder:text-[#8B735D] focus:outline-none focus:ring-2 focus:ring-[#A66B3D]/40" />
+              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Product Information</div>
+              <div className="space-y-1.5"><p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Name</p><div className="flex min-h-[106px] items-center gap-4 rounded-[18px] border-2 border-[#B8B4A2] bg-[#080704]/95 px-4 py-3"><Pencil className="h-5 w-5 shrink-0 text-[#D1CDBB]" /><p className="min-w-0 break-words text-[14px] font-bold leading-[1.35] text-[#F1EEDC]">{draft.title}</p></div></div>
+              <div className="space-y-1.5"><p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product URL</p><div className="flex min-h-[54px] items-center gap-3 rounded-[18px] border-2 border-[#B8B4A2] bg-[#080704]/95 px-4 py-3"><ShoppingBag className="h-5 w-5 shrink-0 text-[#D1CDBB]" /><a href={draft.url} target="_blank" rel="noreferrer" title={draft.url} className="min-w-0 flex-1 truncate text-[12px] font-semibold text-[#B8B4A2] no-underline">{draft.url}</a></div></div>
             </section>
-            </section>
-            <section className="mt-5">
-              <p className="mb-2 text-[14px] font-semibold text-white">Check price every</p>
-              <div className="grid grid-cols-5 gap-1.5">
-                {[
-                  { value: "5", label: "5 minutes" },
-                  { value: "10", label: "10 minutes" },
-                  { value: "20", label: "20 minutes" },
-                  { value: "30", label: "30 minutes" },
-                  { value: "45", label: "45 minutes" },
-                  { value: "60", label: "1 hour" },
-                  { value: "90", label: "1 hour 30 minutes" },
-                  { value: "75", label: "1 hour 15 minutes" },
-                  { value: "120", label: "2 hours" },
-                  { value: "150", label: "2 hours 30 minutes" },
-                ].map((option) => {
-                  const selected = checkIntervalMinutes === option.value;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setCheckIntervalMinutes(option.value)}
-                      className={`min-h-[54px] rounded-lg border-2 border-[#471700] px-1 py-2 text-[10px] leading-tight font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${selected ? "bg-[#471700] text-white" : "bg-[#FEEBCC] text-[#181411]"}`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
+            <section className="space-y-3">
+              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Image</div>
+              <div className="flex items-center gap-3">
+                <div className="flex h-[112px] w-[112px] shrink-0 items-center justify-center overflow-hidden rounded-[17px] border-2 border-[#B8B4A2] bg-[#211F18]">{activeDraftImage && !imageFailed ? <img src={activeDraftImage} alt={draft.title} onError={() => { if (draft.imageUrls && imageIndex + 1 < draft.imageUrls.length) setImageIndex((index) => index + 1); else setImageFailed(true); }} className="h-full w-full object-contain" /> : <ShoppingBag className="h-9 w-9 text-[#B8B4A2]" />}</div>
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[14px] border-2 border-[#B8B4A2] bg-[#35A85C] px-2 text-[13px] font-extrabold uppercase tracking-wide text-[#07170B]"><Upload className="h-4 w-4" /> Change Image<input type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const value = String(reader.result || ""); if (value.startsWith("data:image/")) { setDraft((current) => current ? { ...current, imageUrl: value, imageUrls: [value] } : current); setImageIndex(0); setImageFailed(false); } }; reader.readAsDataURL(file); event.currentTarget.value = ""; }} /></label>
+                  <button type="button" onClick={() => { setDraft((current) => current ? { ...current, imageUrl: undefined, imageUrls: [] } : current); setImageFailed(true); setImageIndex(0); }} className="min-h-[46px] rounded-[14px] border-2 border-[#B8B4A2] bg-[#211F18] px-3 text-[13px] font-extrabold uppercase tracking-wide text-[#E8E2CE]">Remove</button>
+                </div>
               </div>
             </section>
-            {metadataNotice && (
-              <p role="status" className="mt-3 rounded-xl bg-[#FEEBCC] px-3 py-2 text-[12px] leading-relaxed text-[#70401F]">
-                {metadataNotice}
-              </p>
-            )}
-
-            <div className="mt-auto pt-6">
-              <SwipeRightButton
-                label="Add product"
-                activeLabel="Adding..."
-                doneLabel="Product added"
-                delayMs={1000}
-                onBeforeComplete={() => {
-                  const amount = Number(targetPrice.replace(/,/g, "").trim());
-                  if (!Number.isFinite(amount) || amount <= 0) {
-                    setMetadataNotice("");
-                    return false;
-                  }
-                  setMetadataNotice("");
-                  return true;
-                }}
-                onComplete={handleSaveProduct}
-              />
-            </div>
+            <section className="space-y-3">
+              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Pricing</div>
+              <div className="space-y-1.5"><label className="text-[12px] font-bold tracking-wide text-[#B8B4A2]">Currency</label><div className="flex min-h-[70px] items-center gap-3 rounded-[17px] border-2 border-[#B8B4A2] bg-[#211F18] px-4"><div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#78C99B] bg-[#214A32] text-[22px] font-bold text-[#8BD6A8]">{currencyCode === "INR" ? "₹" : currencyCode === "USD" ? "$" : currencyCode === "EUR" ? "€" : "£"}</div><div className="min-w-0 flex-1"><p className="text-[14px] font-extrabold text-[#E8E2CE]">{currencyCode}</p><p className="text-[12px] font-semibold text-[#A9A18E]">{({INR:"Indian Rupee",USD:"US Dollar",EUR:"Euro",GBP:"British Pound"})[currencyCode] || "Currency"}</p></div><select aria-label="Currency" value={currencyCode} onChange={(event) => setCurrencyCode(event.target.value)} className="max-w-[100px] bg-transparent text-[12px] font-semibold text-[#E8E2CE] outline-none"><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select><ChevronDown className="h-4 w-4 text-[#D1CDBB]" /></div></div>
+              <div className="space-y-1.5"><label htmlFor="dropbuy-current-price" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Current Price</label><div className="flex items-center gap-2"><input id="dropbuy-current-price" type="number" inputMode="decimal" min="0" step="0.01" value={editCurrentPrice} onChange={(event) => setEditCurrentPrice(event.target.value)} placeholder="₹ 499.00" className="h-[51px] min-w-0 flex-1 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 text-[13px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none focus:border-[#E8E2CE]" /><button type="button" aria-label="Refresh current price" disabled={priceRefreshing} onClick={() => { const bridge = window.RemindoNative; if (!bridge?.fetchProductMetadata) { setMetadataNotice("Price refresh is available in the Remindo Android app."); return; } const requestId = createId(); setPriceRefreshing(true); const listener = (event: Event) => { const detail = (event as CustomEvent<{requestId:string;currentPrice?:string;currency?:string;error?:string}>).detail; if (detail?.requestId !== requestId) return; window.removeEventListener("remindo-product-metadata", listener); setPriceRefreshing(false); if (detail.currentPrice) setEditCurrentPrice(detail.currentPrice.replace(/[^0-9.,]/g,"").replace(/,/g,"")); if (detail.currency) setCurrencyCode(detail.currency === "₹" ? "INR" : detail.currency); if (detail.error) setMetadataNotice(detail.error); }; window.addEventListener("remindo-product-metadata", listener); if (!bridge.fetchProductMetadata(draft.url, requestId)) { window.removeEventListener("remindo-product-metadata", listener); setPriceRefreshing(false); setMetadataNotice("Could not refresh the product price."); } }} className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[16px] border-2 border-[#B8B4A2] bg-[#214A32] text-[#8BD6A8] disabled:opacity-50"><RefreshCw className={`h-6 w-6 ${priceRefreshing ? "animate-spin" : ""}`} /></button></div></div>
+              <div className="space-y-1.5"><label htmlFor="dropbuy-target-price" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Target Price</label><input id="dropbuy-target-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={targetPrice} onChange={(event) => setTargetPrice(event.target.value)} placeholder="Enter target price" className="h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 text-[14px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none focus:border-[#E8E2CE]" /></div>
+            </section>
+            <section className="space-y-3">
+              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Check Frequency</div>
+              <div className="grid grid-cols-4 gap-2">
+                {[["15","15m"],["30","30m"],["60","1h"],["120","2h"],["240","4h"],["360","6h"],["720","12h"],["1440","1d"],["2880","2d"],["4320","3d"],["10080","1w"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => { setCheckIntervalMinutes(value); setCustomInterval(""); }} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
+                <button type="button" aria-pressed={checkIntervalMinutes === "custom"} onClick={() => setCheckIntervalMinutes("custom")} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === "custom" ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>Custom</button>
+              </div>
+              {checkIntervalMinutes === "custom" && <input type="number" min="5" max="43200" value={customInterval} onChange={(event) => setCustomInterval(event.target.value)} placeholder="Custom minutes" className="h-[48px] w-full rounded-[13px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 text-[14px] text-[#E8E2CE] outline-none" />}
+            </section>
+            <section className="space-y-3">
+              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Notifications</div>
+              <div className="rounded-[19px] border-2 border-[#B8B4A2] bg-[#292619] px-4 py-2">
+                {[
+                  {key:"priceDrop",title:"Price Drop",subtitle:"Notify me when prices fall",Icon:TrendingDown,iconBg:"#78C99B"},
+                  {key:"priceIncrease",title:"Price Increase",subtitle:"When price goes up",Icon:TrendingUp,iconBg:"#E98273"},
+                  {key:"targetHit",title:"Target Hit",subtitle:"Set a target to get notified",Icon:Target,iconBg:"#D77BA7"},
+                  {key:"significantChange",title:"Significant Change",subtitle:"Alert for changes over 5%",Icon:Activity,iconBg:"#73A8E8"},
+                ].map(({key,title,subtitle,Icon,iconBg},index) => { const active = notificationOptions[key as keyof typeof notificationOptions]; return <div key={key} className={`flex min-h-[82px] items-center gap-3 ${index ? "border-t border-[#514B3B]" : ""}`}><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] text-[#10130F]" style={{backgroundColor:iconBg}}><Icon className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-[13px] font-extrabold text-[#E8E2CE]">{title}</p><p className="text-[11px] font-semibold text-[#A9A18E]">{subtitle}</p></div><button type="button" role="switch" aria-checked={active} aria-label={title} onClick={() => setNotificationOptions((previous) => ({...previous,[key]:!previous[key as keyof typeof previous]}))} className={`relative h-[39px] w-[64px] shrink-0 rounded-full border-2 transition-colors ${active ? "border-[#39B967] bg-[#39B967]" : "border-[#5E5748] bg-[#090806]"}`}><span className={`absolute top-[3px] h-[29px] w-[29px] rounded-full bg-[#080806] shadow ${active ? "right-[3px]" : "left-[3px]"}`} /></button></div>; })}
+              </div>
+            </section>
+            {metadataNotice && <p role="status" className="rounded-xl border border-[#B8B4A2] bg-[#211F18] px-3 py-2 text-[12px] leading-relaxed text-[#E8E2CE]">{metadataNotice}</p>}
+            <button type="button" onClick={() => { if (checkIntervalMinutes === "custom") { const minutes = Number(customInterval); if (!Number.isInteger(minutes) || minutes < 5 || minutes > 43200) { setMetadataNotice("Enter a custom interval between 5 and 43200 minutes."); return; } setCheckIntervalMinutes(String(minutes)); } if (!editCurrentPrice.trim()) { setMetadataNotice("Enter the current product price."); return; } handleSaveProduct(); }} className="mt-1 min-h-[66px] w-full rounded-[17px] border-2 border-[#B8B4A2] bg-[#35A85C] text-[15px] font-extrabold uppercase tracking-wide text-[#07170B] shadow-[0_3px_0_rgba(0,0,0,0.3)]">Save Product</button>
           </main>
-        ) : (
+) : (
           <main className="flex flex-1 flex-col px-5 pt-3 pb-8">
             {loadingMetadata ? (
               <div className="flex flex-1 flex-col items-center justify-center text-center">
