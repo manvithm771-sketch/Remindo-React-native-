@@ -189,24 +189,24 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
 
   return (
-    <div className={`${selectedProduct ? "dropbuy-product-details-background" : "dropbuy-silent-universe"} flex min-h-screen flex-col text-[#1E2523]`}>
+    <div className={`${draft ? "bg-black text-white" : selectedProduct ? "dropbuy-product-details-background text-[#1E2523]" : "dropbuy-silent-universe text-[#1E2523]"} flex min-h-screen flex-col`}>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
         <header className="relative flex items-center justify-center px-5 pt-6 pb-4">
           <button
             type="button"
             onClick={draft ? () => { setDraft(null); setTargetPrice(""); setMetadataNotice(""); } : selectedProduct ? () => setSelectedProduct(null) : onBack}
             aria-label="Back"
-            className="absolute left-1 flex h-11 w-11 items-center justify-center rounded-xl text-[#1E2523] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2523]"
+            className={`absolute left-1 flex h-11 w-11 items-center justify-center rounded-xl ${draft ? "text-white hover:bg-white/10 focus-visible:outline-white" : "text-[#1E2523] hover:bg-black/5 focus-visible:outline-[#1E2523]"} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2`}
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <h1 className={`${draft ? "text-[27px] font-bold text-[#181411]" : selectedProduct ? "text-[23px] font-semibold text-[#FADFB6]" : "text-[27px] font-semibold text-black"} tracking-tight`}>
+          <h1 className={`${draft ? "text-[27px] font-bold text-white" : selectedProduct ? "text-[23px] font-semibold text-[#FADFB6]" : "text-[27px] font-semibold text-black"} tracking-tight`}>
             {draft ? "Add product" : selectedProduct ? "Product details" : "Dropbuy"}
           </h1>
           {draft && (
             <MoreVertical
               aria-hidden="true"
-              className="absolute right-5 h-6 w-6 text-[#181411]"
+              className="absolute right-5 h-6 w-6 text-white"
               strokeWidth={2.5}
             />
           )}
