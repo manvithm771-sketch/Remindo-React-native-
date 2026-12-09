@@ -9,15 +9,14 @@ interface DropbuyViewProps {
   onBack: () => void;
 }
 
-interface ProductMetadataResult {
+interface ProductPreviewResult {
   requestId: string;
-  ok: boolean;
+  cancelled: boolean;
   title?: string;
   imageUrl?: string;
   currentPrice?: string;
   currency?: string;
-  finalUrl?: string;
-  error?: string;
+  url?: string;
 }
 
 interface ProductDraft {
@@ -42,59 +41,45 @@ function getStoreName(url: string): string {
   }
 }
 
-function requestProductMetadata(url: string): Promise<ProductMetadataResult> {
-  const bridge = window.RemindoNative?.fetchProductMetadata;
-  if (!bridge) {
-    return Promise.resolve({
-      requestId: "",
-      ok: false,
-      error: "Automatic product details are available in the Android app.",
-    });
-  }
-
-  const requestId = createId();
-  return new Promise((resolve, reject) => {
-    let timeoutId = 0;
-    const finish = (callback: () => void) => {
-      window.clearTimeout(timeoutId);
-      window.removeEventListener("remindo-product-metadata", handleResult);
-      callback();
-    };
-    const handleResult = (event: Event) => {
-      const detail = (event as CustomEvent<ProductMetadataResult>).detail;
-      if (!detail || detail.requestId !== requestId) return;
-      finish(() => {
-        if (detail.ok) resolve(detail);
-        else reject(new Error(detail.error || "Product details could not be detected."));
-      });
-    };
-
-    window.addEventListener("remindo-product-metadata", handleResult);
-    timeoutId = window.setTimeout(() => {
-      finish(() => reject(new Error("Product page took too long to respond.")));
-    }, 14000);
-
-    try {
-      if (!bridge(url, requestId)) {
-        finish(() => reject(new Error("Could not start product detection.")));
-      }
-    } catch (error) {
-      finish(() => reject(error instanceof Error ? error : new Error("Product detection failed.")));
-    }
-  });
-}
 
 export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [products, setProducts] = useState<DropbuyProduct[]>(() => DropbuyStore.all());
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const [productLink, setProductLink] = useState("");
   const [loadingMetadata, setLoadingMetadata] = useState(false);
+  const [previewRequestId, setPreviewRequestId] = useState("");
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [targetPrice, setTargetPrice] = useState("");
   const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("30");
   const [metadataNotice, setMetadataNotice] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<DropbuyProduct | null>(null);
+
+  useEffect(() => {
+    const handlePreviewResult = (event: Event) => {
+      const result = (event as CustomEvent<ProductPreviewResult>).detail;
+      if (!result || result.requestId !== previewRequestId) return;
+      setPreviewRequestId("");
+      if (result.cancelled) {
+        setLinkDialogOpen(true);
+        return;
+      }
+      const nextDraft: ProductDraft = {
+        url: result.url || productLink.trim(),
+        title: result.title?.trim() || getStoreName(result.url || productLink.trim()),
+        imageUrl: result.imageUrl || undefined,
+        currentPrice: result.currentPrice?.replace(/[^0-9.,]/g, "").replace(/,/g, "") || undefined,
+        currency: result.currency || (result.currentPrice?.includes("₹") ? "₹" : undefined),
+      };
+      setDraft(nextDraft);
+      setTargetPrice("");
+      setMetadataNotice(nextDraft.currentPrice ? "" : "Select a product price in the website preview before confirming, or enter the current price manually if needed.");
+      setImageFailed(false);
+      setProductLink("");
+    };
+    window.addEventListener("remindo-product-preview-result", handlePreviewResult);
+    return () => window.removeEventListener("remindo-product-preview-result", handlePreviewResult);
+  }, [previewRequestId, productLink]);
 
   useEffect(() => {
     const refreshProducts = () => setProducts(DropbuyStore.all());
@@ -111,7 +96,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     };
   }, []);
 
-  const handleConfirmLink = async () => {
+  const handleConfirmLink = () => {
     const rawLink = productLink.trim();
     let parsed: URL;
     try {
@@ -125,32 +110,20 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       return;
     }
 
+    const bridge = window.RemindoNative?.openProductPreview;
+    if (!bridge) {
+      setMetadataNotice("The in-app product preview is available in the Remindo Android app.");
+      return;
+    }
+    const requestId = createId();
+    setPreviewRequestId(requestId);
     setLinkDialogOpen(false);
-    setLoadingMetadata(true);
     setMetadataNotice("");
     setImageFailed(false);
-
-    try {
-      const metadata = await requestProductMetadata(parsed.toString());
-      setDraft({
-        url: metadata.finalUrl || parsed.toString(),
-        title: metadata.title?.trim() || getStoreName(parsed.toString()),
-        imageUrl: metadata.imageUrl,
-        currentPrice: metadata.currentPrice,
-        currency: metadata.currency,
-      });
-      if (!metadata.imageUrl || !metadata.currentPrice) {
-        setMetadataNotice("Some product details were not available from this website. Check the details before saving.");
-      }
-    } catch {
-      setDraft({
-        url: parsed.toString(),
-        title: getStoreName(parsed.toString()),
-      });
-      setMetadataNotice("");
-    } finally {
-      setLoadingMetadata(false);
-      setProductLink("");
+    if (!bridge(parsed.toString(), requestId)) {
+      setPreviewRequestId("");
+      setLinkDialogOpen(true);
+      setMetadataNotice("Could not open this product website. Please check the link and try again.");
     }
   };
 
