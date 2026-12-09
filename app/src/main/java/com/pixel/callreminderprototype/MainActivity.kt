@@ -870,6 +870,8 @@ class MainActivity : Activity() {
             runOnUiThread {
                 if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(color)
                 window.statusBarColor = color
+                window.navigationBarColor = color
+                if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
                 WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
                     android.graphics.Color.luminance(color) > 0.5f
             }
