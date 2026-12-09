@@ -42,6 +42,7 @@ declare global {
       getUserAccount?(): string;
       saveUserAccount?(raw: string): string;
       fetchProductMetadata?(url: string, requestId: string): boolean;
+      openProductPreview?(url: string, requestId: string): boolean;
       getDropbuyProducts?(): string;
       replaceDropbuyProducts?(raw: string): string;
     };
