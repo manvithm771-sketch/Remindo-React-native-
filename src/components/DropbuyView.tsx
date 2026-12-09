@@ -57,6 +57,16 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("60");
   const [editCurrentPrice, setEditCurrentPrice] = useState("");
   const [currencyCode, setCurrencyCode] = useState("INR");
+  const currencySymbol = (() => {
+    const knownSymbols: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£", JPY: "¥", CNY: "¥", AUD: "A$", CAD: "C$", SGD: "S$", AED: "د.إ", SAR: "﷼" };
+    if (knownSymbols[currencyCode]) return knownSymbols[currencyCode];
+    if (/^[₹$€£¥]$/.test(currencyCode)) return currencyCode;
+    try {
+      return new Intl.NumberFormat("en", { style: "currency", currency: currencyCode }).formatToParts(0).find((part) => part.type === "currency")?.value || "₹";
+    } catch {
+      return "₹";
+    }
+  })();
   const [priceRefreshing, setPriceRefreshing] = useState(false);
   const [metadataNotice, setMetadataNotice] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
@@ -383,8 +393,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               </div>
             </section>
             <section className="space-y-3">
-              <div className="space-y-1.5"><label htmlFor="dropbuy-current-price" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Current Price</label><input id="dropbuy-current-price" type="number" inputMode="decimal" min="0" step="0.01" value={editCurrentPrice} onChange={(event) => setEditCurrentPrice(event.target.value)} placeholder="₹ 499.00" className="h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 text-[13px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none focus:border-[#E8E2CE]" /></div>
-              <div className="space-y-1.5"><label htmlFor="dropbuy-target-price" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Target Price</label><input id="dropbuy-target-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={targetPrice} onChange={(event) => setTargetPrice(event.target.value)} placeholder="Enter target price" className="h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 text-[14px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none focus:border-[#E8E2CE]" /></div>
+              <div className="space-y-1.5"><label htmlFor="dropbuy-current-price" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Current Price</label><div className="flex h-[51px] w-full items-center rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 focus-within:border-[#E8E2CE]"><span className="mr-2 shrink-0 text-[14px] font-semibold text-[#E8E2CE]">{currencySymbol}</span><input id="dropbuy-current-price" type="number" inputMode="decimal" min="0" step="0.01" value={editCurrentPrice} onChange={(event) => setEditCurrentPrice(event.target.value)} placeholder="499.00" className="h-full min-w-0 flex-1 bg-transparent text-[13px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none" /></div></div>
+              <div className="space-y-1.5"><label htmlFor="dropbuy-target-price" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Target Price</label><div className="flex h-[51px] w-full items-center rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 focus-within:border-[#E8E2CE]"><span className="mr-2 shrink-0 text-[14px] font-semibold text-[#E8E2CE]">{currencySymbol}</span><input id="dropbuy-target-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={targetPrice} onChange={(event) => setTargetPrice(event.target.value)} placeholder="Enter amount" className="h-full min-w-0 flex-1 bg-transparent text-[14px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none" /></div></div>
             </section>
             <section className="space-y-3">
               <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Check in Every</div>
