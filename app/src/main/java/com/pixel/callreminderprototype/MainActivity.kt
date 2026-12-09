@@ -445,13 +445,13 @@ class MainActivity : Activity() {
                     }
                 }
 
-                continueWithSelectedPrice = {
+                continueWithSelectedPrice = continueAction@{
                     val amount = chosenPrice
                     if (!detectionFinished || amount.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } != true || detectedImageUrl.isBlank()) {
                         Toast.makeText(this@MainActivity,"Wait until the product image and selling price are verified",Toast.LENGTH_SHORT).show()
-                        return
+                        return@continueAction
                     }
-                    val current = productPreviewWebView ?: return
+                    val current = productPreviewWebView ?: return@continueAction
                     continueButton.isEnabled = false
                     continueButton.text = "PLEASE WAIT…"
                     val candidates = JSONArray().put(detectedImageUrl)
