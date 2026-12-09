@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
@@ -29,6 +31,9 @@ import android.widget.Toast
 import android.util.Log
 import android.util.Base64
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.view.Gravity
 import androidx.webkit.WebViewAssetLoader
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -52,6 +57,7 @@ class MainActivity : Activity() {
     private lateinit var rootLayout: FrameLayout
     private var productPreviewWebView: WebView? = null
     private var productPreviewRequestId: String? = null
+    private var productPreviewActionBar: LinearLayout? = null
     private lateinit var telecom: TelecomManager
     private lateinit var accountHandle: PhoneAccountHandle
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
@@ -258,13 +264,21 @@ class MainActivity : Activity() {
 
     private fun closeProductPreview(result: JSONObject? = null) {
         runOnUiThread {
-            val preview = productPreviewWebView ?: return@runOnUiThread
-            rootLayout.removeView(preview)
-            preview.stopLoading()
-            preview.destroy()
+            val preview = productPreviewWebView
+            val actionBar = productPreviewActionBar
+            if (preview == null && actionBar == null) return@runOnUiThread
+
+            if (preview != null) {
+                rootLayout.removeView(preview)
+                preview.stopLoading()
+                preview.destroy()
+            }
+            actionBar?.let { rootLayout.removeView(it) }
             productPreviewWebView = null
+            productPreviewActionBar = null
             productPreviewRequestId = null
-            if (result != null) {
+
+            if (result != null && ::webView.isInitialized) {
                 val encoded = JSONObject.quote(result.toString())
                 webView.evaluateJavascript(
                     "window.dispatchEvent(new CustomEvent('remindo-product-preview-result',{detail:JSON.parse($encoded)}));",
@@ -277,11 +291,16 @@ class MainActivity : Activity() {
     private fun showProductPreview(rawUrl: String, requestId: String): Boolean {
         val uri = Uri.parse(rawUrl.trim())
         if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
+
         runOnUiThread {
             try {
                 closeProductPreview()
                 productPreviewRequestId = requestId
                 var previewNavigationStarted = false
+                val actionBarHeight = (82 * resources.displayMetrics.density).toInt()
+                val topInset = ViewCompat.getRootWindowInsets(rootLayout)
+                    ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+
                 val preview = WebView(this).apply {
                     setBackgroundColor(android.graphics.Color.WHITE)
                     settings.javaScriptEnabled = true
@@ -298,16 +317,13 @@ class MainActivity : Activity() {
                             if (!previewNavigationStarted) {
                                 previewNavigationStarted = true
                                 val encodedRequestId = JSONObject.quote(requestId)
-                                webView.evaluateJavascript(
-                                    "window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$encodedRequestId}}));",
-                                    null
-                                )
+                                webView.post {
+                                    webView.evaluateJavascript(
+                                        "window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$encodedRequestId}}));",
+                                        null
+                                    )
+                                }
                             }
-                        }
-
-                        override fun onPageFinished(view: WebView?, pageUrl: String?) {
-                            super.onPageFinished(view, pageUrl)
-                            view?.evaluateJavascript(PRODUCT_PREVIEW_OVERLAY_SCRIPT, null)
                         }
 
                         override fun onReceivedError(
@@ -325,44 +341,140 @@ class MainActivity : Activity() {
                             }
                         }
 
-                        override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView?,
+                            request: WebResourceRequest?
+                        ): Boolean {
                             val target = request?.url ?: return true
-                            if (target.scheme == "remindo-dropbuy") {
-                                when (target.host) {
-                                    "cancel" -> closeProductPreview(JSONObject().put("requestId", requestId).put("cancelled", true))
-                                    "confirm" -> {
-                                        val selected = target.getQueryParameter("price").orEmpty()
-                                        val payload = JSONObject()
-                                            .put("requestId", requestId)
-                                            .put("cancelled", false)
-                                            .put("url", view?.url ?: rawUrl)
-                                            .put("title", target.getQueryParameter("title").orEmpty())
-                                            .put("imageUrl", target.getQueryParameter("image").orEmpty())
-                                            .put("currentPrice", selected)
-                                            .put("currency", target.getQueryParameter("currency").orEmpty())
-                                        closeProductPreview(payload)
-                                    }
-                                }
-                                return true
-                            }
+                            if (target.scheme == "remindo-dropbuy") return true
                             return target.scheme != "https" && target.scheme != "http"
                         }
                     }
                 }
+
+                val actionBar = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(16), dp(10), dp(16), dp(10))
+                    setBackgroundColor(android.graphics.Color.rgb(17, 17, 15))
+                    elevation = dp(8).toFloat()
+                }
+
+                fun actionButton(
+                    label: String,
+                    backgroundColor: Int,
+                    foregroundColor: Int,
+                    borderColor: Int?
+                ): TextView {
+                    return TextView(this).apply {
+                        text = label
+                        gravity = Gravity.CENTER
+                        setTextColor(foregroundColor)
+                        textSize = 14f
+                        setTypeface(null, Typeface.BOLD)
+                        isClickable = true
+                        isFocusable = true
+                        background = GradientDrawable().apply {
+                            setColor(backgroundColor)
+                            cornerRadius = dp(12).toFloat()
+                            if (borderColor != null) setStroke(dp(2), borderColor)
+                        }
+                    }
+                }
+
+                val cancelButton = actionButton(
+                    "CANCEL",
+                    android.graphics.Color.TRANSPARENT,
+                    android.graphics.Color.rgb(244, 235, 208),
+                    android.graphics.Color.rgb(185, 174, 145)
+                )
+                val confirmButton = actionButton(
+                    "CONFIRM",
+                    android.graphics.Color.rgb(53, 198, 95),
+                    android.graphics.Color.rgb(7, 23, 11),
+                    null
+                )
+
+                cancelButton.setOnClickListener {
+                    closeProductPreview(
+                        JSONObject().put("requestId", requestId).put("cancelled", true)
+                    )
+                }
+
+                confirmButton.setOnClickListener {
+                    confirmButton.isEnabled = false
+                    confirmButton.text = "PLEASE WAIT…"
+                    val currentPreview = productPreviewWebView
+                    if (currentPreview == null) {
+                        closeProductPreview(
+                            JSONObject().put("requestId", requestId)
+                                .put("cancelled", true)
+                                .put("error", "The product website is no longer available.")
+                        )
+                        return@setOnClickListener
+                    }
+                    currentPreview.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { rawResult ->
+                        try {
+                            val decoded = org.json.JSONTokener(rawResult ?: "null").nextValue() as? String
+                            val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
+                            val payload = JSONObject()
+                                .put("requestId", requestId)
+                                .put("cancelled", false)
+                                .put("url", currentPreview.url ?: rawUrl)
+                                .put("title", data.optString("title", ""))
+                                .put("imageUrl", data.optString("image", ""))
+                                .put("currentPrice", data.optString("price", ""))
+                                .put("currency", data.optString("currency", ""))
+                            closeProductPreview(payload)
+                        } catch (error: Exception) {
+                            confirmButton.isEnabled = true
+                            confirmButton.text = "CONFIRM"
+                            android.util.Log.e("DropbuyPreview", "Could not read product details", error)
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Could not read product details. Please try Confirm again.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+
+                actionBar.addView(
+                    cancelButton,
+                    LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) }
+                )
+                actionBar.addView(
+                    confirmButton,
+                    LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(8) }
+                )
+
                 productPreviewWebView = preview
-                val topInset = ViewCompat.getRootWindowInsets(rootLayout)
-                    ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+                productPreviewActionBar = actionBar
+
                 rootLayout.addView(
                     preview,
                     FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT,
                         FrameLayout.LayoutParams.MATCH_PARENT
-                    ).apply { topMargin = topInset }
+                    ).apply {
+                        topMargin = topInset
+                        bottomMargin = actionBarHeight
+                    }
+                )
+                rootLayout.addView(
+                    actionBar,
+                    FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        actionBarHeight,
+                        Gravity.BOTTOM
+                    )
                 )
                 preview.loadUrl(uri.toString())
             } catch (error: Exception) {
                 productPreviewWebView?.let { rootLayout.removeView(it); it.destroy() }
+                productPreviewActionBar?.let { rootLayout.removeView(it) }
                 productPreviewWebView = null
+                productPreviewActionBar = null
                 productPreviewRequestId = null
                 val encodedRequestId = JSONObject.quote(requestId)
                 val encodedMessage = JSONObject.quote(error.message ?: "Android could not display the website.")
@@ -375,26 +487,11 @@ class MainActivity : Activity() {
         return true
     }
 
-    private val PRODUCT_PREVIEW_OVERLAY_SCRIPT = """
-        (function () {
-          if (!document.body) return;
-          var old = document.getElementById('remindo-dropbuy-action-bar');
-          if (old) return;
-          var style = document.createElement('style');
-          style.id = 'remindo-dropbuy-action-style';
-          style.textContent =
-            'body{padding-bottom:94px!important}' +
-            '#remindo-dropbuy-action-bar{position:fixed;z-index:2147483647;left:0;right:0;bottom:0;display:flex;gap:12px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#11110f;border-top:1px solid #b9ae91;box-shadow:0 -4px 18px rgba(0,0,0,.28);box-sizing:border-box;font-family:Arial,sans-serif}' +
-            '#remindo-dropbuy-action-bar button{flex:1;min-width:0;height:50px;border-radius:12px;font-size:14px;font-weight:900;letter-spacing:.5px}' +
-            '#rdp-cancel{border:2px solid #b9ae91;background:transparent;color:#f4ebd0}' +
-            '#rdp-confirm{border:0;background:#35c65f;color:#07170b}' +
-            '#rdp-confirm:disabled{opacity:.55}';
-          document.documentElement.appendChild(style);
-          var bar = document.createElement('div');
-          bar.id = 'remindo-dropbuy-action-bar';
-          bar.innerHTML = '<button type="button" id="rdp-cancel">CANCEL</button><button type="button" id="rdp-confirm">CONFIRM</button>';
-          document.body.appendChild(bar);
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
+    private val PRODUCT_PREVIEW_DATA_SCRIPT = """
+        (function () {
           function meta(names) {
             for (var i = 0; i < names.length; i++) {
               var node = document.querySelector('meta[property="' + names[i] + '"],meta[name="' + names[i] + '"]');
@@ -402,77 +499,66 @@ class MainActivity : Activity() {
             }
             return '';
           }
-          function productData() {
-            var title = meta(['og:title','twitter:title']) || document.querySelector('h1')?.innerText?.trim() || document.title || '';
-            var image = meta(['og:image','twitter:image']);
-            if (image) {
-              try { image = new URL(image, location.href).href; } catch (_) {}
+          var title = meta(['og:title','twitter:title']);
+          if (!title) {
+            var heading = document.querySelector('h1');
+            title = heading && heading.innerText ? heading.innerText.trim() : document.title || '';
+          }
+          var image = meta(['og:image','twitter:image']);
+          if (image) {
+            try { image = new URL(image, location.href).href; } catch (_) {}
+          }
+          if (!image) {
+            var images = Array.prototype.slice.call(document.images || []);
+            for (var i = 0; i < images.length; i++) {
+              if (images[i].naturalWidth >= 160 && images[i].naturalHeight >= 120 && images[i].src) {
+                image = images[i].src;
+                break;
+              }
             }
-            if (!image) {
-              var imgs = Array.from(document.images || []);
-              var candidate = imgs.find(function (img) {
-                return img.naturalWidth >= 160 && img.naturalHeight >= 120 && img.src;
-              });
-              if (candidate) image = candidate.src;
-            }
-            var price = meta(['product:price:amount','og:price:amount','twitter:data1']);
-            var currency = meta(['product:price:currency','og:price:currency']);
-            if (!price) {
-              var priceNode = document.querySelector('[itemprop="price"],[property="product:price:amount"]');
-              if (priceNode) price = priceNode.getAttribute('content') || priceNode.innerText || '';
-            }
-            if (!price) {
-              var scripts = Array.from(document.querySelectorAll('script[type="application/ld+json"]'));
-              for (var s = 0; s < scripts.length && !price; s++) {
-                try {
-                  var parsed = JSON.parse(scripts[s].textContent || '');
-                  var queue = Array.isArray(parsed) ? parsed.slice() : [parsed];
-                  while (queue.length && !price) {
-                    var item = queue.shift();
-                    if (!item || typeof item !== 'object') continue;
-                    if (item.offers) {
-                      var offers = Array.isArray(item.offers) ? item.offers : [item.offers];
-                      for (var o = 0; o < offers.length; o++) {
-                        if (offers[o] && offers[o].price != null) {
-                          price = String(offers[o].price);
-                          currency = offers[o].priceCurrency || currency;
-                          break;
-                        }
+          }
+          var price = meta(['product:price:amount','og:price:amount']);
+          var currency = meta(['product:price:currency','og:price:currency']);
+          if (!price) {
+            var priceNode = document.querySelector('[itemprop="price"],[property="product:price:amount"]');
+            if (priceNode) price = priceNode.getAttribute('content') || priceNode.innerText || '';
+          }
+          if (!price) {
+            var scripts = Array.prototype.slice.call(document.querySelectorAll('script[type="application/ld+json"]'));
+            for (var s = 0; s < scripts.length && !price; s++) {
+              try {
+                var parsed = JSON.parse(scripts[s].textContent || '');
+                var queue = Array.isArray(parsed) ? parsed.slice() : [parsed];
+                while (queue.length && !price) {
+                  var item = queue.shift();
+                  if (!item || typeof item !== 'object') continue;
+                  if (item.offers) {
+                    var offers = Array.isArray(item.offers) ? item.offers : [item.offers];
+                    for (var o = 0; o < offers.length; o++) {
+                      if (offers[o] && offers[o].price != null) {
+                        price = String(offers[o].price);
+                        currency = offers[o].priceCurrency || currency;
+                        break;
                       }
                     }
-                    if (item['@graph']) queue.push.apply(queue, item['@graph']);
                   }
-                } catch (_) {}
-              }
+                  if (item['@graph']) queue.push.apply(queue, item['@graph']);
+                }
+              } catch (_) {}
             }
-            if (!price) {
-              var visible = (document.body && document.body.innerText || '').match(/(?:₹|Rs\.?\s?|INR\s?|\$|USD\s?|€|EUR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
-              if (visible) price = visible[0].trim();
-            }
-            var currencySymbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency;
-            if (price && /^(₹|Rs\.?|INR|\$|USD|€|EUR)/i.test(price)) {
-              var match = price.match(/^(₹|Rs\.?|INR|\$|USD|€|EUR)\s*/i);
-              if (match) {
-                currencySymbol = match[1] === 'INR' || /^Rs/i.test(match[1]) ? '₹' : match[1] === 'USD' ? '$' : match[1] === 'EUR' ? '€' : match[1];
-                price = price.slice(match[0].length);
-              }
-            }
-            return { title: title, image: image, price: price, currency: currencySymbol || '' };
           }
-
-          document.getElementById('rdp-cancel').addEventListener('click', function () {
-            location.href = 'remindo-dropbuy://cancel';
-          });
-          document.getElementById('rdp-confirm').addEventListener('click', function () {
-            var button = document.getElementById('rdp-confirm');
-            button.disabled = true;
-            button.textContent = 'PLEASE WAIT…';
-            var data = productData();
-            location.href = 'remindo-dropbuy://confirm?title=' + encodeURIComponent(data.title) +
-              '&image=' + encodeURIComponent(data.image) +
-              '&price=' + encodeURIComponent(data.price) +
-              '&currency=' + encodeURIComponent(data.currency);
-          });
+          if (!price) {
+            var bodyText = document.body ? document.body.innerText : '';
+            var match = bodyText.match(/(?:₹|Rs\\.?\\s?|INR\\s?|\\$|USD\\s?|€|EUR\\s?)[\\s]*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/i);
+            if (match) price = match[0].trim();
+          }
+          var symbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency;
+          var prefix = price.match(/^(₹|Rs\\.?|INR|\\$|USD|€|EUR)\\s*/i);
+          if (prefix) {
+            symbol = /^Rs|^INR/i.test(prefix[1]) ? '₹' : prefix[1] === 'USD' ? '$' : prefix[1] === 'EUR' ? '€' : prefix[1];
+            price = price.slice(prefix[0].length);
+          }
+          return JSON.stringify({title:title || '', image:image || '', price:price || '', currency:symbol || ''});
         })();
     """.trimIndent()
 
