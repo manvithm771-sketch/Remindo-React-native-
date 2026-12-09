@@ -69,3 +69,12 @@
   background-size: 100% 100vh;
   background-attachment: fixed;
 }
+/* Add Product uses the same unmodified Universe Dust artwork at the device viewport size. */
+.add-product-universe-bg {
+  background-color: #000000;
+  background-image: url("/assets/aistudio/black-universe-dust.png");
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% 100vh;
+  background-attachment: fixed;
+}
