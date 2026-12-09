@@ -717,11 +717,8 @@ class MainActivity : Activity() {
           var symbolMatch = fullPrice.match(/^(₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)\s*/i);
           if (symbolMatch) {
             var token = symbolMatch[1].toUpperCase();
-            currency = token === 'INR' || token.indexOf('RS') === 0 ? '₹' : token === 'USD' ? '
-        })();
-    """.trimIndent()
-
- : token === 'EUR' ? '€' : token === 'GBP' ? '£' : symbolMatch[1];
+            currency = token === 'INR' || token.indexOf('RS') === 0 ? '₹' :
+              token === 'USD' ? '$' : token === 'EUR' ? '€' : token === 'GBP' ? '£' : symbolMatch[1];
             price = fullPrice.slice(symbolMatch[0].length).trim();
           }
           var numericPrice = price.replace(/,/g, '');
