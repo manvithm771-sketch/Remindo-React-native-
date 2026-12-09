@@ -118,3 +118,18 @@ export function playWheelTickSound(direction: "up" | "down" = "down"): void {
     // Ignore audio context restrictions gracefully
   }
 }
+
+
+export function triggerTapHaptic(): void {
+  try {
+    if (typeof window !== "undefined" && window.RemindoNative?.vibrateTap) {
+      window.RemindoNative.vibrateTap();
+      return;
+    }
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      navigator.vibrate(28);
+    }
+  } catch {
+    // Haptics are optional; never interrupt the button action.
+  }
+}
