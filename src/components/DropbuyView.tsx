@@ -245,7 +245,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <div><p className="text-[11px] text-[#795C3F]">Product name</p><p className="break-words text-[14px] font-semibold text-[#181411]">{selectedProduct.title}</p></div>
               <div><p className="text-[11px] text-[#795C3F]">Product link</p><a href={selectedProduct.url} target="_blank" rel="noreferrer" className="break-all text-[12px] text-[#70401F] underline">{selectedProduct.url}</a></div>
               <div><p className="text-[11px] text-[#795C3F]">Store</p><p className="text-[13px] font-medium text-[#181411]">{getStoreName(selectedProduct.url)}</p></div>
-              <div><p className="text-[11px] text-[#795C3F]">Price check interval</p><p className="text-[13px] font-medium text-[#181411]">{selectedProduct.checkIntervalMinutes ? (selectedProduct.checkIntervalMinutes < 60 ? `${selectedProduct.checkIntervalMinutes} minutes` : selectedProduct.checkIntervalMinutes === 60 ? "1 hour" : selectedProduct.checkIntervalMinutes === 90 ? "1.5 hours" : "2 hours") : "6 hours"}</p></div>
+              <div><p className="text-[11px] text-[#795C3F]">Price check interval</p><p className="text-[13px] font-medium text-[#181411]">{selectedProduct.checkIntervalMinutes ? ({ 5: "5 minutes", 10: "10 minutes", 20: "20 minutes", 30: "30 minutes", 45: "45 minutes", 60: "1 hour", 75: "1 hour 15 minutes", 90: "1 hour 30 minutes", 120: "2 hours", 150: "2 hours 30 minutes" } as Record<number, string>)[selectedProduct.checkIntervalMinutes] || `${selectedProduct.checkIntervalMinutes} minutes` : "6 hours"}</p></div>
             </section>
             <section className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Last checked time</p>
@@ -268,7 +268,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             </section>
             <section className="mt-5">
               <p className="mb-2 text-[14px] font-semibold text-white">Check price every</p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-5 gap-1.5">
                 {[
                   { value: "5", label: "5 minutes" },
                   { value: "10", label: "10 minutes" },
@@ -276,8 +276,10 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   { value: "30", label: "30 minutes" },
                   { value: "45", label: "45 minutes" },
                   { value: "60", label: "1 hour" },
-                  { value: "90", label: "1.5 hours" },
+                  { value: "90", label: "1 hour 30 minutes" },
+                  { value: "75", label: "1 hour 15 minutes" },
                   { value: "120", label: "2 hours" },
+                  { value: "150", label: "2 hours 30 minutes" },
                 ].map((option) => {
                   const selected = checkIntervalMinutes === option.value;
                   return (
@@ -286,7 +288,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setCheckIntervalMinutes(option.value)}
-                      className={`min-h-[50px] rounded-xl border-2 border-[#471700] px-3 text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${selected ? "bg-[#471700] text-white" : "bg-[#FEEBCC] text-[#181411]"}`}
+                      className={`min-h-[54px] rounded-lg border-2 border-[#471700] px-1 py-2 text-[10px] leading-tight font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${selected ? "bg-[#471700] text-white" : "bg-[#FEEBCC] text-[#181411]"}`}
                     >
                       {option.label}
                     </button>
