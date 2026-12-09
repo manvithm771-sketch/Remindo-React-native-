@@ -58,7 +58,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [editCurrentPrice, setEditCurrentPrice] = useState("");
   const [currencyCode, setCurrencyCode] = useState("INR");
   const [priceRefreshing, setPriceRefreshing] = useState(false);
-  const [notificationOptions, setNotificationOptions] = useState({ priceDrop: true, priceIncrease: false, targetHit: false, significantChange: false });
   const [metadataNotice, setMetadataNotice] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
@@ -319,17 +318,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Check in Every</div>
               <div className="grid grid-cols-4 gap-2">
                 {[["5","5 minutes"],["10","10 minutes"],["20","20 minutes"],["25","25 minutes"],["30","30 minutes"],["45","45 minutes"],["60","1 hour"],["90","1 hour 30 minutes"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => setCheckIntervalMinutes(value) className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
-              </div>
-            </section>
-            <section className="space-y-3">
-              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Notifications</div>
-              <div className="rounded-[19px] border-2 border-[#B8B4A2] bg-[#292619] px-4 py-2">
-                {[
-                  {key:"priceDrop",title:"Price Drop",subtitle:"Notify me when prices fall",Icon:TrendingDown,iconBg:"#78C99B"},
-                  {key:"priceIncrease",title:"Price Increase",subtitle:"When price goes up",Icon:TrendingUp,iconBg:"#E98273"},
-                  {key:"targetHit",title:"Target Hit",subtitle:"Set a target to get notified",Icon:Target,iconBg:"#D77BA7"},
-                  {key:"significantChange",title:"Significant Change",subtitle:"Alert for changes over 5%",Icon:Activity,iconBg:"#73A8E8"},
-                ].map(({key,title,subtitle,Icon,iconBg},index) => { const active = notificationOptions[key as keyof typeof notificationOptions]; return <div key={key} className={`flex min-h-[82px] items-center gap-3 ${index ? "border-t border-[#514B3B]" : ""}`}><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] text-[#10130F]" style={{backgroundColor:iconBg}}><Icon className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-[13px] font-extrabold text-[#E8E2CE]">{title}</p><p className="text-[11px] font-semibold text-[#A9A18E]">{subtitle}</p></div><button type="button" role="switch" aria-checked={active} aria-label={title} onClick={() => setNotificationOptions((previous) => ({...previous,[key as keyof typeof previous]:!previous[key as keyof typeof previous]}))} className={`relative h-[39px] w-[64px] shrink-0 rounded-full border-2 transition-colors ${active ? "border-[#39B967] bg-[#39B967]" : "border-[#5E5748] bg-[#090806]"}`}><span className={`absolute top-[3px] h-[29px] w-[29px] rounded-full bg-[#080806] shadow ${active ? "right-[3px]" : "left-[3px]"}`} /></button></div>; })}
               </div>
             </section>
             {metadataNotice && <p role="status" className="rounded-xl border border-[#B8B4A2] bg-[#211F18] px-3 py-2 text-[12px] leading-relaxed text-[#E8E2CE]">{metadataNotice}</p>}
