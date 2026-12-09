@@ -417,9 +417,7 @@ class MainActivity : Activity() {
                                 priceLabel?.text = "$currency$chosenPrice  •  Image verified"
                                 continueButton.text = "CONTINUE"
                                 continueButton.isEnabled = true
-                                continueButton.text = "DETECTING…"
-                continueButton.isEnabled = false
-                continueButton.setOnClickListener { continueWithSelectedPrice() }
+                                continueButton.setOnClickListener { continueWithSelectedPrice() }
                             } else {
                                 priceLabel?.text = when {
                                     validAmount && !validImage -> "Price found — locating product image…"
@@ -456,6 +454,8 @@ class MainActivity : Activity() {
                 cancelButton.setOnClickListener {
                     closeProductPreview(JSONObject().put("requestId",requestId).put("cancelled",true))
                 }
+                continueButton.text = "DETECTING…"
+                continueButton.isEnabled = false
                 continueButton.setOnClickListener { continueWithSelectedPrice() }
                 panel.addView(actionRow,LinearLayout.LayoutParams(-1,dp(54)).apply { topMargin = dp(2) })
                 productPreviewWebView = preview
