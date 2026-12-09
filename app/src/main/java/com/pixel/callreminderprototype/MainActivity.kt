@@ -59,6 +59,7 @@ class MainActivity : Activity() {
     private var productPreviewWebView: WebView? = null
     private var productPreviewRequestId: String? = null
     private var productPreviewActionBar: LinearLayout? = null
+    private var productPreviewOriginalNavigationBarColor: Int? = null
     private lateinit var telecom: TelecomManager
     private lateinit var accountHandle: PhoneAccountHandle
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
@@ -278,6 +279,8 @@ class MainActivity : Activity() {
             productPreviewWebView = null
             productPreviewActionBar = null
             productPreviewRequestId = null
+            productPreviewOriginalNavigationBarColor?.let { window.navigationBarColor = it }
+            productPreviewOriginalNavigationBarColor = null
 
             if (result != null && ::webView.isInitialized) {
                 val encoded = JSONObject.quote(result.toString())
@@ -297,14 +300,12 @@ class MainActivity : Activity() {
                 closeProductPreview()
                 productPreviewRequestId = requestId
                 val topInset = ViewCompat.getRootWindowInsets(rootLayout)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
-                val headerHeight = dp(88)
                 val panelHeight = dp(236)
                 var chosenPrice = ""
                 var currency = "₹"
                 var priceLabel: TextView? = null
                 val cream = android.graphics.Color.rgb(235,228,202)
                 val muted = android.graphics.Color.rgb(184,177,151)
-                val dark = android.graphics.Color.rgb(20,19,13)
                 val green = android.graphics.Color.rgb(50,171,91)
                 val greenText = android.graphics.Color.rgb(10,44,24)
                 val edge = android.graphics.Color.rgb(174,164,127)
@@ -350,22 +351,6 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                val header = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(16),dp(8),dp(16),dp(8)); setBackgroundColor(android.graphics.Color.rgb(17,16,11)); elevation = dp(5).toFloat()
-                }
-                val back = label("‹",34f,cream).apply {
-                    gravity = Gravity.CENTER; isClickable = true
-                    setOnClickListener { closeProductPreview(JSONObject().put("requestId",requestId).put("cancelled",true)) }
-                }
-                header.addView(back,LinearLayout.LayoutParams(dp(40),dp(62)))
-                val titleStack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-                titleStack.addView(label("DROPBUY",19f,cream,true).apply { gravity = Gravity.CENTER })
-                titleStack.addView(label("🔒  " + uri.host,11f,muted,true).apply {
-                    gravity = Gravity.CENTER; setPadding(dp(8),dp(3),dp(8),dp(3)); background = shape(android.graphics.Color.rgb(43,41,31),null,12)
-                })
-                header.addView(titleStack,LinearLayout.LayoutParams(0,dp(68),1f))
-
                 val panel = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(14),dp(18),dp(18))
                     background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(android.graphics.Color.rgb(31,29,18),android.graphics.Color.rgb(13,13,10))).apply {
@@ -423,8 +408,15 @@ class MainActivity : Activity() {
                 panel.addView(continueButton,LinearLayout.LayoutParams(-1,dp(78)).apply { topMargin = dp(10) })
                 productPreviewWebView = preview
                 productPreviewActionBar = panel
-                rootLayout.addView(preview,FrameLayout.LayoutParams(-1,-1).apply { topMargin = topInset + headerHeight; bottomMargin = panelHeight })
-                rootLayout.addView(header,FrameLayout.LayoutParams(-1,headerHeight,Gravity.TOP).apply { topMargin = topInset })
+                rootLayout.setBackgroundColor(android.graphics.Color.rgb(31,29,18))
+                if (productPreviewOriginalNavigationBarColor == null) {
+                    productPreviewOriginalNavigationBarColor = window.navigationBarColor
+                }
+                window.navigationBarColor = android.graphics.Color.rgb(13,13,10)
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                    window.isNavigationBarContrastEnforced = false
+                }
+                rootLayout.addView(preview,FrameLayout.LayoutParams(-1,-1).apply { topMargin = topInset; bottomMargin = panelHeight })
                 rootLayout.addView(panel,FrameLayout.LayoutParams(-1,panelHeight,Gravity.BOTTOM))
                 preview.loadUrl(uri.toString())
             } catch (error: Exception) {
