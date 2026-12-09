@@ -63,6 +63,12 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [selectedProduct, setSelectedProduct] = useState<DropbuyProduct | null>(null);
 
   useEffect(() => {
+    // Keep the Android status-bar area on the same universe-dust background
+    // while the Add Product draft is open, not just on the Dropbuy list.
+    window.RemindoNative?.setStatusBarBackground?.("UNIVERSE_DUST");
+  }, [draft]);
+
+  useEffect(() => {
     const handlePreviewOpened = (event: Event) => {
       const detail = (event as CustomEvent<{ requestId: string }>).detail;
       if (!detail || detail.requestId !== pendingPreviewRequestId.current) return;
