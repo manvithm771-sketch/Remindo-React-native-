@@ -19,6 +19,7 @@ declare global {
   interface Window {
     RemindoNative?: {
       setStatusBarBackground(colorHex: string): void;
+      vibrateTap(): void;
       getInstallIdentity(): string;
       getReminders(): string;
       replaceReminders(raw: string): string;
