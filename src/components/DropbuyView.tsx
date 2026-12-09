@@ -157,7 +157,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const handleSaveProduct = () => {
     const amount = Number(targetPrice.replace(/,/g, "").trim());
     if (!draft || !Number.isFinite(amount) || amount <= 0) {
-      setMetadataNotice("Enter a valid target price greater than zero.");
+      setMetadataNotice("");
       return;
     }
 
@@ -287,7 +287,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 onBeforeComplete={() => {
                   const amount = Number(targetPrice.replace(/,/g, "").trim());
                   if (!Number.isFinite(amount) || amount <= 0) {
-                    setMetadataNotice("Enter a valid target price greater than zero.");
+                    setMetadataNotice("");
                     return false;
                   }
                   setMetadataNotice("");
