@@ -225,29 +225,29 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
         {selectedProduct ? (
           <main className="flex flex-1 flex-col gap-4 px-5 pt-3 pb-8">
             <section className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">
+              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4">
                 <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Current price</p>
                 <p className="break-words text-[18px] font-bold text-[#181411]">{selectedProduct.currentPrice ? `${selectedProduct.currency ? selectedProduct.currency + " " : ""}${selectedProduct.currentPrice}` : "Not available"}</p>
               </div>
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">
+              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4">
                 <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Target price</p>
                 <p className="break-words text-[18px] font-bold text-[#181411]">{selectedProduct.currency ? `${selectedProduct.currency} ` : ""}{selectedProduct.targetPrice}</p>
               </div>
             </section>
-            <section className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3 shadow-[2px_3px_0_#471700]">
+            <section className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3">
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p>
               <div className="flex min-h-[190px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">
                 {selectedProduct.imageUrl ? <img src={selectedProduct.imageUrl} alt={selectedProduct.title} className="max-h-[280px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}
               </div>
             </section>
-            <section className="space-y-3 rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">
+            <section className="space-y-3 rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4">
               <h2 className="text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product details</h2>
               <div><p className="text-[11px] text-[#795C3F]">Product name</p><p className="break-words text-[14px] font-semibold text-[#181411]">{selectedProduct.title}</p></div>
               <div><p className="text-[11px] text-[#795C3F]">Product link</p><a href={selectedProduct.url} target="_blank" rel="noreferrer" className="break-all text-[12px] text-[#70401F] underline">{selectedProduct.url}</a></div>
               <div><p className="text-[11px] text-[#795C3F]">Store</p><p className="text-[13px] font-medium text-[#181411]">{getStoreName(selectedProduct.url)}</p></div>
               <div><p className="text-[11px] text-[#795C3F]">Price check interval</p><p className="text-[13px] font-medium text-[#181411]">{selectedProduct.checkIntervalMinutes ? ({ 5: "5 minutes", 10: "10 minutes", 20: "20 minutes", 30: "30 minutes", 45: "45 minutes", 60: "1 hour", 75: "1 hour 15 minutes", 90: "1 hour 30 minutes", 120: "2 hours", 150: "2 hours 30 minutes" } as Record<number, string>)[selectedProduct.checkIntervalMinutes] || `${selectedProduct.checkIntervalMinutes} minutes` : "6 hours"}</p></div>
             </section>
-            <section className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]">
+            <section className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4">
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Last checked time</p>
               <p className="text-[14px] font-semibold text-[#181411]">{selectedProduct.lastCheckedAt ? new Date(selectedProduct.lastCheckedAt).toLocaleString() : "Waiting for first price check"}</p>
               {selectedProduct.lastCheckError && <p className="mt-2 text-[12px] leading-relaxed text-[#A33B26]">{selectedProduct.lastCheckError}</p>}
@@ -257,10 +257,10 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
         ) : draft ? (
           <main className="flex flex-1 flex-col px-5 pt-3 pb-8">
             <section className="space-y-3">
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product name</p><p className="break-words text-[15px] font-semibold text-[#181411]">{draft.title}</p></div>
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product link</p><a href={draft.url} target="_blank" rel="noreferrer" className="break-all text-[13px] text-[#70401F] underline">{draft.url}</a></div>
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3 shadow-[2px_3px_0_#471700]"><p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p><div className="flex min-h-[150px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">{draft.imageUrl && !imageFailed ? <img src={draft.imageUrl} alt={draft.title} onError={() => setImageFailed(true)} className="max-h-[220px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}</div></div>
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Current price</p><p className="text-[17px] font-bold text-[#181411]">{draft.currentPrice ? `${draft.currency ? draft.currency + " " : ""}${draft.currentPrice}` : "Price not detected"}</p></div>
+              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product name</p><p className="break-words text-[15px] font-semibold text-[#181411]">{draft.title}</p></div>
+              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product link</p><a href={draft.url} target="_blank" rel="noreferrer" className="break-all text-[13px] text-[#70401F] underline">{draft.url}</a></div>
+              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3"><p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p><div className="flex min-h-[150px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">{draft.imageUrl && !imageFailed ? <img src={draft.imageUrl} alt={draft.title} onError={() => setImageFailed(true)} className="max-h-[220px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}</div></div>
+              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Current price</p><p className="text-[17px] font-bold text-[#181411]">{draft.currentPrice ? `${draft.currency ? draft.currency + " " : ""}${draft.currentPrice}` : "Price not detected"}</p></div>
             <section className="mt-3">
               <label htmlFor="dropbuy-target-price" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Target price</label>
               <input id="dropbuy-target-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={targetPrice} onChange={(event) => setTargetPrice(event.target.value)} placeholder="Enter your target price" className="min-h-[54px] w-full rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] px-4 text-[16px] font-semibold text-[#181411] placeholder:font-normal placeholder:text-[#8B735D] focus:outline-none focus:ring-2 focus:ring-[#A66B3D]/40" />
@@ -346,7 +346,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             ) : (
               <div className="space-y-3">
                 {products.map((product) => (
-                  <article key={product.id} role="button" tabIndex={0} onClick={() => setSelectedProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedProduct(product); } }} className="cursor-pointer rounded-[22px] border-[2px] border-[#471700] bg-[#FEEBCC] p-3 shadow-[3px_4px_0_#471700]">
+                  <article key={product.id} role="button" tabIndex={0} onClick={() => setSelectedProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedProduct(product); } }} className="cursor-pointer rounded-[22px] border-[2px] border-[#471700] bg-[#FEEBCC] p-3">
                     <div className="flex items-center gap-3">
                       <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">
                         {product.imageUrl ? (
