@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowRight, Check, ChevronDown, ChevronLeft, Pencil, Plus, ShoppingBag, Target, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, Plus, ShoppingBag } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { triggerTapHaptic } from "../services/soundEffects";
@@ -67,7 +67,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       return "₹";
     }
   })();
-  const [priceRefreshing, setPriceRefreshing] = useState(false);
   const [metadataNotice, setMetadataNotice] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
