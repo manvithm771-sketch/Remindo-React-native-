@@ -335,7 +335,9 @@ class MainActivity : Activity() {
                             webView.post { webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$id}}));", null) }
                             if (!detectionStarted) {
                                 detectionStarted = true
-                                view?.postDelayed({ pollProductDetection?.invoke(view, 0, "", 0) }, 500)
+                                view?.let { loadedView ->
+                                    loadedView.postDelayed({ pollProductDetection?.invoke(loadedView, 0, "", 0) }, 500)
+                                }
                             }
                         }
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
