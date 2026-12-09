@@ -381,6 +381,7 @@ class MainActivity : Activity() {
                 actionRow.addView(continueButton,LinearLayout.LayoutParams(0,dp(54),1f).apply { leftMargin = dp(6) })
 
                 var detectedImageUrl = ""
+                var detectedProductTitle = ""
                 var detectionFinished = false
                 fun pollProductDetection(target: WebView, attempt: Int, previousSignature: String, stableReads: Int) {
                     if (productPreviewWebView !== target || detectionFinished) return
@@ -392,6 +393,7 @@ class MainActivity : Activity() {
                             detectionFinished = false
                             chosenPrice = ""
                             detectedImageUrl = ""
+                            detectedProductTitle = ""
                             continueButton.isEnabled = false
                             continueButton.text = "DETECTING…"
                             priceLabel?.text = "Checking product image and price…"
@@ -405,6 +407,7 @@ class MainActivity : Activity() {
                             val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
                             val amount = data.optString("price", "").trim()
                             val image = data.optString("image", "").trim()
+                            val title = data.optString("title", "").trim()
                             val validAmount = amount.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } == true
                             val validImage = image.startsWith("https://") || image.startsWith("http://")
                             val signature = if (validAmount && validImage) "$amount|$image" else ""
@@ -413,6 +416,7 @@ class MainActivity : Activity() {
                                 chosenPrice = amount
                                 currency = data.optString("currency", "₹").ifBlank { "₹" }
                                 detectedImageUrl = image
+                                detectedProductTitle = title
                                 detectionFinished = true
                                 priceLabel?.text = "$currency$chosenPrice  •  Image verified"
                                 continueButton.text = "CONTINUE"
@@ -445,7 +449,7 @@ class MainActivity : Activity() {
                     continueButton.text = "PLEASE WAIT…"
                     val candidates = JSONArray().put(detectedImageUrl)
                     val result = JSONObject().put("requestId",requestId).put("cancelled",false)
-                        .put("url",current.url ?: rawUrl).put("title", "")
+                        .put("url",current.url ?: rawUrl).put("title", detectedProductTitle)
                         .put("imageUrl",detectedImageUrl).put("imageUrls",candidates)
                         .put("currentPrice",amount).put("currency",currency)
                     closeProductPreview(result)
@@ -600,7 +604,7 @@ class MainActivity : Activity() {
               /similar products|customers also|you may also|frequently bought|recently viewed/.test(context);
           }
           Array.prototype.forEach.call(document.images || [], function (img) {
-            if (!visible(img) || excludedImage(img)) return;
+            if (!visible(img) || !img.complete || img.naturalWidth < 160 || img.naturalHeight < 160 || excludedImage(img)) return;
             var rect = img.getBoundingClientRect();
             var width = Math.max(rect.width, img.naturalWidth || 0);
             var height = Math.max(rect.height, img.naturalHeight || 0);
@@ -641,10 +645,6 @@ class MainActivity : Activity() {
           imageCandidates.sort(function (a, b) { return b.score - a.score; });
           imageCandidates = imageCandidates.slice(0, 6).map(function (entry) { return entry.url; });
           var image = imageCandidates[0] || '';
-
-          var price = '';
-          var currency = '';
-          var source = '';
 
           // Read the live, visible selling-price element from the product details area.
           // Do not use generic page metadata or aggregate JSON-LD prices: those frequently
