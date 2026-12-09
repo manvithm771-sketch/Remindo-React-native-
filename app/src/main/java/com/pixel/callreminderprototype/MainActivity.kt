@@ -573,9 +573,9 @@ class MainActivity : Activity() {
           }
           function cleanPrice(value) {
             if (value == null) return '';
-            var text = String(value).replace(/\\u00a0/g, ' ').trim();
-            var match = text.match(/(?:₹|Rs\\.?|INR|\\$|USD|€|EUR|£|GBP)?\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/i);
-            return match ? match[0].replace(/\\s+/g, ' ').trim() : '';
+            var text = String(value).replace(/\u00a0/g, ' ').trim();
+            var match = text.match(/(?:₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
+            return match ? match[0].replace(/\s+/g, ' ').trim() : '';
           }
           function visible(node) {
             if (!node) return false;
@@ -595,7 +595,7 @@ class MainActivity : Activity() {
             if (!value || typeof value !== 'string') return;
             var resolved = '';
             try { resolved = new URL(value.trim(), location.href).href; } catch (_) { return; }
-            if (!/^https?:/i.test(resolved) || /\\.(svg|gif)(?:[?#]|$)/i.test(resolved)) return;
+            if (!/^https?:/i.test(resolved) || /\.(svg|gif)(?:[?#]|$)/i.test(resolved)) return;
             if (imageCandidates.some(function (entry) { return entry.url === resolved; })) return;
             imageCandidates.push({ url: resolved, score: score || 0 });
           }
@@ -755,13 +755,13 @@ class MainActivity : Activity() {
             var productRegion = headingNode && (headingNode.closest('[data-testid*="product"], [itemtype*="Product"], .product-detail, .product-info, .pdp-details') || headingNode.parentElement && headingNode.parentElement.parentElement);
             if (productRegion) {
               var text = productRegion.innerText || '';
-              var matches = text.match(/(?:₹|Rs\\.?|INR|\\$|USD|€|EUR|£|GBP)\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/gi);
+              var matches = text.match(/(?:₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/gi);
               if (matches && matches.length) { price = cleanPrice(matches[0]); source = 'product-region-text'; }
             }
           }
 
           var fullPrice = price;
-          var symbolMatch = fullPrice.match(/^(₹|Rs\\.?|INR|\\$|USD|€|EUR|£|GBP)\\s*/i);
+          var symbolMatch = fullPrice.match(/^(₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)\s*/i);
           if (symbolMatch) {
             var token = symbolMatch[1].toUpperCase();
             currency = token === 'INR' || token.indexOf('RS') === 0 ? '₹' : token === 'USD' ? '$' : token === 'EUR' ? '€' : token === 'GBP' ? '£' : symbolMatch[1];
