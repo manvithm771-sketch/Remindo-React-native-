@@ -865,15 +865,43 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setStatusBarBackground(colorHex: String) {
             val value = colorHex.trim()
-            if (!Regex("^#[0-9A-Fa-f]{6}$").matches(value)) return
-            val color = try { android.graphics.Color.parseColor(value) } catch (_: Exception) { return }
+            val showUniverseDust = value == "UNIVERSE_DUST"
+            if (!showUniverseDust && !Regex("^#[0-9A-Fa-f]{6}$").matches(value)) return
+            val color = if (showUniverseDust) android.graphics.Color.BLACK else {
+                try { android.graphics.Color.parseColor(value) } catch (_: Exception) { return }
+            }
             runOnUiThread {
-                if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(color)
-                window.statusBarColor = color
-                window.navigationBarColor = color
-                if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
-                WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
-                    android.graphics.Color.luminance(color) > 0.5f
+                if (!::rootLayout.isInitialized) return@runOnUiThread
+                if (showUniverseDust) {
+                    val dustBitmap = try {
+                        assets.open("www/assets/aistudio/black-universe-dust.png").use { stream ->
+                            BitmapFactory.decodeStream(stream)
+                        }
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (dustBitmap != null) {
+                        rootLayout.background = android.graphics.drawable.BitmapDrawable(resources, dustBitmap).apply {
+                            gravity = android.view.Gravity.FILL
+                        }
+                        window.statusBarColor = android.graphics.Color.TRANSPARENT
+                        window.navigationBarColor = android.graphics.Color.BLACK
+                        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+                        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+                    } else {
+                        rootLayout.setBackgroundColor(android.graphics.Color.BLACK)
+                        window.statusBarColor = android.graphics.Color.BLACK
+                        window.navigationBarColor = android.graphics.Color.BLACK
+                        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+                    }
+                } else {
+                    rootLayout.setBackgroundColor(color)
+                    window.statusBarColor = color
+                    window.navigationBarColor = color
+                    if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+                    WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
+                        android.graphics.Color.luminance(color) > 0.5f
+                }
             }
         }
 
