@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, Link2, MoreVertical, Plus, ShoppingBag, X } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
+import { SwipeRightButton } from "./SwipeRightButton";
 
 interface DropbuyViewProps {
   onBack: () => void;
@@ -276,14 +277,24 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={handleSaveProduct}
-              disabled={!targetPrice.trim()}
-              className="mt-auto min-h-[52px] rounded-full bg-[#471700] px-5 py-3 text-[15px] font-semibold text-white shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Add product
-            </button>
+            <div className="mt-auto pt-6">
+              <SwipeRightButton
+                label="Add product"
+                activeLabel="Adding..."
+                doneLabel="Product added"
+                delayMs={1000}
+                onBeforeComplete={() => {
+                  const amount = Number(targetPrice.replace(/,/g, "").trim());
+                  if (!Number.isFinite(amount) || amount <= 0) {
+                    setMetadataNotice("Enter a valid target price greater than zero.");
+                    return false;
+                  }
+                  setMetadataNotice("");
+                  return true;
+                }}
+                onComplete={handleSaveProduct}
+              />
+            </div>
           </main>
         ) : (
           <main className="flex flex-1 flex-col px-5 pt-3 pb-8">
