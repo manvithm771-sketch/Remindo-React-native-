@@ -355,10 +355,10 @@ class MainActivity : Activity() {
                     setPadding(dp(16),dp(8),dp(16),dp(8)); setBackgroundColor(android.graphics.Color.rgb(17,16,11)); elevation = dp(5).toFloat()
                 }
                 val back = label("‹",34f,cream).apply {
-                    gravity = Gravity.CENTER; background = shape(dark,edge,18); isClickable = true
+                    gravity = Gravity.CENTER; isClickable = true
                     setOnClickListener { closeProductPreview(JSONObject().put("requestId",requestId).put("cancelled",true)) }
                 }
-                header.addView(back,LinearLayout.LayoutParams(dp(62),dp(62)))
+                header.addView(back,LinearLayout.LayoutParams(dp(40),dp(62)))
                 val titleStack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
                 titleStack.addView(label("SELECT PRICE",19f,cream,true).apply { gravity = Gravity.CENTER })
                 titleStack.addView(label("🔒  " + uri.host,11f,muted,true).apply {
