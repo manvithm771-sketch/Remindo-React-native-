@@ -3,6 +3,7 @@ import { ChevronLeft, Link2, MoreVertical, Plus, ShoppingBag, X } from "lucide-r
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { SwipeRightButton } from "./SwipeRightButton";
+import { triggerTapHaptic } from "../services/soundEffects";
 
 interface DropbuyViewProps {
   onBack: () => void;
@@ -213,7 +214,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             <button
               type="button"
               aria-label="Add Dropbuy"
-              onClick={() => { setProductLink(""); setMetadataNotice(""); setLinkDialogOpen(true); }}
+              onClick={() => { triggerTapHaptic(); setProductLink(""); setMetadataNotice(""); setLinkDialogOpen(true); }}
               className="absolute right-5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#B95B1F] text-white shadow-xs transition-transform duration-150 hover:opacity-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#19191D]"
             >
               <Plus className="h-6 w-6 stroke-[2.5]" />
