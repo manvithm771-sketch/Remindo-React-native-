@@ -63,7 +63,7 @@ const sections = [
 
 export function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
   return (
-    <main className="privacy-policy-universe-dust-bg min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+12px)] text-white">
+    <main className="privacy-policy-universe-dust-bg min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+0px)] text-white">
       <header className="relative flex min-h-12 items-center justify-center">
         <button
           type="button"
