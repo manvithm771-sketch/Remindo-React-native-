@@ -51,6 +51,7 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var rootLayout: FrameLayout
     private var productPreviewWebView: WebView? = null
+    private var productPreviewRequestId: String? = null
     private lateinit var telecom: TelecomManager
     private lateinit var accountHandle: PhoneAccountHandle
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
@@ -198,6 +199,18 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onBackPressed() {
+        if (productPreviewWebView != null) {
+            closeProductPreview(
+                JSONObject()
+                    .put("requestId", productPreviewRequestId ?: "")
+                    .put("cancelled", true)
+            )
+            return
+        }
+        super.onBackPressed()
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemNavigationBar()
@@ -253,6 +266,7 @@ class MainActivity : Activity() {
             preview.stopLoading()
             preview.destroy()
             productPreviewWebView = null
+            productPreviewRequestId = null
             if (result != null) {
                 val encoded = JSONObject.quote(result.toString())
                 webView.evaluateJavascript(
@@ -268,6 +282,7 @@ class MainActivity : Activity() {
         if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
         runOnUiThread {
             closeProductPreview()
+            productPreviewRequestId = requestId
             val preview = WebView(this).apply {
                 setBackgroundColor(android.graphics.Color.WHITE)
                 settings.javaScriptEnabled = true
@@ -795,6 +810,13 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        productPreviewWebView?.let { preview ->
+            (preview.parent as? FrameLayout)?.removeView(preview)
+            preview.stopLoading()
+            preview.destroy()
+        }
+        productPreviewWebView = null
+        productPreviewRequestId = null
         if (::webView.isInitialized) {
             webView.removeJavascriptInterface("RemindoNative")
             webView.destroy()
