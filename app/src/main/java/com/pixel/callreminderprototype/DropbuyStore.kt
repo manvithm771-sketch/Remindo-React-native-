@@ -94,7 +94,7 @@ object DropbuyStore {
                         currentPrice = item.optString("currentPrice", "").take(80),
                         currency = item.optString("currency", "").take(12),
                         targetPrice = target.stripTrailingZeros().toPlainString(),
-                        checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf { it in ALLOWED_INTERVALS } ?: DEFAULT_CHECK_INTERVAL_MINUTES,
+                        checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf(::isValidCheckInterval) ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = previous?.lastCheckedAt ?: item.optLong("lastCheckedAt", 0L),
                         alerted = previous?.alerted ?: item.optBoolean("alerted", false),
