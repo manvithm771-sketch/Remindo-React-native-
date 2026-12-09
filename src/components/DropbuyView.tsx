@@ -267,10 +267,32 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             </section>
             </section>
             <section className="mt-5">
-              <label htmlFor="dropbuy-check-interval" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Check price every</label>
-              <select id="dropbuy-check-interval" value={checkIntervalMinutes} onChange={(event) => setCheckIntervalMinutes(event.target.value)} className="min-h-[52px] w-full rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] px-4 text-[15px] font-semibold text-[#181411] focus:outline-none focus:ring-2 focus:ring-[#A66B3D]/40">
-                <option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="40">40 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option>
-              </select>
+              <p className="mb-2 text-[14px] font-semibold text-white">Check price every</p>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { value: "5", label: "5 minutes" },
+                  { value: "10", label: "10 minutes" },
+                  { value: "20", label: "20 minutes" },
+                  { value: "30", label: "30 minutes" },
+                  { value: "45", label: "45 minutes" },
+                  { value: "60", label: "1 hour" },
+                  { value: "90", label: "1.5 hours" },
+                  { value: "120", label: "2 hours" },
+                ].map((option) => {
+                  const selected = checkIntervalMinutes === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setCheckIntervalMinutes(option.value)}
+                      className={`min-h-[50px] rounded-xl border-2 border-[#471700] px-3 text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${selected ? "bg-[#471700] text-white" : "bg-[#FEEBCC] text-[#181411]"}`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
             </section>
             {metadataNotice && (
               <p role="status" className="mt-3 rounded-xl bg-[#FEEBCC] px-3 py-2 text-[12px] leading-relaxed text-[#70401F]">
