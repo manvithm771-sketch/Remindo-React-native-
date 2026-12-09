@@ -24,7 +24,7 @@ interface SettingsViewProps {
 }
 
 function ProfileIllustration() {
-  return <img src="/assets/aistudio/profile_image.png" alt="Default profile avatar" className="h-full w-full object-cover" />;
+  return <img src="./assets/aistudio/profile_image.png" alt="Default profile avatar" className="h-full w-full object-cover" />;
 }
 
 function resizeProfileImage(file: File): Promise<string> {
