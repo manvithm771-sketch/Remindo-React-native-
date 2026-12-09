@@ -147,7 +147,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
         url: parsed.toString(),
         title: getStoreName(parsed.toString()),
       });
-      setMetadataNotice("The website did not provide product details automatically. You can still set a target price and save the link.");
+      setMetadataNotice("");
     } finally {
       setLoadingMetadata(false);
       setProductLink("");
