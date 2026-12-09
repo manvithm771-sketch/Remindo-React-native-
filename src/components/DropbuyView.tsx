@@ -259,16 +259,16 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product link</p><a href={draft.url} target="_blank" rel="noreferrer" className="break-all text-[13px] text-[#70401F] underline">{draft.url}</a></div>
               <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3 shadow-[2px_3px_0_#471700]"><p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p><div className="flex min-h-[150px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">{draft.imageUrl && !imageFailed ? <img src={draft.imageUrl} alt={draft.title} onError={() => setImageFailed(true)} className="max-h-[220px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}</div></div>
               <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4 shadow-[2px_3px_0_#471700]"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Current price</p><p className="text-[17px] font-bold text-[#181411]">{draft.currentPrice ? `${draft.currency ? draft.currency + " " : ""}${draft.currentPrice}` : "Price not detected"}</p></div>
+            <section className="mt-3">
+              <label htmlFor="dropbuy-target-price" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Target price</label>
+              <input id="dropbuy-target-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={targetPrice} onChange={(event) => setTargetPrice(event.target.value)} placeholder="Enter your target price" className="min-h-[54px] w-full rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] px-4 text-[16px] font-semibold text-[#181411] placeholder:font-normal placeholder:text-[#8B735D] focus:outline-none focus:ring-2 focus:ring-[#A66B3D]/40" />
+            </section>
             </section>
             <section className="mt-5">
               <label htmlFor="dropbuy-check-interval" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Check price every</label>
               <select id="dropbuy-check-interval" value={checkIntervalMinutes} onChange={(event) => setCheckIntervalMinutes(event.target.value)} className="min-h-[52px] w-full rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] px-4 text-[15px] font-semibold text-[#181411] focus:outline-none focus:ring-2 focus:ring-[#A66B3D]/40">
                 <option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="40">40 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option>
               </select>
-            </section>
-            <section className="mt-5">
-              <label htmlFor="dropbuy-target-price" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Target price</label>
-              <input id="dropbuy-target-price" type="number" inputMode="decimal" min="0.01" step="0.01" value={targetPrice} onChange={(event) => setTargetPrice(event.target.value)} placeholder="Enter your target price" className="min-h-[54px] w-full rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] px-4 text-[16px] font-semibold text-[#181411] placeholder:font-normal placeholder:text-[#8B735D] focus:outline-none focus:ring-2 focus:ring-[#A66B3D]/40" />
             </section>
             {metadataNotice && (
               <p role="status" className="mt-3 rounded-xl bg-[#FEEBCC] px-3 py-2 text-[12px] leading-relaxed text-[#70401F]">
