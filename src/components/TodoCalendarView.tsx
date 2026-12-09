@@ -52,7 +52,7 @@ export function TodoCalendarView({ todos, onBack }: TodoCalendarViewProps) {
   ).getTime();
 
   return (
-    <div className="relative -top-2 flex min-h-[calc(100vh+8px)] flex-col overflow-hidden bg-black text-white" >
+    <div className="black-universe-dust-bg relative -top-2 flex min-h-[calc(100vh+8px)] flex-col overflow-hidden bg-black text-white" >
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 pl-1 pr-5 pt-6 pb-1 md:pl-2 md:pr-8">
         <div className="flex min-w-0 items-center gap-1">
           <button
