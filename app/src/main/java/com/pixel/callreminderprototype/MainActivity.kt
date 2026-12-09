@@ -1102,9 +1102,17 @@ class MainActivity : Activity() {
                             gravity = android.view.Gravity.FILL
                         }
                         window.statusBarColor = android.graphics.Color.TRANSPARENT
-                        window.navigationBarColor = android.graphics.Color.BLACK
+                        // Keep the Android system navigation area transparent so
+                        // the same universe-dust window background is visible behind it.
+                        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+                        if (android.os.Build.VERSION.SDK_INT >= 28) {
+                            window.navigationBarDividerColor = android.graphics.Color.TRANSPARENT
+                        }
                         if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
-                        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+                        WindowInsetsControllerCompat(window, window.decorView).apply {
+                            isAppearanceLightStatusBars = false
+                            isAppearanceLightNavigationBars = false
+                        }
                     } else {
                         rootLayout.setBackgroundColor(android.graphics.Color.BLACK)
                         window.decorView.setBackgroundColor(android.graphics.Color.BLACK)
