@@ -1092,7 +1092,13 @@ class MainActivity : Activity() {
                         null
                     }
                     if (dustBitmap != null) {
+                        // Draw the same universe-dust image behind the edge-to-edge
+                        // status bar as well as the app root. The WebView is inset
+                        // below the status bar, leaving this image visible at the top.
                         rootLayout.background = android.graphics.drawable.BitmapDrawable(resources, dustBitmap).apply {
+                            gravity = android.view.Gravity.FILL
+                        }
+                        window.decorView.background = android.graphics.drawable.BitmapDrawable(resources, dustBitmap).apply {
                             gravity = android.view.Gravity.FILL
                         }
                         window.statusBarColor = android.graphics.Color.TRANSPARENT
@@ -1101,6 +1107,7 @@ class MainActivity : Activity() {
                         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
                     } else {
                         rootLayout.setBackgroundColor(android.graphics.Color.BLACK)
+                        window.decorView.setBackgroundColor(android.graphics.Color.BLACK)
                         window.statusBarColor = android.graphics.Color.BLACK
                         window.navigationBarColor = android.graphics.Color.BLACK
                         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
