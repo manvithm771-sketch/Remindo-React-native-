@@ -34,7 +34,7 @@ function createId(): string {
 
 function getStoreName(url: string): string {
   try {
-    return new URL(url).hostname.replace(/^www\./, "");
+    return new URL(url).hostname.replace(/^www\\./, "");
   } catch {
     return "Product website";
   }
@@ -287,7 +287,19 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 <p className="mt-1 text-[12px] text-[#6B5745]">This may take a few seconds.</p>
               </div>
             ) : products.length === 0 ? (
-              <div className="flex-1" />
+              <div className="flex flex-1 items-center justify-center px-1">
+                <section
+                  aria-label="About Dropbuy"
+                  className="w-full rounded-[22px] bg-[#111111] px-5 py-6 text-center shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
+                >
+                  <h2 className="text-[19px] font-bold leading-snug tracking-tight text-white">
+                    Smart Shopping Starts Here.
+                  </h2>
+                  <p className="mt-3 text-[13px] leading-relaxed text-[#E4E4E4]">
+                    Add a product link and set your target price. When the product price drops to your target price, Dropbuy reminds you to buy the product.
+                  </p>
+                </section>
+              </div>
             ) : (
               <div className="space-y-3">
                 {products.map((product) => (
