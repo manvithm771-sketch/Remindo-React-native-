@@ -46,7 +46,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [products, setProducts] = useState<DropbuyProduct[]>(() => DropbuyStore.all());
   const [linkDialogOpen, setLinkDialogOpen] = useState(false);
   const [productLink, setProductLink] = useState("");
-  const [loadingMetadata, setLoadingMetadata] = useState(false);
+  const loadingMetadata = false;
   const [previewRequestId, setPreviewRequestId] = useState("");
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [targetPrice, setTargetPrice] = useState("");
