@@ -59,3 +59,13 @@
   background-repeat: no-repeat;
   background-size: cover;
 }
+
+/* Keep the Permissions page artwork at the device viewport size; do not let the long card stack enlarge and crop it. */
+.settings-permissions-universe-bg {
+  background-color: #000000;
+  background-image: url("/assets/aistudio/black-universe-dust.png");
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% 100vh;
+  background-attachment: fixed;
+}
