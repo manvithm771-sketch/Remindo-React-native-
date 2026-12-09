@@ -14,6 +14,7 @@ interface ProductPreviewResult {
   cancelled: boolean;
   title?: string;
   imageUrl?: string;
+  imageUrls?: string[];
   currentPrice?: string;
   currency?: string;
   url?: string;
@@ -24,6 +25,7 @@ interface ProductDraft {
   url: string;
   title: string;
   imageUrl?: string;
+  imageUrls?: string[];
   currentPrice?: string;
   currency?: string;
 }
@@ -56,6 +58,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("30");
   const [metadataNotice, setMetadataNotice] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
+  const [imageIndex, setImageIndex] = useState(0);
+  const activeDraftImage = draft?.imageUrls?.[imageIndex] || draft?.imageUrl;
   const [selectedProduct, setSelectedProduct] = useState<DropbuyProduct | null>(null);
 
   useEffect(() => {
@@ -108,7 +112,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       const nextDraft: ProductDraft = {
         url: result.url || productLink.trim(),
         title: result.title?.trim() || getStoreName(result.url || productLink.trim()),
-        imageUrl: result.imageUrl || undefined,
+        imageUrl: result.imageUrl || result.imageUrls?.[0] || undefined,
+        imageUrls: result.imageUrls?.filter((url) => typeof url === "string" && url.trim()) || undefined,
         currentPrice: result.currentPrice?.replace(/[^0-9.,]/g, "").replace(/,/g, "") || undefined,
         currency: result.currency || (result.currentPrice?.includes("₹") ? "₹" : undefined),
       };
@@ -116,6 +121,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       setTargetPrice("");
       setMetadataNotice(nextDraft.currentPrice ? "" : "Select a product price in the website preview before confirming, or enter the current price manually if needed.");
       setImageFailed(false);
+      setImageIndex(0);
       setProductLink("");
     };
     window.addEventListener("remindo-product-preview-result", handlePreviewResult);
@@ -163,6 +169,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     setIsOpeningPreview(true);
     setMetadataNotice("");
     setImageFailed(false);
+    setImageIndex(0);
     // Invoke the Android JavaScript-interface method on its owning object.
     // Keep the receiver attached so the native bridge can open the product WebView.
     try {
@@ -194,7 +201,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       id: createId(),
       url: draft.url,
       title: draft.title,
-      ...(draft.imageUrl ? { imageUrl: draft.imageUrl } : {}),
+      ...(activeDraftImage && !imageFailed ? { imageUrl: activeDraftImage } : {}),
       ...(draft.currentPrice ? { currentPrice: draft.currentPrice } : {}),
       ...(draft.currency ? { currency: draft.currency } : {}),
       targetPrice: String(amount),
@@ -209,6 +216,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       setCheckIntervalMinutes("30");
       setMetadataNotice("");
       setImageFailed(false);
+      setImageIndex(0);
     } catch (error) {
       setMetadataNotice(
         error instanceof Error ? error.message : "Unable to add this product. Please try again."
@@ -288,7 +296,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             <section className="space-y-3">
               <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product name</p><p className="break-words text-[15px] font-semibold text-[#181411]">{draft.title}</p></div>
               <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product link</p><a href={draft.url} target="_blank" rel="noreferrer" className="break-all text-[13px] text-[#70401F] underline">{draft.url}</a></div>
-              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3"><p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p><div className="flex min-h-[150px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">{draft.imageUrl && !imageFailed ? <img src={draft.imageUrl} alt={draft.title} onError={() => setImageFailed(true)} className="max-h-[220px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}</div></div>
+              <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-3"><p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Product image</p><div className="flex min-h-[150px] items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">{activeDraftImage && !imageFailed ? <img src={activeDraftImage} alt={draft.title} onError={() => { if (draft.imageUrls && imageIndex + 1 < draft.imageUrls.length) setImageIndex((index) => index + 1); else setImageFailed(true); }} className="max-h-[220px] w-full object-contain" /> : <div className="flex flex-col items-center gap-2 py-8 text-[#8B735D]"><ShoppingBag className="h-10 w-10" /><span className="text-xs">Image not available</span></div>}</div></div>
               <div className="rounded-2xl border-2 border-[#471700] bg-[#FEEBCC] p-4"><p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#795C3F]">Current price</p><p className="text-[17px] font-bold text-[#181411]">{draft.currentPrice ? `${draft.currency ? draft.currency + " " : ""}${draft.currentPrice}` : "Price not detected"}</p></div>
             <section className="mt-3">
               <label htmlFor="dropbuy-target-price" className="mb-2 block text-[14px] font-semibold text-[#3E1C06]">Target price</label>
