@@ -305,6 +305,8 @@ class MainActivity : Activity() {
                 var currency = "₹"
                 var priceLabel: TextView? = null
                 var detectionStarted = false
+                var pollProductDetection: ((WebView, Int, String, Int) -> Unit)? = null
+                var continueWithSelectedPrice: (() -> Unit)? = null
                 val cream = android.graphics.Color.rgb(235,228,202)
                 val muted = android.graphics.Color.rgb(184,177,151)
                 val green = android.graphics.Color.rgb(50,171,91)
@@ -333,7 +335,7 @@ class MainActivity : Activity() {
                             webView.post { webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$id}}));", null) }
                             if (!detectionStarted) {
                                 detectionStarted = true
-                                view?.postDelayed({ pollProductDetection(view, 0, "", 0) }, 500)
+                                view?.postDelayed({ pollProductDetection?.invoke(view, 0, "", 0) }, 500)
                             }
                         }
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
@@ -387,7 +389,7 @@ class MainActivity : Activity() {
                 var detectedImageUrl = ""
                 var detectedProductTitle = ""
                 var detectionFinished = false
-                fun pollProductDetection(target: WebView, attempt: Int, previousSignature: String, stableReads: Int) {
+                pollProductDetection = fun(target: WebView, attempt: Int, previousSignature: String, stableReads: Int) {
                     if (productPreviewWebView !== target || detectionFinished) return
                     if (attempt >= 18) {
                         priceLabel?.text = "Could not verify image and price"
@@ -402,7 +404,7 @@ class MainActivity : Activity() {
                             continueButton.isEnabled = false
                             continueButton.text = "DETECTING…"
                             priceLabel?.text = "Checking product image and price…"
-                            pollProductDetection(target, 0, "", 0)
+                            pollProductDetection?.invoke(target, 0, "", 0)
                         }
                         return
                     }
@@ -426,7 +428,7 @@ class MainActivity : Activity() {
                                 priceLabel?.text = "$currency$chosenPrice  •  Image verified"
                                 continueButton.text = "CONTINUE"
                                 continueButton.isEnabled = true
-                                continueButton.setOnClickListener { continueWithSelectedPrice() }
+                                continueButton.setOnClickListener { continueWithSelectedPrice?.invoke() }
                             } else {
                                 priceLabel?.text = when {
                                     validAmount && !validImage -> "Price found — locating product image…"
@@ -435,15 +437,15 @@ class MainActivity : Activity() {
                                 }
                                 continueButton.text = "DETECTING…"
                                 continueButton.isEnabled = false
-                                target.postDelayed({ pollProductDetection(target, attempt + 1, signature, nextStable) }, 700)
+                                target.postDelayed({ pollProductDetection?.invoke(target, attempt + 1, signature, nextStable) }, 700)
                             }
                         } catch (_: Exception) {
-                            target.postDelayed({ pollProductDetection(target, attempt + 1, "", 0) }, 700)
+                            target.postDelayed({ pollProductDetection?.invoke(target, attempt + 1, "", 0) }, 700)
                         }
                     }
                 }
 
-                fun continueWithSelectedPrice() {
+                continueWithSelectedPrice = {
                     val amount = chosenPrice
                     if (!detectionFinished || amount.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } != true || detectedImageUrl.isBlank()) {
                         Toast.makeText(this@MainActivity,"Wait until the product image and selling price are verified",Toast.LENGTH_SHORT).show()
@@ -465,7 +467,7 @@ class MainActivity : Activity() {
                 }
                 continueButton.text = "DETECTING…"
                 continueButton.isEnabled = false
-                continueButton.setOnClickListener { continueWithSelectedPrice() }
+                continueButton.setOnClickListener { continueWithSelectedPrice?.invoke() }
                 panel.addView(actionRow,LinearLayout.LayoutParams(-1,dp(54)).apply { topMargin = dp(2) })
                 productPreviewWebView = preview
                 productPreviewActionBar = panel
