@@ -396,7 +396,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             <section className="space-y-3">
               <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Check in Every</div>
               <div className="grid grid-cols-4 gap-2">
-                {[["5","5 minutes"],["10","10 minutes"],["20","20 minutes"],["25","25 minutes"],["30","30 minutes"],["45","45 minutes"],["60","1 hour"],["90","1 hour 30 minutes"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => setCheckIntervalMinutes(value)} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
+                {[["5","5 min"],["10","10 min"],["20","20 min"],["25","25 min"],["30","30 min"],["45","45 min"],["60","1h"],["90","1h 30 min"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => setCheckIntervalMinutes(value)} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
               </div>
             </section>
             {metadataNotice && <p role="status" className="rounded-xl border border-[#B8B4A2] bg-[#211F18] px-3 py-2 text-[12px] leading-relaxed text-[#E8E2CE]">{metadataNotice}</p>}
