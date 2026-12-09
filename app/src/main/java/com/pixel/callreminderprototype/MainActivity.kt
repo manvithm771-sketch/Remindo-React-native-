@@ -343,21 +343,45 @@ class MainActivity : Activity() {
           var mode = 'automatic';
           var panel = document.createElement('div');
           panel.id = 'remindo-dropbuy-price-panel';
-          panel.innerHTML = '<div id="rdp-handle"></div><div id="rdp-heading">Select product price</div><div id="rdp-tabs"><button id="rdp-auto" class="active">Automatic</button><button id="rdp-manual">Manual</button></div><div id="rdp-status">Scanning this product page…</div><div id="rdp-prices"></div><div id="rdp-actions"><button id="rdp-cancel">Cancel</button><button id="rdp-confirm">Confirm</button></div>';
+          panel.innerHTML = '<div id="rdp-handle"></div><div id="rdp-tabs"><button id="rdp-auto" class="active">AUTOMATIC</button><button id="rdp-manual">MANUAL</button></div><div id="rdp-status">Scanning for prices…</div><div id="rdp-prices"></div><button id="rdp-continue" disabled>CONTINUE</button>';
+          var header = document.createElement('div');
+          header.id = 'remindo-dropbuy-price-header';
+          var host = location.hostname.replace(/^www\\./, '');
+          header.innerHTML = '<button id="rdp-back" aria-label="Back">‹</button><div><div id="rdp-title">SELECT PRICE</div><div id="rdp-host">🔒 ' + host + '</div></div><div id="rdp-mark">▣</div>';
           var style = document.createElement('style');
-          style.textContent = '#remindo-dropbuy-price-panel{position:fixed;z-index:2147483647;left:0;right:0;bottom:0;background:#fff;color:#24190f;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -5px 24px rgba(0,0,0,.22);font:14px Arial,sans-serif;box-sizing:border-box}#rdp-handle{width:38px;height:4px;border-radius:8px;background:#c9c0b6;margin:0 auto 12px}#rdp-heading{font-size:16px;font-weight:700;margin-bottom:10px}#rdp-tabs{display:flex;gap:8px}#rdp-tabs button{flex:1;border:1px solid #6b3515;border-radius:20px;padding:9px;background:#fff;color:#6b3515;font-weight:700}#rdp-tabs button.active{background:#6b3515;color:#fff}#rdp-status{font-size:12px;color:#76685c;margin:10px 0 7px}#rdp-prices{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;min-height:36px}#rdp-prices button{white-space:nowrap;border:1px solid #b98c62;border-radius:10px;background:#fff4e7;padding:9px 12px;color:#24190f;font-weight:700}#rdp-prices button.active{background:#6b3515;color:#fff;border-color:#6b3515}#rdp-actions{display:flex;gap:10px;margin-top:6px}#rdp-actions button{height:46px;flex:1;border-radius:24px;font-size:14px;font-weight:700}#rdp-cancel{border:2px solid #6b3515;background:#fff;color:#6b3515}#rdp-confirm{border:0;background:#6b3515;color:#fff}';
+          style.textContent =
+            'html{scroll-padding-top:76px}body{padding-top:76px!important;padding-bottom:260px!important}' +
+            '#remindo-dropbuy-price-header{position:fixed;z-index:2147483646;top:0;left:0;right:0;height:76px;background:#0d0c08;color:#f5edcf;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;box-sizing:border-box;font-family:Arial,sans-serif}' +
+            '#rdp-back{width:52px;height:52px;border:2px solid #d6cdb2;border-radius:14px;background:transparent;color:#fff;font-size:34px;line-height:1}' +
+            '#rdp-title{text-align:center;font-size:19px;font-weight:900;letter-spacing:1px}' +
+            '#rdp-host{margin-top:5px;text-align:center;background:#24221a;color:#d0c9b8;border-radius:5px;padding:4px 10px;font-size:11px}' +
+            '#rdp-mark{width:48px;height:48px;border-radius:12px;background:#39c765;color:#06170b;display:flex;align-items:center;justify-content:center;font-size:25px;border:2px solid #c9bda1}' +
+            '#remindo-dropbuy-price-panel{position:fixed;z-index:2147483647;left:0;right:0;bottom:0;background:linear-gradient(145deg,#242116,#17150e);color:#f6efd7;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border:2px solid #bcb39a;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -5px 24px rgba(0,0,0,.45);font:14px Arial,sans-serif;box-sizing:border-box;max-height:44vh;overflow:auto}' +
+            '#rdp-handle{width:38px;height:4px;border-radius:8px;background:#938b77;margin:0 auto 16px}' +
+            '#rdp-tabs{display:flex;gap:0;border:2px solid #c5bda7;border-radius:16px;padding:3px;margin-bottom:14px}' +
+            '#rdp-tabs button{flex:1;border:0;border-radius:12px;padding:13px 8px;background:transparent;color:#bcb6a7;font-size:14px;font-weight:900;letter-spacing:.5px}' +
+            '#rdp-tabs button.active{background:#eee5c8;color:#17150e}' +
+            '#rdp-status{font-size:13px;font-weight:700;color:#eee8d8;text-align:center;margin:8px 0 10px;min-height:18px}' +
+            '#rdp-prices{display:flex;flex-direction:column;gap:7px;max-height:112px;overflow:auto}' +
+            '#rdp-prices button{width:100%;text-align:left;border:1px solid #a99f86;border-radius:9px;background:#174d2b;padding:10px 13px;color:#f5f1e6;font-weight:800;font-size:14px}' +
+            '#rdp-prices button.active{background:#36b85d;border:2px solid #d9d0b8;color:#07180b}' +
+            '#rdp-continue{width:100%;height:48px;margin-top:12px;border:0;border-radius:10px;background:#35c65f;color:#06170b;font-size:15px;font-weight:900;letter-spacing:.6px}' +
+            '#rdp-continue:disabled{opacity:.45}';
           document.documentElement.appendChild(style);
+          document.documentElement.appendChild(header);
           document.body.appendChild(panel);
           var status = panel.querySelector('#rdp-status');
           var prices = panel.querySelector('#rdp-prices');
+          var continueButton = panel.querySelector('#rdp-continue');
           function getCandidates() {
             var text = document.body ? document.body.innerText : '';
-            var matches = text.match(/(?:₹|Rs\.?\s?|INR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/gi) || [];
-            return Array.from(new Set(matches.map(function (v) { return v.replace(/\s+/g,' ').trim(); }))).slice(0,12);
+            var matches = text.match(/(?:₹|Rs\\.?\\s?|INR\\s?)[\\s]*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/gi) || [];
+            return Array.from(new Set(matches.map(function (v) { return v.replace(/\\s+/g,' ').trim(); }))).slice(0,10);
           }
           function renderCandidates() {
+            var candidates = getCandidates();
             prices.innerHTML = '';
-            getCandidates().forEach(function (candidate) {
+            candidates.forEach(function (candidate) {
               var button = document.createElement('button');
               button.textContent = candidate;
               if (candidate === selected) button.className = 'active';
@@ -368,42 +392,58 @@ class MainActivity : Activity() {
               });
               prices.appendChild(button);
             });
-            if (!selected && prices.firstChild) {
-              selected = prices.firstChild.textContent || '';
-              prices.firstChild.className = 'active';
-              status.textContent = 'Automatic price candidate detected. Review before confirming.';
-            } else if (!prices.firstChild) {
-              status.textContent = mode === 'manual' ? 'Tap a price displayed on the product page.' : 'No price candidate found. Switch to Manual and tap the product price.';
+            continueButton.disabled = !selected;
+            if (!selected && candidates.length && mode === 'automatic') {
+              selected = candidates[0];
+              renderCandidates();
+              status.textContent = 'Price detected. Review the selected price.';
+            } else if (!candidates.length) {
+              status.textContent = mode === 'manual' ? 'Tap the product price on the webpage.' : 'Scanning for prices…';
+            } else if (!selected) {
+              status.textContent = 'Select the product price to continue.';
             }
           }
           function setMode(next) {
             mode = next;
             panel.querySelector('#rdp-auto').classList.toggle('active', mode === 'automatic');
             panel.querySelector('#rdp-manual').classList.toggle('active', mode === 'manual');
-            status.textContent = mode === 'manual' ? 'Tap the product price on the webpage to select it.' : 'Scanning this product page…';
-            renderCandidates();
+            if (mode === 'automatic') {
+              selected = '';
+              status.textContent = 'Scanning for prices…';
+              renderCandidates();
+            } else {
+              selected = '';
+              renderCandidates();
+              status.textContent = 'Tap the product price on the webpage.';
+            }
           }
           panel.querySelector('#rdp-auto').addEventListener('click', function () { setMode('automatic'); });
           panel.querySelector('#rdp-manual').addEventListener('click', function () { setMode('manual'); });
-          panel.querySelector('#rdp-cancel').addEventListener('click', function () { location.href = 'remindo-dropbuy://cancel'; });
-          panel.querySelector('#rdp-confirm').addEventListener('click', function () {
-            if (!selected) { status.textContent = 'Select a product price before confirming.'; return; }
+          header.querySelector('#rdp-back').addEventListener('click', function () { location.href = 'remindo-dropbuy://cancel'; });
+          continueButton.addEventListener('click', function () {
+            if (!selected) return;
             var title = document.querySelector('meta[property="og:title"]')?.content || document.title || '';
             var image = document.querySelector('meta[property="og:image"]')?.content || document.querySelector('img')?.src || '';
             var currency = selected.indexOf('₹') >= 0 || /INR|Rs/i.test(selected) ? '₹' : '';
-            location.href = 'remindo-dropbuy://confirm?price=' + encodeURIComponent(selected.replace(/^(₹|Rs\.?|INR)\s*/i,'')) + '&title=' + encodeURIComponent(title) + '&image=' + encodeURIComponent(image) + '&currency=' + encodeURIComponent(currency);
+            location.href = 'remindo-dropbuy://confirm?price=' + encodeURIComponent(selected.replace(/^(₹|Rs\\.?|INR)\\s*/i,'')) + '&title=' + encodeURIComponent(title) + '&image=' + encodeURIComponent(image) + '&currency=' + encodeURIComponent(currency);
           });
           document.addEventListener('click', function (event) {
-            if (mode !== 'manual' || panel.contains(event.target)) return;
+            if (mode !== 'manual' || panel.contains(event.target) || header.contains(event.target)) return;
             var text = (event.target && (event.target.innerText || event.target.textContent) || '').trim();
-            var match = text.match(/(?:₹|Rs\.?\s?|INR\s?)[\s]*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
+            var match = text.match(/(?:₹|Rs\\.?\\s?|INR\\s?)[\\s]*[0-9][0-9,]*(?:\\.[0-9]{1,2})?/i);
             if (match) {
-              selected = match[0].replace(/\s+/g,' ').trim();
+              selected = match[0].replace(/\\s+/g,' ').trim();
               status.textContent = 'Selected price: ' + selected;
               renderCandidates();
             }
           }, true);
           renderCandidates();
+          var observer = new MutationObserver(function () {
+            if (mode === 'automatic') renderCandidates();
+          });
+          observer.observe(document.body, {childList:true,subtree:true,characterData:true});
+          setTimeout(renderCandidates, 900);
+          setTimeout(renderCandidates, 2200);
         })();
     """.trimIndent()
 
