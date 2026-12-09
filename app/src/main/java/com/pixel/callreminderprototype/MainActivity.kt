@@ -364,7 +364,7 @@ class MainActivity : Activity() {
                     orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16),dp(10),dp(16),dp(10))
                     background = shape(green,edge,18); isClickable = true
                 }
-                priceLabel = label("Scanning price…",20f,greenText,true)
+                priceLabel = label("Checking product image and price…",16f,greenText,true)
                 priceCard.addView(priceLabel,LinearLayout.LayoutParams(-1,dp(30)))
                 panel.addView(priceCard,LinearLayout.LayoutParams(-1,dp(68)).apply { bottomMargin = dp(12) })
 
