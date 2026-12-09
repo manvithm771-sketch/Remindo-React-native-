@@ -249,7 +249,7 @@ export function App() {
   return (
     <div
       className={`min-h-screen ${
-        screen.kind === "settings"
+        screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-privacy" || screen.kind === "settings-feedback"
           ? "bg-black text-white"
           : selectedTab === "reminder"
             ? "bg-[#FADFB6] text-[#19191D]"
