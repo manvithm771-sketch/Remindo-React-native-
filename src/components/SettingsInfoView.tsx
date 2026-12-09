@@ -41,7 +41,7 @@ export function SettingsInfoView({ page, onBack }: SettingsInfoViewProps) {
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
 
   return (
-    <main className="min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+12px)] text-white">
+    <main className="relative -top-2 min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+12px)] text-white">
       <header className="relative flex min-h-12 items-center justify-center">
         <button
           type="button"
