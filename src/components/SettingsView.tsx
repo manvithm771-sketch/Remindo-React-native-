@@ -104,7 +104,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenFaq, o
       onToast("Please enter your name.");
       return;
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(trimmedEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       onToast("Please enter a valid email address.");
       return;
     }
