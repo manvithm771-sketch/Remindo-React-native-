@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowRight, Check, ChevronDown, ChevronLeft, Pencil, Plus, ShoppingBag, Target, TrendingDown, TrendingUp, Upload } from "lucide-react";
+import { Activity, ArrowRight, Check, ChevronDown, ChevronLeft, Pencil, Plus, ShoppingBag, Target, TrendingDown, TrendingUp } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { triggerTapHaptic } from "../services/soundEffects";
@@ -383,14 +383,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
               <h1 className="rounded-[13px] border-2 border-[#B8B4A2] bg-[#211F18]/80 px-4 py-2 text-[16px] font-extrabold uppercase tracking-wide text-[#E8E2CE]">Add Product</h1>
             </div>
-            <section className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-[112px] w-[112px] shrink-0 items-center justify-center overflow-hidden rounded-[17px] border-2 border-[#B8B4A2] bg-[#211F18]">{activeDraftImage && !imageFailed ? <img src={activeDraftImage} alt={draft.title} onError={() => { if (draft.imageUrls && imageIndex + 1 < draft.imageUrls.length) setImageIndex((index) => index + 1); else setImageFailed(true); }} className="h-full w-full object-contain" /> : <ShoppingBag className="h-9 w-9 text-[#B8B4A2]" />}</div>
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <label className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[14px] border-2 border-[#B8B4A2] bg-[#35A85C] px-2 text-[13px] font-extrabold uppercase tracking-wide text-[#07170B]"><Upload className="h-4 w-4" /> Change Image<input type="file" accept="image/*" className="hidden" onChange={(event) => { const input = event.currentTarget; const file = input.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const value = String(reader.result || ""); if (value.startsWith("data:image/")) { setDraft((current) => current ? { ...current, imageUrl: value, imageUrls: [value] } : current); setImageIndex(0); setImageFailed(false); } }; reader.readAsDataURL(file); input.value = ""; }} /></label>
-                  <button type="button" onClick={() => { setDraft((current) => current ? { ...current, imageUrl: undefined, imageUrls: [] } : current); setImageFailed(true); setImageIndex(0); }} className="min-h-[46px] rounded-[14px] border-2 border-[#B8B4A2] bg-[#211F18] px-3 text-[13px] font-extrabold uppercase tracking-wide text-[#E8E2CE]">Remove</button>
-                </div>
-              </div>
+            <section className="flex justify-center">
+              <div className="flex h-[112px] w-[112px] shrink-0 items-center justify-center overflow-hidden rounded-[17px] border-2 border-[#B8B4A2] bg-[#211F18]">{activeDraftImage && !imageFailed ? <img src={activeDraftImage} alt={draft.title} onError={() => { if (draft.imageUrls && imageIndex + 1 < draft.imageUrls.length) setImageIndex((index) => index + 1); else setImageFailed(true); }} className="h-full w-full object-contain" /> : <ShoppingBag className="h-9 w-9 text-[#B8B4A2]" />}</div>
             </section>
             <section className="space-y-3">
               <div className="space-y-1.5"><label htmlFor="dropbuy-current-price" className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Current Price</label><div className="flex h-[51px] w-full items-center rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 focus-within:border-[#E8E2CE]"><span className="mr-2 shrink-0 text-[14px] font-semibold text-[#E8E2CE]">{currencySymbol}</span><input id="dropbuy-current-price" type="number" inputMode="decimal" min="0" step="0.01" value={editCurrentPrice} onChange={(event) => setEditCurrentPrice(event.target.value)} placeholder="499.00" className="h-full min-w-0 flex-1 bg-transparent text-[13px] font-semibold text-[#E8E2CE] placeholder:text-[#8E8879] outline-none" /></div></div>
