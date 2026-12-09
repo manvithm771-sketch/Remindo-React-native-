@@ -34,6 +34,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.view.Gravity
+import android.view.View
 import androidx.webkit.WebViewAssetLoader
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
