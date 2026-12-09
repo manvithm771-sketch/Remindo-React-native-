@@ -55,7 +55,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [targetPrice, setTargetPrice] = useState("");
   const [checkIntervalMinutes, setCheckIntervalMinutes] = useState("60");
-  const [customInterval, setCustomInterval] = useState("");
   const [editCurrentPrice, setEditCurrentPrice] = useState("");
   const [currencyCode, setCurrencyCode] = useState("INR");
   const [priceRefreshing, setPriceRefreshing] = useState(false);
@@ -226,7 +225,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       setDraft(null);
       setTargetPrice("");
       setCheckIntervalMinutes("60");
-      setCustomInterval("");
       setEditCurrentPrice("");
       setMetadataNotice("");
       setImageFailed(false);
@@ -320,7 +318,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             <section className="space-y-3">
               <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Check in Every</div>
               <div className="grid grid-cols-4 gap-2">
-                {[["5","5 minutes"],["10","10 minutes"],["20","20 minutes"],["25","25 minutes"],["30","30 minutes"],["45","45 minutes"],["60","1 hour"],["90","1 hour 30 minutes"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => { setCheckIntervalMinutes(value); setCustomInterval(""); }} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
+                {[["5","5 minutes"],["10","10 minutes"],["20","20 minutes"],["25","25 minutes"],["30","30 minutes"],["45","45 minutes"],["60","1 hour"],["90","1 hour 30 minutes"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => setCheckIntervalMinutes(value) className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
               </div>
             </section>
             <section className="space-y-3">
@@ -335,7 +333,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               </div>
             </section>
             {metadataNotice && <p role="status" className="rounded-xl border border-[#B8B4A2] bg-[#211F18] px-3 py-2 text-[12px] leading-relaxed text-[#E8E2CE]">{metadataNotice}</p>}
-            <button type="button" onClick={() => { if (checkIntervalMinutes === "custom") { const minutes = Number(customInterval); if (!Number.isInteger(minutes) || minutes < 5 || minutes > 43200) { setMetadataNotice("Enter a custom interval between 5 and 43200 minutes."); return; } } if (!editCurrentPrice.trim()) { setMetadataNotice("Enter the current product price."); return; } handleSaveProduct(checkIntervalMinutes === "custom" ? Number(customInterval) : Number(checkIntervalMinutes)); }} className="mt-1 min-h-[66px] w-full rounded-[17px] border-2 border-[#B8B4A2] bg-[#35A85C] text-[15px] font-extrabold uppercase tracking-wide text-[#07170B] shadow-[0_3px_0_rgba(0,0,0,0.3)]">Save Product</button>
+            <button type="button" onClick={() => { if (!editCurrentPrice.trim()) { setMetadataNotice("Enter the current product price."); return; } handleSaveProduct(Number(checkIntervalMinutes)); }} className="mt-1 min-h-[66px] w-full rounded-[17px] border-2 border-[#B8B4A2] bg-[#35A85C] text-[15px] font-extrabold uppercase tracking-wide text-[#07170B] shadow-[0_3px_0_rgba(0,0,0,0.3)]">Save Product</button>
           </main>
 ) : (
           <main className="flex flex-1 flex-col px-5 pt-3 pb-8">
