@@ -360,7 +360,7 @@ class MainActivity : Activity() {
                 }
                 header.addView(back,LinearLayout.LayoutParams(dp(40),dp(62)))
                 val titleStack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-                titleStack.addView(label("SELECT PRICE",19f,cream,true).apply { gravity = Gravity.CENTER })
+                titleStack.addView(label("DROPBUY",19f,cream,true).apply { gravity = Gravity.CENTER })
                 titleStack.addView(label("🔒  " + uri.host,11f,muted,true).apply {
                     gravity = Gravity.CENTER; setPadding(dp(8),dp(3),dp(8),dp(3)); background = shape(android.graphics.Color.rgb(43,41,31),null,12)
                 })
