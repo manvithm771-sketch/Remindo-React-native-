@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, Link2, MoreVertical, Plus, ShoppingBag } from "lucide-react";
+import { ChevronLeft, MoreVertical, Plus, ShoppingBag } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { SwipeRightButton } from "./SwipeRightButton";
@@ -406,24 +406,37 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       </div>
 
       {linkDialogOpen && (
-        <div className="fixed inset-0 z-[100] flex min-h-screen flex-col bg-[#080807] px-5 pt-[max(28px,env(safe-area-inset-top))] pb-[max(22px,env(safe-area-inset-bottom))] text-white">
-          <header className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => { setLinkDialogOpen(false); setProductLink(""); setMetadataNotice(""); }}
-              aria-label="Back"
-              className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#B9AE91] text-[30px] leading-none text-white"
-            >
-              ‹
-            </button>
-            <h2 className="text-[18px] font-extrabold tracking-[0.12em] text-[#F4EBD0]">DROP A LINK</h2>
-            <span className="h-12 w-12" />
-          </header>
-          <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center pb-10">
-            <h3 className="mb-2 text-[25px] font-bold text-[#F4EBD0]">Drop a link.</h3>
-            <p className="mb-5 text-[13px] leading-relaxed text-[#BEB7A5]">Add the product link from any shop.</p>
-            <div className="flex min-h-[54px] items-center gap-2 rounded-xl border-2 border-[#B9AE91] bg-[#211F18] px-3">
-              <Link2 className="h-4 w-4 shrink-0 text-[#D9CFB5]" />
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setLinkDialogOpen(false);
+              setProductLink("");
+              setMetadataNotice("");
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dropbuy-link-title"
+            className="w-full rounded-t-[28px] border-t border-[#75664D] bg-[#080807] px-5 pt-5 pb-[max(22px,env(safe-area-inset-bottom))] text-white shadow-[0_-12px_40px_rgba(0,0,0,0.45)] animate-in slide-in-from-bottom duration-300"
+          >
+            <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-[#777064]" />
+            <header className="mb-5 flex items-center justify-between">
+              <h2 id="dropbuy-link-title" className="text-[18px] font-extrabold tracking-[0.12em] text-[#F4EBD0]">DROPBUY</h2>
+              <button
+                type="button"
+                onClick={() => { setLinkDialogOpen(false); setProductLink(""); setMetadataNotice(""); }}
+                aria-label="Close"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#655C4B] text-[23px] leading-none text-white"
+              >
+                ×
+              </button>
+            </header>
+            <div className="mx-auto w-full max-w-md">
+              <h3 className="mb-2 text-[22px] font-bold text-[#F4EBD0]">Add a product link</h3>
+              <p className="mb-5 text-[13px] leading-relaxed text-[#BEB7A5]">Add the product link from any shop.</p>
               <input
                 autoFocus
                 type="url"
@@ -431,47 +444,32 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 value={productLink}
                 onChange={(event) => { setProductLink(event.target.value); setMetadataNotice(""); }}
                 onKeyDown={(event) => { if (event.key === "Enter") void handleConfirmLink(); }}
-                placeholder="Paste product link here"
+                placeholder="Enter product link here"
                 aria-label="Product link"
-                className="min-w-0 flex-1 bg-transparent py-3 text-[14px] text-white outline-none placeholder:text-[#928A78]"
+                className="min-h-[54px] w-full rounded-xl border-2 border-[#B9AE91] bg-[#211F18] px-4 py-3 text-[14px] text-white outline-none placeholder:text-[#928A78] focus:border-[#F4EBD0]"
               />
+              {metadataNotice && (
+                <p role="alert" className="mt-3 text-[12px] text-[#F0A58D]">{metadataNotice}</p>
+              )}
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => { setLinkDialogOpen(false); setProductLink(""); setMetadataNotice(""); }}
+                  className="min-h-[48px] rounded-xl border-2 border-[#B9AE91] bg-transparent px-4 text-[14px] font-bold text-[#F4EBD0]"
+                >
+                  CANCEL
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleConfirmLink()}
+                  disabled={!productLink.trim() || isOpeningPreview}
+                  className="min-h-[48px] rounded-xl bg-[#35C65F] px-4 text-[14px] font-extrabold text-[#07170B] disabled:opacity-40"
+                >
+                  {isOpeningPreview ? "OPENING WEBSITE…" : "CONTINUE"}
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  const text = await navigator.clipboard.readText();
-                  if (text.trim()) { setProductLink(text.trim()); setMetadataNotice(""); }
-                  else setMetadataNotice("Your clipboard is empty.");
-                } catch {
-                  setMetadataNotice("Paste the product link into the box above.");
-                }
-              }}
-              className="mt-3 min-h-[46px] w-full rounded-xl border border-[#B9AE91] bg-[#211F18] text-[12px] font-bold tracking-wide text-[#F4EBD0]"
-            >
-              PASTE FROM CLIPBOARD
-            </button>
-            {metadataNotice && (
-              <p role="alert" className="mt-3 text-[12px] text-[#F0A58D]">{metadataNotice}</p>
-            )}
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => { setLinkDialogOpen(false); setProductLink(""); setMetadataNotice(""); }}
-                className="min-h-[48px] rounded-xl border-2 border-[#B9AE91] bg-transparent px-4 text-[14px] font-bold text-[#F4EBD0]"
-              >
-                CANCEL
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleConfirmLink()}
-                disabled={!productLink.trim() || isOpeningPreview}
-                className="min-h-[48px] rounded-xl bg-[#35C65F] px-4 text-[14px] font-extrabold text-[#07170B] disabled:opacity-40"
-              >
-                {isOpeningPreview ? "OPENING WEBSITE…" : "CONTINUE"}
-              </button>
-            </div>
-          </div>
+          </section>
         </div>
       )}
     </div>
