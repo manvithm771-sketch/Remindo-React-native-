@@ -527,9 +527,13 @@ class MainActivity : Activity() {
           if (!title) {
             title = headingNode && headingNode.innerText ? headingNode.innerText.trim() : document.title || '';
           }
-          var productRegion = headingNode && headingNode.closest(
-            '[itemtype*="Product"],[data-testid*="product"],.product-detail,.product-info,.pdp-details,.product__info-container'
-          );
+          // Amazon pages do not consistently wrap the H1 in a semantic Product
+          // container. Prefer the retailer's product-detail roots before generic fallbacks.
+          var productRegion =
+            document.querySelector('#dp-container, #ppd, #centerCol, #右Col') ||
+            (headingNode && headingNode.closest(
+              '[itemtype*="Product"],[data-testid*="product"],.product-detail,.product-info,.pdp-details,.product__info-container'
+            ));
           // Select from the product gallery actually rendered in this WebView.
           // Visible, large gallery images outrank social metadata and JSON-LD fallbacks.
           var imageCandidates = [];
@@ -577,9 +581,16 @@ class MainActivity : Activity() {
           var source = '';
           var priceSelectors = [
             '[data-testid="product-price"]','[data-testid="price"]',
-            '[itemprop="price"][content]','#corePrice_feature_div .a-price:not(.a-text-price) .a-offscreen',
+            '[itemprop="price"][content]',
+            '#corePriceDisplay_mobile_feature_div .a-price:not(.a-text-price) .a-offscreen',
             '#corePriceDisplay_desktop_feature_div .a-price:not(.a-text-price) .a-offscreen',
-            '.priceToPay .a-offscreen','.Nx9bqj.CxhGGd','._30jeq3._16Jk6d',
+            '#corePrice_feature_div .a-price:not(.a-text-price) .a-offscreen',
+            '#apex_mobile .a-price:not(.a-text-price) .a-offscreen',
+            '#apex_desktop .a-price:not(.a-text-price) .a-offscreen',
+            '#apexPriceToPay .a-offscreen','.apexPriceToPay .a-offscreen',
+            '.priceToPay .a-offscreen','#priceblock_dealprice','#priceblock_ourprice',
+            '.a-price:not(.a-text-price) .a-offscreen',
+            '.Nx9bqj.CxhGGd','._30jeq3._16Jk6d',
             '.pdp-price .selling-price','.pdp-price strong',
             '.price__current','.price-item--sale','.product__price .price',
             '.product-price .current-price','.selling-price','[data-product-price]'
