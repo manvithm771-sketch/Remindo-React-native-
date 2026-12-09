@@ -296,7 +296,6 @@ class MainActivity : Activity() {
             try {
                 closeProductPreview()
                 productPreviewRequestId = requestId
-                var previewNavigationStarted = false
                 val actionBarHeight = (82 * resources.displayMetrics.density).toInt()
                 val topInset = ViewCompat.getRootWindowInsets(rootLayout)
                     ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
@@ -314,7 +313,6 @@ class MainActivity : Activity() {
                     webViewClient = object : WebViewClient() {
                         override fun onPageStarted(view: WebView?, pageUrl: String?, favicon: Bitmap?) {
                             super.onPageStarted(view, pageUrl, favicon)
-                            previewNavigationStarted = true
                         }
 
                         override fun onReceivedError(
