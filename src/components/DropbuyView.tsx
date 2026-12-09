@@ -301,7 +301,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
          ) : draft ? (
           <main className="flex flex-1 flex-col gap-4 px-5 pt-1 pb-8">
             <div className="flex items-center justify-between">
-              <button type="button" onClick={() => { setDraft(null); setTargetPrice(""); setMetadataNotice(""); }} aria-label="Back" className="flex h-12 w-12 items-center justify-center rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18]/80 text-[#E8E2CE]"><ChevronLeft className="h-6 w-6" /></button>
+
               <h1 className="rounded-[13px] border-2 border-[#B8B4A2] bg-[#211F18]/80 px-4 py-2 text-[16px] font-extrabold uppercase tracking-wide text-[#E8E2CE]">Add Product</h1>
             </div>
             <section className="space-y-3">
