@@ -287,15 +287,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 <p className="mt-1 text-[12px] text-[#6B5745]">This may take a few seconds.</p>
               </div>
             ) : products.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-                <div className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-[#FEEBCC]">
-                  <ShoppingBag className="h-10 w-10 text-[#8B735D]" />
-                </div>
-                <h2 className="mt-5 text-[16px] font-semibold text-[#3E1C06]">No products added</h2>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#6B5745]">
-                  Tap + to add a product link and set the price you want.
-                </p>
-              </div>
+              <div className="flex-1" />
             ) : (
               <div className="space-y-3">
                 {products.map((product) => (
