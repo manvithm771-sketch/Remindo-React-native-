@@ -308,7 +308,6 @@ class MainActivity : Activity() {
                 var pollProductDetection: ((WebView, Int, String, Int) -> Unit)? = null
                 var continueWithSelectedPrice: (() -> Unit)? = null
                 val cream = android.graphics.Color.rgb(235,228,202)
-                val muted = android.graphics.Color.rgb(184,177,151)
                 val green = android.graphics.Color.rgb(50,171,91)
                 val greenText = android.graphics.Color.rgb(10,44,24)
                 val edge = android.graphics.Color.rgb(174,164,127)
@@ -494,70 +493,6 @@ class MainActivity : Activity() {
             }
         }
         return true
-    }
-
-    private fun captureProductImageFallback(view: WebView, callback: (String?) -> Unit) {
-        val locateScript = """
-            (function () {
-              var candidates = Array.prototype.slice.call(document.images || []).filter(function (img) {
-                var r = img.getBoundingClientRect();
-                var alt = (img.alt || '').toLowerCase();
-                return img.naturalWidth >= 140 && img.naturalHeight >= 140 &&
-                  r.width >= 100 && r.height >= 100 &&
-                  !/logo|icon|avatar|banner|sprite|payment|badge|recommend|related/.test(alt);
-              });
-              candidates.sort(function (a, b) {
-                function score(img) {
-                  var c = String(img.className || '') + ' ' + String(img.parentElement && img.parentElement.className || '');
-                  var r = img.getBoundingClientRect();
-                  return Math.min(r.width, 500) + (/product|gallery|main|hero|zoom/i.test(c) ? 500 : 0);
-                }
-                return score(b) - score(a);
-              });
-              if (!candidates.length) return '';
-              var img = candidates[0];
-              img.scrollIntoView({block:'center', inline:'center'});
-              var r = img.getBoundingClientRect();
-              return JSON.stringify({left:r.left,top:r.top,width:r.width,height:r.height,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight});
-            })();
-        """.trimIndent()
-        view.evaluateJavascript(locateScript) { raw ->
-            try {
-                val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
-                if (decoded.isNullOrBlank()) { callback(null); return@evaluateJavascript }
-                val rect = JSONObject(decoded)
-                if (rect.optDouble("naturalWidth") < 140 || rect.optDouble("naturalHeight") < 140) {
-                    callback(null); return@evaluateJavascript
-                }
-                view.postDelayed({
-                    try {
-                        val density = resources.displayMetrics.density
-                        val full = Bitmap.createBitmap(view.width.coerceAtLeast(1), view.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-                        view.draw(android.graphics.Canvas(full))
-                        val left = (rect.optDouble("left") * density).toInt().coerceIn(0, full.width - 1)
-                        val top = (rect.optDouble("top") * density).toInt().coerceIn(0, full.height - 1)
-                        val width = (rect.optDouble("width") * density).toInt().coerceAtLeast(1).coerceAtMost(full.width - left)
-                        val height = (rect.optDouble("height") * density).toInt().coerceAtLeast(1).coerceAtMost(full.height - top)
-                        var cropped = Bitmap.createBitmap(full, left, top, width, height)
-                        full.recycle()
-                        val scale = minOf(1f, 512f / maxOf(cropped.width, cropped.height).toFloat())
-                        if (scale < 1f) {
-                            val resized = Bitmap.createScaledBitmap(cropped, (cropped.width * scale).toInt().coerceAtLeast(1), (cropped.height * scale).toInt().coerceAtLeast(1), true)
-                            cropped.recycle()
-                            cropped = resized
-                        }
-                        val bytes = ByteArrayOutputStream()
-                        cropped.compress(Bitmap.CompressFormat.JPEG, 76, bytes)
-                        cropped.recycle()
-                        callback("data:image/jpeg;base64," + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP))
-                    } catch (_: Exception) {
-                        callback(null)
-                    }
-                }, 500)
-            } catch (_: Exception) {
-                callback(null)
-            }
-        }
     }
 
     private fun dp(value: Int): Int =
