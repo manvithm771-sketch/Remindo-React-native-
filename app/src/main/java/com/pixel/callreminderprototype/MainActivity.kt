@@ -291,198 +291,192 @@ class MainActivity : Activity() {
     private fun showProductPreview(rawUrl: String, requestId: String): Boolean {
         val uri = Uri.parse(rawUrl.trim())
         if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
-
         runOnUiThread {
             try {
                 closeProductPreview()
                 productPreviewRequestId = requestId
-                val actionBarHeight = (82 * resources.displayMetrics.density).toInt()
-                val topInset = ViewCompat.getRootWindowInsets(rootLayout)
-                    ?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
-
+                val topInset = ViewCompat.getRootWindowInsets(rootLayout)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+                val headerHeight = dp(88)
+                val panelHeight = dp(372)
+                var chosenPrice = ""
+                var currency = "₹"
+                var manualMode = false
+                var priceLabel: TextView? = null
+                var manualField: android.widget.EditText? = null
+                val cream = android.graphics.Color.rgb(235,228,202)
+                val muted = android.graphics.Color.rgb(184,177,151)
+                val dark = android.graphics.Color.rgb(20,19,13)
+                val green = android.graphics.Color.rgb(50,171,91)
+                val greenText = android.graphics.Color.rgb(10,44,24)
+                val edge = android.graphics.Color.rgb(174,164,127)
+                fun shape(color: Int, stroke: Int? = null, radius: Int = 14) = GradientDrawable().apply {
+                    setColor(color); cornerRadius = dp(radius).toFloat()
+                    if (stroke != null) setStroke(dp(2), stroke)
+                }
+                fun label(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+                    text = value; textSize = size; setTextColor(color); gravity = Gravity.CENTER_VERTICAL
+                    if (bold) setTypeface(null, Typeface.BOLD)
+                }
                 val preview = WebView(this).apply {
                     setBackgroundColor(android.graphics.Color.WHITE)
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.loadsImagesAutomatically = true
-                    settings.javaScriptCanOpenWindowsAutomatically = false
-                    settings.setSupportMultipleWindows(false)
                     android.webkit.CookieManager.getInstance().setAcceptCookie(true)
                     android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                     webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
-                        override fun onPageStarted(view: WebView?, pageUrl: String?, favicon: Bitmap?) {
-                            super.onPageStarted(view, pageUrl, favicon)
-                        }
-
-                        override fun onReceivedError(
-                            view: WebView?,
-                            request: WebResourceRequest?,
-                            error: android.webkit.WebResourceError?
-                        ) {
-                            super.onReceivedError(view, request, error)
-                            if (request?.isForMainFrame == true) {
-                                val message = error?.description?.toString() ?: "Network error"
-                                closeProductPreview(
-                                    JSONObject().put("requestId", requestId)
-                                        .put("cancelled", true).put("error", message)
-                                )
+                        override fun onPageFinished(view: WebView?, pageUrl: String?) {
+                            super.onPageFinished(view, pageUrl)
+                            val id = JSONObject.quote(requestId)
+                            webView.post { webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$id}}));", null) }
+                            view?.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
+                                try {
+                                    val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
+                                    val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
+                                    val found = data.optString("price", "").trim()
+                                    currency = data.optString("currency", "₹").ifBlank { "₹" }
+                                    chosenPrice = found.replace(Regex("[^0-9.,]"), "").replace(",", "")
+                                    priceLabel?.text = if (found.isBlank()) "No price detected — use Manual" else currency + found
+                                } catch (_: Exception) { priceLabel?.text = "No price detected — use Manual" }
                             }
                         }
-
-                        override fun shouldOverrideUrlLoading(
-                            view: WebView?,
-                            request: WebResourceRequest?
-                        ): Boolean {
+                        override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?) {
+                            super.onReceivedError(view, request, error)
+                            if (request?.isForMainFrame == true) closeProductPreview(JSONObject().put("requestId",requestId).put("cancelled",true).put("error",error?.description?.toString() ?: "Network error"))
+                        }
+                        override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                             val target = request?.url ?: return true
-                            if (target.scheme == "remindo-dropbuy") return true
                             return target.scheme != "https" && target.scheme != "http"
                         }
                     }
                 }
-
-                val actionBar = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(16), dp(10), dp(16), dp(10))
-                    setBackgroundColor(android.graphics.Color.rgb(17, 17, 15))
-                    elevation = dp(8).toFloat()
+                val header = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(16),dp(8),dp(16),dp(8)); setBackgroundColor(android.graphics.Color.rgb(17,16,11)); elevation = dp(5).toFloat()
                 }
+                val back = label("‹",34f,cream).apply {
+                    gravity = Gravity.CENTER; background = shape(dark,edge,18); isClickable = true
+                    setOnClickListener { closeProductPreview(JSONObject().put("requestId",requestId).put("cancelled",true)) }
+                }
+                header.addView(back,LinearLayout.LayoutParams(dp(62),dp(62)))
+                val titleStack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+                titleStack.addView(label("SELECT PRICE",19f,cream,true).apply { gravity = Gravity.CENTER })
+                titleStack.addView(label("🔒  " + uri.host,11f,muted,true).apply {
+                    gravity = Gravity.CENTER; setPadding(dp(8),dp(3),dp(8),dp(3)); background = shape(android.graphics.Color.rgb(43,41,31),null,12)
+                })
+                header.addView(titleStack,LinearLayout.LayoutParams(0,dp(68),1f))
+                val phone = label("▣",25f,greenText,true).apply {
+                    gravity = Gravity.CENTER; background = shape(green,edge,18); isClickable = true
+                    setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW,uri)) } catch (_:Exception) {} }
+                }
+                header.addView(phone,LinearLayout.LayoutParams(dp(62),dp(62)))
 
-                fun actionButton(
-                    label: String,
-                    backgroundColor: Int,
-                    foregroundColor: Int,
-                    borderColor: Int?
-                ): TextView {
-                    return TextView(this).apply {
-                        text = label
-                        gravity = Gravity.CENTER
-                        setTextColor(foregroundColor)
-                        textSize = 14f
-                        setTypeface(null, Typeface.BOLD)
-                        isClickable = true
-                        isFocusable = true
-                        background = GradientDrawable().apply {
-                            setColor(backgroundColor)
-                            cornerRadius = dp(12).toFloat()
-                            if (borderColor != null) setStroke(dp(2), borderColor)
+                val panel = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(14),dp(18),dp(18))
+                    background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,intArrayOf(android.graphics.Color.rgb(31,29,18),android.graphics.Color.rgb(13,13,10))).apply {
+                        cornerRadii = floatArrayOf(dp(28).toFloat(),dp(28).toFloat(),dp(28).toFloat(),dp(28).toFloat(),0f,0f,0f,0f)
+                        setStroke(dp(2),edge)
+                    }
+                    elevation = dp(12).toFloat()
+                }
+                val handle = View(this).apply { background = shape(android.graphics.Color.rgb(105,101,79),null,20) }
+                panel.addView(handle,LinearLayout.LayoutParams(dp(58),dp(5)).apply { gravity = Gravity.CENTER; bottomMargin = dp(16) })
+                val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; background = shape(dark,edge,16); setPadding(dp(3),dp(3),dp(3),dp(3)) }
+                val auto = label("AUTOMATIC",14f,dark,true).apply { gravity = Gravity.CENTER; background = shape(cream,null,13) }
+                val manual = label("MANUAL",14f,muted,true).apply { gravity = Gravity.CENTER; background = shape(android.graphics.Color.TRANSPARENT,null,13) }
+                tabs.addView(auto,LinearLayout.LayoutParams(0,dp(52),1f)); tabs.addView(manual,LinearLayout.LayoutParams(0,dp(52),1f))
+                panel.addView(tabs,LinearLayout.LayoutParams(-1,dp(58)).apply { bottomMargin = dp(16) })
+                val statusRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                val dot = View(this).apply { background = shape(green,null,20) }
+                statusRow.addView(dot,LinearLayout.LayoutParams(dp(12),dp(12)).apply { marginEnd = dp(10) })
+                val status = label("We found these prices — tap the right one",12f,cream,true)
+                status.maxLines = 2
+                statusRow.addView(status,LinearLayout.LayoutParams(0,dp(42),1f))
+                val rescan = label("⟳  RESCAN",11f,muted,true).apply {
+                    gravity = Gravity.CENTER; setPadding(dp(10),0,dp(10),0); background = shape(android.graphics.Color.rgb(43,41,31)); isClickable = true
+                    setOnClickListener {
+                        status.text = "Scanning this product page…"
+                        preview.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
+                            try {
+                                val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
+                                val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
+                                val found = data.optString("price","").trim()
+                                chosenPrice = found.replace(Regex("[^0-9.,]"),"").replace(",","")
+                                currency = data.optString("currency","₹").ifBlank { "₹" }
+                                priceLabel?.text = if (found.isBlank()) "No price detected — use Manual" else currency + found
+                                status.text = if (found.isBlank()) "No price found — switch to Manual" else "We found these prices — tap the right one"
+                            } catch (_:Exception) { status.text = "Could not scan — switch to Manual" }
                         }
                     }
                 }
-
-                val cancelButton = actionButton(
-                    "CANCEL",
-                    android.graphics.Color.TRANSPARENT,
-                    android.graphics.Color.rgb(244, 235, 208),
-                    android.graphics.Color.rgb(185, 174, 145)
-                )
-                val confirmButton = actionButton(
-                    "CONFIRM",
-                    android.graphics.Color.rgb(53, 198, 95),
-                    android.graphics.Color.rgb(7, 23, 11),
-                    null
-                )
-
-                cancelButton.setOnClickListener {
-                    closeProductPreview(
-                        JSONObject().put("requestId", requestId).put("cancelled", true)
-                    )
+                statusRow.addView(rescan,LinearLayout.LayoutParams(-2,dp(36)))
+                panel.addView(statusRow,LinearLayout.LayoutParams(-1,dp(48)).apply { bottomMargin = dp(8) })
+                val priceCard = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16),dp(10),dp(16),dp(10))
+                    background = shape(green,edge,18); isClickable = true
                 }
-
-                confirmButton.setOnClickListener {
-                    confirmButton.isEnabled = false
-                    confirmButton.text = "PLEASE WAIT…"
-                    val currentPreview = productPreviewWebView
-                    if (currentPreview == null) {
-                        closeProductPreview(
-                            JSONObject().put("requestId", requestId)
-                                .put("cancelled", true)
-                                .put("error", "The product website is no longer available.")
-                        )
-                        return@setOnClickListener
-                    }
-                    currentPreview.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { rawResult ->
-                        try {
-                            val decoded = org.json.JSONTokener(rawResult ?: "null").nextValue() as? String
-                            val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
-                            val payload = JSONObject()
-                                .put("requestId", requestId)
-                                .put("cancelled", false)
-                                .put("url", currentPreview.url ?: rawUrl)
-                                .put("title", data.optString("title", ""))
-                                .put("imageUrl", data.optString("image", ""))
-                                .put("currentPrice", data.optString("price", ""))
-                                .put("currency", data.optString("currency", ""))
-                            closeProductPreview(payload)
-                        } catch (error: Exception) {
-                            confirmButton.isEnabled = true
-                            confirmButton.text = "CONFIRM"
-                            android.util.Log.e("DropbuyPreview", "Could not read product details", error)
-                            Toast.makeText(
-                                this@MainActivity,
-                                "Could not read product details. Please try Confirm again.",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                priceLabel = label("Scanning price…",20f,greenText,true)
+                priceCard.addView(priceLabel,LinearLayout.LayoutParams(-1,dp(30)))
+                priceCard.addView(label("likely · tap to confirm or pick another",12f,greenText,true))
+                panel.addView(priceCard,LinearLayout.LayoutParams(-1,dp(78)).apply { bottomMargin = dp(10) })
+                manualField = android.widget.EditText(this).apply {
+                    hint = "Enter current product price"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    setSingleLine(true); textSize = 16f; setTextColor(cream); setHintTextColor(muted); setPadding(dp(14),0,dp(14),0)
+                    background = shape(android.graphics.Color.rgb(43,41,31),edge); visibility = View.GONE
+                }
+                panel.addView(manualField,LinearLayout.LayoutParams(-1,dp(54)).apply { bottomMargin = dp(10) })
+                fun switchMode(isManual: Boolean) {
+                    manualMode = isManual
+                    auto.background = shape(if (isManual) android.graphics.Color.TRANSPARENT else cream,null,13)
+                    auto.setTextColor(if (isManual) muted else dark)
+                    manual.background = shape(if (isManual) cream else android.graphics.Color.TRANSPARENT,null,13)
+                    manual.setTextColor(if (isManual) dark else muted)
+                    status.text = if (isManual) "Enter the current price shown on the website" else "We found these prices — tap the right one"
+                    priceCard.visibility = if (isManual) View.GONE else View.VISIBLE
+                    manualField?.visibility = if (isManual) View.VISIBLE else View.GONE
+                }
+                auto.setOnClickListener { switchMode(false) }; manual.setOnClickListener { switchMode(true) }
+                priceCard.setOnClickListener { if (chosenPrice.isNotBlank()) priceLabel?.text = currency + chosenPrice + "  ✓" }
+                val continueButton = label("CONTINUE  ›",16f,greenText,true).apply {
+                    gravity = Gravity.CENTER; background = shape(green,edge,18); isClickable = true
+                    setOnClickListener {
+                        val amount = if (manualMode) manualField?.text?.toString()?.trim().orEmpty() else chosenPrice
+                        if (amount.toDoubleOrNull() == null || amount.toDouble() <= 0) {
+                            Toast.makeText(this@MainActivity,"Select or enter a valid product price",Toast.LENGTH_SHORT).show(); return@setOnClickListener
+                        }
+                        val current = productPreviewWebView ?: return@setOnClickListener
+                        isEnabled = false; text = "PLEASE WAIT…"
+                        current.evaluateJavascript(PRODUCT_PREVIEW_DATA_SCRIPT) { raw ->
+                            try {
+                                val decoded = org.json.JSONTokener(raw ?: "null").nextValue() as? String
+                                val data = if (decoded.isNullOrBlank()) JSONObject() else JSONObject(decoded)
+                                val result = JSONObject().put("requestId",requestId).put("cancelled",false)
+                                    .put("url",current.url ?: rawUrl).put("title",data.optString("title",""))
+                                    .put("imageUrl",data.optString("image","")).put("currentPrice",amount)
+                                    .put("currency",if (manualMode) "₹" else currency)
+                                closeProductPreview(result)
+                            } catch (_:Exception) {
+                                isEnabled = true; text = "CONTINUE  ›"
+                                Toast.makeText(this@MainActivity,"Could not read product details. Try again.",Toast.LENGTH_SHORT).show()
+                            }
                         }
                     }
                 }
-
-                actionBar.addView(
-                    cancelButton,
-                    LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) }
-                )
-                actionBar.addView(
-                    confirmButton,
-                    LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginStart = dp(8) }
-                )
-
+                panel.addView(continueButton,LinearLayout.LayoutParams(-1,dp(78)).apply { topMargin = dp(10) })
                 productPreviewWebView = preview
-                productPreviewActionBar = actionBar
-
-                rootLayout.addView(
-                    preview,
-                    FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT
-                    ).apply {
-                        topMargin = topInset
-                        bottomMargin = actionBarHeight
-                    }
-                )
-                rootLayout.addView(
-                    actionBar,
-                    FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        actionBarHeight,
-                        Gravity.BOTTOM
-                    )
-                )
-
-                // Tell React that the native in-app browser is now visibly attached.
-                // Do not wait for onPageStarted: some stores delay or redirect before
-                // their first navigation callback, which previously left the link
-                // dialog sitting above the preview or timing out.
-                val encodedRequestId = JSONObject.quote(requestId)
-                webView.post {
-                    webView.evaluateJavascript(
-                        "window.dispatchEvent(new CustomEvent('remindo-product-preview-opened',{detail:{requestId:$encodedRequestId}}));",
-                        null
-                    )
-                }
+                productPreviewActionBar = panel
+                rootLayout.addView(preview,FrameLayout.LayoutParams(-1,-1).apply { topMargin = topInset + headerHeight; bottomMargin = panelHeight })
+                rootLayout.addView(header,FrameLayout.LayoutParams(-1,headerHeight,Gravity.TOP).apply { topMargin = topInset })
+                rootLayout.addView(panel,FrameLayout.LayoutParams(-1,panelHeight,Gravity.BOTTOM))
                 preview.loadUrl(uri.toString())
             } catch (error: Exception) {
                 productPreviewWebView?.let { rootLayout.removeView(it); it.destroy() }
                 productPreviewActionBar?.let { rootLayout.removeView(it) }
-                productPreviewWebView = null
-                productPreviewActionBar = null
-                productPreviewRequestId = null
+                productPreviewWebView = null; productPreviewActionBar = null; productPreviewRequestId = null
                 val encodedRequestId = JSONObject.quote(requestId)
                 val encodedMessage = JSONObject.quote(error.message ?: "Android could not display the website.")
-                webView.evaluateJavascript(
-                    "window.dispatchEvent(new CustomEvent('remindo-product-preview-open-error',{detail:{requestId:$encodedRequestId,error:$encodedMessage}}));",
-                    null
-                )
+                webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('remindo-product-preview-open-error',{detail:{requestId:$encodedRequestId,error:$encodedMessage}}));",null)
             }
         }
         return true
