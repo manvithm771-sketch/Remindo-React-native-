@@ -670,21 +670,43 @@ class MainActivity : Activity() {
             if (rect.top > window.innerHeight * 1.8) score -= 120;
             if (rect.width > 0 && rect.height > 0) score += 30;
             addImageCandidate(
-              img.currentSrc || img.src || img.getAttribute('data-zoom-image') || img.getAttribute('data-src') || img.getAttribute('data-original'),
+              img.currentSrc || img.src || img.getAttribute('data-zoom-image') || img.getAttribute('data-original') ||
+                img.getAttribute('data-src') || img.getAttribute('data-lazy-src') || img.getAttribute('data-image') ||
+                (img.getAttribute('srcset') || '').split(',').pop().trim().split(/\\s+/)[0],
               score
             );
           });
 
-          // If a retailer renders its gallery outside normal <img> elements, Product
-          // JSON-LD is the only fallback. Do not substitute generic og:image banners.
-          if (imageCandidates.length === 0 && structuredProduct && structuredProduct.image) {
+          // Product structured data is product-specific, so keep it as a high-priority
+          // source even when the page also contains unrelated visible images.
+          if (structuredProduct && structuredProduct.image) {
             var schemaImages = Array.isArray(structuredProduct.image) ? structuredProduct.image : [structuredProduct.image];
             schemaImages.forEach(function (schemaImage) {
               var schemaUrl = typeof schemaImage === 'string' ? schemaImage :
                 (schemaImage && (schemaImage.url || schemaImage.contentUrl));
-              addImageCandidate(schemaUrl, 500);
+              addImageCandidate(schemaUrl, 1400);
             });
           }
+          // Many shops lazy-load their main image in data attributes or srcset.
+          // Include those product-gallery sources even before the browser swaps them into src.
+          primaryImageSelectors.forEach(function (selector, selectorIndex) {
+            Array.prototype.forEach.call(document.querySelectorAll(selector), function (img) {
+              if (excludedImage(img)) return;
+              var context = nodeContext(img);
+              var score = 900 - selectorIndex * 10;
+              if (productRegion && productRegion.contains(img)) score += 220;
+              addImageCandidate(
+                img.getAttribute('data-zoom-image') ||
+                img.getAttribute('data-original') ||
+                img.getAttribute('data-src') ||
+                img.getAttribute('data-lazy-src') ||
+                img.getAttribute('data-image') ||
+                img.getAttribute('src') ||
+                (img.getAttribute('srcset') || '').split(',').pop().trim().split(/\\s+/)[0],
+                score
+              );
+            });
+          });
           imageCandidates.sort(function (a, b) { return b.score - a.score; });
           imageCandidates = imageCandidates.slice(0, 6).map(function (entry) { return entry.url; });
           var image = imageCandidates[0] || '';
