@@ -577,6 +577,7 @@ export interface DropbuyProduct {
   checkIntervalMinutes?: number;
   createdAt: number;
   lastCheckedAt?: number;
+  totalChecks?: number;
   priceHistory?: DropbuyPricePoint[];
   alerted?: boolean;
   lastCheckError?: string;
