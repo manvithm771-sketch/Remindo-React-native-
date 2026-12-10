@@ -130,7 +130,13 @@ object DropbuyStore {
                         checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf(::isValidCheckInterval) ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = previous?.lastCheckedAt ?: item.optLong("lastCheckedAt", 0L),
-                        priceHistory = previous?.priceHistory ?: parsePriceHistory(item.optJSONArray("priceHistory")),
+                        priceHistory = previous?.priceHistory ?: parsePriceHistory(item.optJSONArray("priceHistory")).ifEmpty {
+                            val initialPrice = item.optString("currentPrice", "").trim()
+                            val initialTimestamp = item.optLong("createdAt", System.currentTimeMillis())
+                            if (initialPrice.toBigDecimalOrNull() != null && initialTimestamp > 0L) {
+                                listOf(DropbuyPricePoint(initialPrice, initialTimestamp, item.optString("currency", "")))
+                            } else emptyList()
+                        },
                         alerted = previous?.alerted ?: item.optBoolean("alerted", false),
                         lastCheckError = previous?.lastCheckError ?: item.optString("lastCheckError", "")
                     )
