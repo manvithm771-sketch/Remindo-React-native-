@@ -142,6 +142,13 @@ export function AutomationItemEditorView({
     const trimmedTitle = titleInput.trim();
     const trimmedNote = noteInput.trim();
 
+    if (isTablets) {
+      const titleLetterCount = (trimmedTitle.match(/\p{L}/gu) || []).length;
+      const invalidTabletName = titleLetterCount < 4;
+      setFieldErrors({ title: invalidTabletName, description: false });
+      if (invalidTabletName) return null;
+    }
+
     if (isAutoReminder) {
       const titleLetterCount = (trimmedTitle.match(/\p{L}/gu) || []).length;
       const noteLetterCount = (trimmedNote.match(/\p{L}/gu) || []).length;
