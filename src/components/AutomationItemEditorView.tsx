@@ -47,6 +47,7 @@ export function AutomationItemEditorView({
 }: AutomationItemEditorViewProps) {
   const isTablets = presetKind === "tablets";
   const isHydration = presetKind === "hydration";
+  const isAutoReminder = presetKind === "auto";
 
   const [titleInput, setTitleInput] = useState(item?.title ?? "");
   const [noteInput, setNoteInput] = useState(
@@ -166,15 +167,31 @@ export function AutomationItemEditorView({
       return null;
     }
 
+    if (isAutoReminder) {
+      const titleLetterCount = (trimmedTitle.match(/\\p{L}/gu) || []).length;
+      if (titleLetterCount < 4) {
+        onToast("Reminder name must contain at least 4 letters (spaces are not counted).");
+        return null;
+      }
+    }
+
     if (isTablets && mealOptions && mealOptions.length > 0 &&
         !mealOptions.includes(mealTiming)) {
       onToast("Select the available before or after meal timing.");
       return null;
     }
 
-     if (!isTablets && !isHydration && !trimmedNote) {
+    if (!isTablets && !isHydration && !trimmedNote) {
       onToast("Enter what you want to be reminded about.");
       return null;
+    }
+
+    if (isAutoReminder) {
+      const noteLetterCount = (trimmedNote.match(/\\p{L}/gu) || []).length;
+      if (noteLetterCount < 9) {
+        onToast("What Remind you must contain at least 9 letters (spaces are not counted).");
+        return null;
+      }
     }
 
     return { trimmedTitle, trimmedNote };
