@@ -568,12 +568,14 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 <div className="flex min-h-[51px] w-full items-center rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-3 text-[13px] font-semibold text-[#E8E2CE]">{selectedProduct.checkIntervalMinutes ? ({ 5: "5 minutes", 10: "10 minutes", 20: "20 minutes", 25: "25 minutes", 30: "30 minutes", 45: "45 minutes", 60: "1 hour", 90: "1 hour 30 minutes" } as Record<number, string>)[selectedProduct.checkIntervalMinutes] || `${selectedProduct.checkIntervalMinutes} minutes` : "Not set"}</div>
               </div>
             </section>
-            <section className="space-y-1.5">
-              <p className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Last Checked Time</p>
-              <div className="min-h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-3 text-[13px] font-semibold text-[#E8E2CE]">
-                <p>{selectedProduct.lastCheckedAt ? new Date(selectedProduct.lastCheckedAt).toLocaleString() : "Waiting for first price check"}</p>
-                {selectedProduct.lastCheckError && <p className="mt-2 text-[12px] leading-relaxed text-[#F0A58D]">{selectedProduct.lastCheckError}</p>}
-                {selectedProduct.alerted && <p className="mt-2 text-[12px] font-semibold text-[#9AD5A8]">Target reached · Reminder call requested</p>}
+            <section className="grid grid-cols-2 gap-3 rounded-[24px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-5 text-[#E8E2CE]">
+              <div className="min-w-0 space-y-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Added</p>
+                <p className="break-words text-[14px] font-bold leading-snug">{new Date(selectedProduct.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}</p>
+              </div>
+              <div className="min-w-0 space-y-2 text-right">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Last Update</p>
+                <p className="break-words text-[14px] font-bold leading-snug">{selectedProduct.lastCheckedAt ? new Date(selectedProduct.lastCheckedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }) : "Not updated yet"}</p>
               </div>
             </section>
           </main>
