@@ -178,13 +178,14 @@ export function App() {
     if (typeof window !== "undefined" && window.RemindoNative) {
       const started = window.RemindoNative.requestIncomingCall(
         payload.title,
-        payload.spokenMessage
+        payload.spokenMessage,
+        userAccount?.firstName ?? ""
       );
       if (!started) showToast("Android could not start the reminder call. Check Calling Accounts setup.");
       return;
     }
     setActiveCall(payload);
-  }, [showToast]);
+  }, [showToast, userAccount]);
 
   useCallScheduler({
     reminders,
