@@ -115,13 +115,15 @@ export function ReminderEditorView({
     trimmedDescription: string;
   } | null => {
     const trimmedTitle = title.trim();
-    if (!trimmedTitle) {
-      onToast("Enter a reminder name.");
+    const titleLetterCount = (trimmedTitle.match(/\\p{L}/gu) || []).length;
+    if (titleLetterCount < 4) {
+      onToast("Reminder name must contain at least 4 letters (spaces are not counted).");
       return null;
     }
     const trimmedDescription = description.trim();
-    if (!trimmedDescription) {
-      onToast("Enter what reminds you.");
+    const descriptionLetterCount = (trimmedDescription.match(/\\p{L}/gu) || []).length;
+    if (descriptionLetterCount < 9) {
+      onToast("What Remind you must contain at least 9 letters (spaces are not counted).");
       return null;
     }
     if (!dateStr) {
