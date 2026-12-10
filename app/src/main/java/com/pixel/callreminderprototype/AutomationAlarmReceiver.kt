@@ -72,7 +72,7 @@ class AutomationAlarmReceiver : BroadcastReceiver() {
                         append(meal)
                             .append(" ")
                     }
-                    append("take ").append(tablet)
+                    append("take ").append(tablet).append(" do not forget")
                     append(". Have a good day, and take care!")
                 }
             }
