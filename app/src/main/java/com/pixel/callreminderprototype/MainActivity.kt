@@ -554,9 +554,18 @@ class MainActivity : Activity() {
           title = String(title).replace(/\\s+/g, ' ').trim();
           // Never use the broad Amazon right column as the product root: it can include
           // sponsored and recommendation modules. Keep the primary detail/gallery roots.
-          var productRegion =
-            document.querySelector('#dp-container, #ppd, #centerCol, [data-testid="product-detail"], [data-testid*="product-detail"], [itemtype*="Product"], .product-detail, .product-info, .pdp-details, .product__info-container, main') ||
-            (headingNode && headingNode.closest('[itemtype*="Product"],[data-testid*="product"],.product-detail,.product-info,.pdp-details,.product__info-container,main'));
+          var productRegion = null;
+          var productRegionSelectors = [
+            '#dp-container','#ppd','#centerCol','[data-testid="product-detail"]',
+            '[data-testid*="product-detail"]','[itemtype*="Product"]',
+            '.product-detail','.product-info','.pdp-details','.product__info-container','main'
+          ];
+          for (var pr = 0; pr < productRegionSelectors.length && !productRegion; pr++) {
+            productRegion = document.querySelector(productRegionSelectors[pr]);
+          }
+          if (!productRegion && headingNode) {
+            productRegion = headingNode.closest('[itemtype*="Product"],[data-testid*="product"],.product-detail,.product-info,.pdp-details,.product__info-container,main');
+          }
           var imageCandidates = [];
           function addImageCandidate(value, score) {
             if (!value || typeof value !== 'string') return;
@@ -620,7 +629,9 @@ class MainActivity : Activity() {
           var shopName = meta(['og:site_name','application-name']);
           if (!shopName) {
             var hostParts = location.hostname.replace(/^www\\./i, '').split('.');
-            shopName = hostParts.length > 1 ? hostParts[hostParts.length - 2].replace(/[-_]/g, ' ').replace(/\\b\\w/g, function (letter) { return letter.toUpperCase(); }) : location.hostname;
+            var compoundSuffix = hostParts.slice(-2).join('.');
+            var storeLabelIndex = /^(co|com|net|org|gov|ac)\\.(in|uk|au|nz|sg|za|br|mx|jp|kr)$/i.test(compoundSuffix) ? hostParts.length - 3 : hostParts.length - 2;
+            shopName = hostParts.length > 1 ? hostParts[Math.max(0, storeLabelIndex)].replace(/[-_]/g, ' ').replace(/\\b\\w/g, function (letter) { return letter.toUpperCase(); }) : location.hostname;
           }
 
           // Read the live, visible selling-price element from the product details area.
