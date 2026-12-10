@@ -72,7 +72,7 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
 
   return (
     <main className="settings-universe-dust-bg min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+0px)] text-white">
-      <header className="relative flex min-h-12 items-center justify-center">
+      <header className="relative -top-3 flex min-h-12 items-center justify-center">
         <button
           type="button"
           onClick={onBack}
@@ -84,7 +84,7 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
         <h1 className="text-center text-[25px] font-semibold tracking-tight">Permissions</h1>
       </header>
 
-      <section className="mx-auto mt-5 w-full max-w-[560px]">
+      <section className="relative -top-3 mx-auto mt-5 w-full max-w-[560px]">
         <div className="space-y-5">
           {permissionItems.map((item) => {
             const granted = status[item.id];
