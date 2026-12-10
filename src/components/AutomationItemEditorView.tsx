@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft } from "lucide-react";
-import { playWheelTickSound, warmUpAudio } from "../services/soundEffects";
+import { playWheelTickSound, warmUpAudio, triggerAddSuccessHaptic } from "../services/soundEffects";
 import type { AutomationItem } from "../types/reminder";
 import { SwipeDeleteButton } from "./SwipeDeleteButton";
 import { TimePickerField } from "./TimePickerField";
@@ -222,6 +222,7 @@ export function AutomationItemEditorView({
     setDragX(maxDragX);
     setDragProgress(1);
     setSlideStatus("waiting");
+    triggerAddSuccessHaptic();
     playWheelTickSound("up");
     completionTimerRef.current = window.setTimeout(() => {
       setSlideStatus("added");
