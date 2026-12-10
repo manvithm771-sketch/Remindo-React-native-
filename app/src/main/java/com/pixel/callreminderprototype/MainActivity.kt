@@ -2037,17 +2037,19 @@ class MainActivity : Activity() {
             return try {
                 runOnUiThread {
                     try {
-                        if (openIntent.resolveActivity(packageManager) != null) {
-                            startActivity(openIntent)
-                        } else {
-                            Toast.makeText(this@MainActivity, "No browser is available to open this link.", Toast.LENGTH_LONG).show()
-                        }
-                    } catch (_: Exception) {
+                        // Do not gate this on resolveActivity(): Android package-visibility
+                        // rules can make that query return null even when a browser exists.
+                        startActivity(openIntent)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        Toast.makeText(this@MainActivity, "No browser is available to open this link.", Toast.LENGTH_LONG).show()
+                    } catch (error: Exception) {
+                        Log.e("DropbuyLink", "Could not open product URL", error)
                         Toast.makeText(this@MainActivity, "Unable to open this product link.", Toast.LENGTH_LONG).show()
                     }
                 }
                 true
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                Log.e("DropbuyLink", "Could not dispatch product URL", error)
                 false
             }
         }
