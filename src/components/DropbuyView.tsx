@@ -542,7 +542,17 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   const validTarget = Number.isFinite(targetPrice) && targetPrice >= 0;
                   const deviations = history.map((point) => Math.abs(Number(point.price) - addedPrice));
                   if (validTarget) deviations.push(Math.abs(targetPrice - addedPrice));
-                  const scale = Math.max(...deviations, Math.max(addedPrice * 0.08, 1));
+                  // Keep the added price at the vertical centre. Reference levels
+                  // step outward by 10, 10, 25 and 25 currency units on each side.
+                  // Extend the same 25-unit spacing only when data lies beyond them.
+                  const maxDeviation = Math.max(70, ...deviations);
+                  const extraSteps = Math.max(0, Math.ceil((maxDeviation - 70) / 25));
+                  const tickOffsets = [-70, -45, -20, -10, 0, 10, 20, 45, 70];
+                  for (let step = 1; step <= extraSteps; step += 1) {
+                    tickOffsets.push(70 + step * 25, -(70 + step * 25));
+                  }
+                  tickOffsets.sort((a, b) => b - a);
+                  const scale = maxDeviation;
                   const chartWidth = Math.max(360, (history.length - 1) * 70 + 116);
                   const left = 58, right = chartWidth - 18, top = 28, center = 124, bottom = 220;
                   const firstTime = history[0].timestamp;
@@ -551,22 +561,23 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   const yFor = (value: number) => center - ((value - addedPrice) / scale) * (center - top);
                   const coordinates = history.map((point, index) => ({ x: xFor(index), y: yFor(Number(point.price)), point }));
                   const line = coordinates.map((point) => point.x + "," + point.y).join(" ");
-                  const labelIndices = history.map((_, index) => index);
                   const currency = selectedProduct.currency || addedPoint.currency || "₹";
-                  const timeLabels = labelIndices.map((index) => ({ x: xFor(index), label: formatHistoryTime(history[index].timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
+                  const timeLabels = history.map((point, index) => ({ x: xFor(index), label: formatHistoryTime(point.timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
                   return (
                     <div className="space-y-3">
-                      <svg width={chartWidth} viewBox={"0 0 " + chartWidth + " 270"} role="img" aria-label={"Price history chart showing recorded product prices and target price " + selectedProduct.targetPrice + "."} className="block h-auto max-w-none overflow-visible">
-                        <line x1={left} y1={top} x2={right} y2={top} stroke="#514A3D" strokeWidth="1" strokeDasharray="3 4" />
-                        <line x1={left} y1={center} x2={right} y2={center} stroke="#D8D2BD" strokeWidth="1.8" strokeDasharray="5 4" />
-                        <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="#514A3D" strokeWidth="1" strokeDasharray="3 4" />
-                        {validTarget && <line x1={left} y1={Math.max(top, Math.min(bottom, yFor(targetPrice)))} x2={right} y2={Math.max(top, Math.min(bottom, yFor(targetPrice)))} stroke="#9AD5A8" strokeWidth="2" strokeDasharray="6 4" />}
-                        <text x="3" y={top + 4} fill="#B8B4A2" fontSize="9">{currency} {formatHistoryPrice(String(addedPrice + scale))}</text>
-                        <text x="3" y={center - 5} fill="#E8E2CE" fontSize="9" fontWeight="700">{currency} {formatHistoryPrice(String(addedPrice))}</text>
-                        <text x="3" y={bottom + 3} fill="#B8B4A2" fontSize="9">{currency} {formatHistoryPrice(String(Math.max(0, addedPrice - scale)))}</text>
-                        {validTarget && <text x={right - 2} y={Math.max(top + 11, Math.min(bottom - 4, yFor(targetPrice) - 6))} textAnchor="end" fill="#9AD5A8" fontSize="9" fontWeight="700">TARGET {currency} {formatHistoryPrice(String(targetPrice))}</text>}
-                        {history.length > 1 && <polyline points={line} fill="none" stroke="#E7DCC1" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />}
-                        {coordinates.map((point, index) => <g key={String(point.point.timestamp) + "-" + index}><circle cx={point.x} cy={point.y} r={index === 0 ? 5 : 3.8} fill={index === 0 ? "#D8D2BD" : "#E7DCC1"} /><title>{currency} {point.point.price} · {new Date(point.point.timestamp).toLocaleString()}</title></g>)}
+                      <svg width={chartWidth} viewBox={"0 0 " + chartWidth + " 270"} role="img" aria-label={"Price history chart centred on added price " + addedPrice + ", with stepped price levels and target price " + selectedProduct.targetPrice + "."} className="block h-auto max-w-none overflow-visible">
+                        {tickOffsets.map((offset) => {
+                          const value = addedPrice + offset;
+                          const y = yFor(value);
+                          return <g key={offset}>
+                            <line x1={left} y1={y} x2={right} y2={y} stroke="#B8B4A2" strokeWidth={offset === 0 ? "1.8" : "1"} strokeDasharray={offset === 0 ? "5 4" : "3 4"} />
+                            <text x="3" y={y + 3} fill={offset === 0 ? "#E8E2CE" : "#B8B4A2"} fontSize="9" fontWeight={offset === 0 ? "700" : "400"}>{currency} {formatHistoryPrice(String(Math.max(0, value)))}</text>
+                          </g>;
+                        })}
+                        {validTarget && <line x1={left} y1={yFor(targetPrice)} x2={right} y2={yFor(targetPrice)} stroke="#35C65F" strokeWidth="2.2" strokeDasharray="6 4" />}
+                        {validTarget && <text x={right - 2} y={Math.max(top + 11, Math.min(bottom - 4, yFor(targetPrice) - 6))} textAnchor="end" fill="#35C65F" fontSize="9" fontWeight="700">TARGET {currency} {formatHistoryPrice(String(targetPrice))}</text>}
+                        {history.length > 1 && <polyline points={line} fill="none" stroke="#B8B4A2" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />}
+                        {coordinates.map((point, index) => <g key={String(point.point.timestamp) + "-" + index}><circle cx={point.x} cy={point.y} r={index === 0 ? 5 : 3.8} fill="#B8B4A2" /><title>{currency} {point.point.price} · {new Date(point.point.timestamp).toLocaleString()}</title></g>)}
                         <rect x={Math.max(left, Math.min(right - 84, coordinates[0].x - 38))} y={Math.max(top - 19, center - 25)} width="76" height="17" rx="6" fill="#3A3528" />
                         <text x={Math.max(left + 38, Math.min(right - 46, coordinates[0].x))} y={center - 13} textAnchor="middle" fill="#E8E2CE" fontSize="9" fontWeight="700">ADDED · {currency}{formatHistoryPrice(String(addedPrice))}</text>
                         <line x1={left} y1={bottom + 10} x2={right} y2={bottom + 10} stroke="#625B4D" strokeWidth="1" />
