@@ -28,6 +28,19 @@ export const MOTIVATION_QUOTES: ReadonlyArray<MotivationQuote> = [
   { text: "Take action instead of waiting for perfect conditions.", author: "Inspired by William Butler Yeats" },
   { text: "Self-mastery is greater than controlling others.", author: "Inspired by Lao Tzu" },
   { text: "Use setbacks as opportunities to learn.", author: "Inspired by Dale Carnegie" },
+  { text: "Never stop questioning. Curiosity keeps your mind growing.", author: "Inspired by Albert Einstein" },
+  { text: "Take thoughtful risks and have the courage to try.", author: "Inspired by Ratan Tata" },
+  { text: "Failure can teach you what success never could.", author: "Inspired by J.K. Rowling" },
+  { text: "Invest in yourself; your knowledge keeps paying you back.", author: "Inspired by Warren Buffett" },
+  { text: "When something matters enough, keep working through the obstacles.", author: "Inspired by Elon Musk" },
+  { text: "Stay curious and keep learning in a changing world.", author: "Inspired by Sundar Pichai" },
+  { text: "Talent needs discipline and hard work to reach its potential.", author: "Inspired by Cristiano Ronaldo" },
+  { text: "Stay focused on improving rather than seeking attention.", author: "Inspired by Lionel Messi" },
+  { text: "Respect the process and let consistent practice shape your performance.", author: "Inspired by Sachin Tendulkar" },
+  { text: "An investment in knowledge brings lasting value.", author: "Inspired by Benjamin Franklin" },
+  { text: "Great discoveries are built on the work of others.", author: "Inspired by Isaac Newton" },
+  { text: "Stay curious about the enormous possibilities of the universe.", author: "Inspired by Carl Sagan" },
+  { text: "Absorb useful knowledge, adapt it and make it your own.", author: "Inspired by Bruce Lee" },
 ];
 
 let lastQuoteIndex = -1;
