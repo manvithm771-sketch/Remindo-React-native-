@@ -556,16 +556,22 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   const validTarget = Number.isFinite(targetPrice) && targetPrice >= 0;
                   const deviations = history.map((point) => Math.abs(Number(point.price) - addedPrice));
                   if (validTarget) deviations.push(Math.abs(targetPrice - addedPrice));
-                  // Keep the added price at the vertical centre. Reference levels
-                  // step outward by 10, 10, 25 and 25 currency units on each side.
-                  // Extend the same 25-unit spacing only when data lies beyond them.
-                  const maxDeviation = Math.max(70, ...deviations);
-                  const extraSteps = Math.max(0, Math.ceil((maxDeviation - 70) / 25));
-                  const tickOffsets = [-70, -45, -20, -10, 0, 10, 20, 45, 70];
-                  for (let step = 1; step <= extraSteps; step += 1) {
-                    tickOffsets.push(70 + step * 25, -(70 + step * 25));
+                  // The four consecutive gaps on BOTH sides are exactly 10, 10, 25, 25.
+                  // Build cumulative offsets from those gaps so the intended spacing is explicit.
+                  const referenceGaps = [10, 10, 25, 25];
+                  const referenceOffsets = [0];
+                  let cumulativeOffset = 0;
+                  for (const gap of referenceGaps) {
+                    cumulativeOffset += gap;
+                    referenceOffsets.push(cumulativeOffset, -cumulativeOffset);
                   }
-                  tickOffsets.sort((a, b) => b - a);
+                  const maxDeviation = Math.max(cumulativeOffset, ...deviations);
+                  const extraSteps = Math.max(0, Math.ceil((maxDeviation - cumulativeOffset) / 25));
+                  for (let step = 1; step <= extraSteps; step += 1) {
+                    const extendedOffset = cumulativeOffset + step * 25;
+                    referenceOffsets.push(extendedOffset, -extendedOffset);
+                  }
+                  const tickOffsets = referenceOffsets.sort((a, b) => b - a);
                   const scale = maxDeviation;
                   const chartWidth = Math.max(360, (visibleHistory.length - 1) * 70 + 116);
                   const left = 58, right = chartWidth - 18, top = 28, center = 124, bottom = 220;
