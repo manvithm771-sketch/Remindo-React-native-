@@ -600,8 +600,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                             <text x="3" y={y + 3} fill={offset === 0 ? "#E8E2CE" : "#B8B4A2"} fontSize="9" fontWeight={offset === 0 ? "700" : "400"}>{currency} {formatHistoryPrice(String(Math.max(0, value)))}</text>
                           </g>;
                         })}
-                        {validTarget && <line x1={left} y1={yFor(targetPrice)} x2={right} y2={yFor(targetPrice)} stroke="#35C65F" strokeWidth="2.2" strokeDasharray="6 4" />}
-                        {validTarget && <text x={right - 2} y={Math.max(top + 11, Math.min(bottom - 4, yFor(targetPrice) - 6))} textAnchor="end" fill="#35C65F" fontSize="9" fontWeight="700">TARGET {currency} {formatHistoryPrice(String(targetPrice))}</text>}
+                        {validTarget && <text x={left + 2} y={Math.max(top + 11, Math.min(bottom - 4, yFor(targetPrice) - 6))} textAnchor="start" fill="#35C65F" fontSize="9" fontWeight="700">{({ "₹": "INR", "$": "USD", "€": "EUR", "£": "GBP", "¥": "JPY" } as Record<string, string>)[currency] || currency} {formatHistoryPrice(String(targetPrice))}</text>}
+                        {validTarget && <line x1={left + 82} y1={yFor(targetPrice)} x2={right} y2={yFor(targetPrice)} stroke="#35C65F" strokeWidth="2.2" strokeDasharray="6 4" />}
                         {history.length > 1 && <polyline points={line} fill="none" stroke="#B8B4A2" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />}
                         {coordinates.map((point, index) => <g key={String(point.point.timestamp) + "-" + index}><circle cx={point.x} cy={point.y} r={index === 0 ? 5 : 3.8} fill="#B8B4A2" /><title>{currency} {point.point.price} · {new Date(point.point.timestamp).toLocaleString()}</title></g>)}
                         {visibleHistory[0].timestamp === history[0].timestamp && <rect x={Math.max(left, Math.min(right - 84, coordinates[0].x - 38))} y={Math.max(top - 19, center - 25)} width="76" height="17" rx="6" fill="#3A3528" />}
