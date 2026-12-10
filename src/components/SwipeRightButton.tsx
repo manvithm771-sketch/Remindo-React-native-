@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { playWheelTickSound, warmUpAudio } from "../services/soundEffects";
+import { playWheelTickSound, warmUpAudio, triggerAddSuccessHaptic } from "../services/soundEffects";
 
 interface SwipeRightButtonProps {
   label: string;
@@ -70,6 +70,7 @@ export function SwipeRightButton({
     setDragX(maxDragX);
     setDragProgress(1);
     setSlideStatus("waiting");
+    triggerAddSuccessHaptic();
     playWheelTickSound("up");
     completionTimerRef.current = window.setTimeout(() => {
       setSlideStatus("done");
