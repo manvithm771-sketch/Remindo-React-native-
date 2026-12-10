@@ -274,8 +274,8 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
             product.currency + " " + product.targetPrice
         } else product.targetPrice
         val title = ("Dropbuy: " + product.title).take(120)
-        val spoken = "The price of " + product.title + " has dropped to " + priceLabel +
-            ". Your target price was " + targetLabel + ". You can check the product now."
+        val spoken = "The price of " + product.title + " has dropped to your target price " + targetLabel +
+            ". Open the Remindo app, open your product link, and buy the product. Do it quick!"
 
         ReminderNotification.show(
             applicationContext,
