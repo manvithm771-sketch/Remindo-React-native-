@@ -320,7 +320,7 @@ export function AutomationItemEditorView({
                 onChange={(e) => {
                   const nextValue = e.target.value;
                   setTitleInput(nextValue);
-                  if (isTablets && (nextValue.match(/\\p{L}/gu) || []).length >= 4) {
+                  if (isTablets && (nextValue.match(/\p{L}/gu) || []).length >= 4) {
                     setFieldErrors((prev) => ({ ...prev, title: false }));
                   }
                 }}
