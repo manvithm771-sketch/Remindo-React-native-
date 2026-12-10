@@ -5,6 +5,7 @@ interface BrushStrokeRowProps {
   showSerialNumber?: boolean;
   onClick?: () => void;
   topRightLabel?: string;
+  stackRightMeta?: boolean;
 }
 
 export function BrushStrokeRow({
@@ -14,6 +15,7 @@ export function BrushStrokeRow({
   showSerialNumber = true,
   onClick,
   topRightLabel,
+  stackRightMeta = false,
 }: BrushStrokeRowProps) {
   const assetIndex = (index % 8) + 1;
   const hasCircleImage = index < 8;
@@ -42,14 +44,23 @@ export function BrushStrokeRow({
         />
 
         <div className="relative z-10 flex w-full items-center justify-between gap-3">
-          {topRightLabel && <span className="absolute -top-2 right-0 rounded-full bg-[#F7E7C9] px-2 py-0.5 text-[11px] font-semibold text-[#6A4A2A]">{topRightLabel}</span>}
-          <span className="text-[19px] font-medium leading-snug text-[#23211E]">
+          <span className="min-w-0 flex-1 text-[19px] font-medium leading-snug text-[#23211E]">
             {title}
           </span>
-          {subtitle && (
-            <span className="font-mono-tabular shrink-0 whitespace-pre-line text-center text-[13.5px] font-medium leading-tight text-[#23211E]/85">
-              {subtitle}
-            </span>
+          {stackRightMeta ? (
+            <div className="flex shrink-0 flex-col items-end justify-center gap-1">
+              {topRightLabel && <span className="rounded-full bg-[#F7E7C9] px-2 py-0.5 text-[11px] font-semibold leading-tight text-[#6A4A2A]">{topRightLabel}</span>}
+              {subtitle && <span className="font-mono-tabular whitespace-nowrap text-right text-[13.5px] font-medium leading-tight text-[#23211E]/85">{subtitle}</span>}
+            </div>
+          ) : (
+            <>
+              {topRightLabel && <span className="absolute -top-2 right-0 rounded-full bg-[#F7E7C9] px-2 py-0.5 text-[11px] font-semibold text-[#6A4A2A]">{topRightLabel}</span>}
+              {subtitle && (
+                <span className="font-mono-tabular shrink-0 whitespace-pre-line text-center text-[13.5px] font-medium leading-tight text-[#23211E]/85">
+                  {subtitle}
+                </span>
+              )}
+            </>
           )}
         </div>
       </div>
