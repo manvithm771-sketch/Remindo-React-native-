@@ -91,7 +91,7 @@ export function resolveSelectedVoice(): SpeechSynthesisVoice | null {
   return (localAny ?? options[0]).voice;
 }
 
-export function buildAnnouncementText(title: string, customSpokenMessage?: string): string {
+export function buildAnnouncementText(title: string, customSpokenMessage?: string, firstName?: string): string {
   const hour = new Date().getHours();
   let greeting = "";
   if (hour >= 5 && hour <= 11) greeting = "Good morning!";
@@ -102,9 +102,10 @@ export function buildAnnouncementText(title: string, customSpokenMessage?: strin
     ? customSpokenMessage.trim()
     : title;
 
+  const personalGreeting = firstName?.trim() ? `Hello ${firstName.trim()}.` : "Hello.";
   return greeting
-    ? `Hello boss. ${greeting} ${spokenBody}`
-    : `Hello boss. ${spokenBody}`;
+    ? `${personalGreeting} ${greeting} ${spokenBody}`
+    : `${personalGreeting} ${spokenBody}`;
 }
 
 export function speakText(
