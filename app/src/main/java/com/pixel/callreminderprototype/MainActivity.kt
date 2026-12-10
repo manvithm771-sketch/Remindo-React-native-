@@ -510,7 +510,7 @@ class MainActivity : Activity() {
         (function () {
           function meta(names) {
             for (var i = 0; i < names.length; i++) {
-              var nodes = document.querySelectorAll('meta[property="' + names[i] + '"],meta[name="' + names[i] + '"]');
+              var nodes = document.querySelectorAll('meta[property="' + names[i] + '"],meta[name="' + names[i] + '"],meta[itemprop="' + names[i] + '"]');
               for (var j = 0; j < nodes.length; j++) {
                 var value = (nodes[j].getAttribute('content') || '').trim();
                 if (value) return value;
