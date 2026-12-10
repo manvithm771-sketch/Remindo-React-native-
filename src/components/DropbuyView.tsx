@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, MoreVertical, Plus, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ExternalLink, MoreVertical, Plus, Share2, ShoppingBag, Trash2, ChevronRight } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { triggerTapHaptic } from "../services/soundEffects";
@@ -86,6 +86,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   const [imageIndex, setImageIndex] = useState(0);
   const activeDraftImage = draft?.imageUrls?.[imageIndex] || draft?.imageUrl;
   const [selectedProduct, setSelectedProduct] = useState<DropbuyProduct | null>(null);
+  const [productActionsOpen, setProductActionsOpen] = useState(false);
   const [addSlideStatus, setAddSlideStatus] = useState<"idle" | "waiting" | "added">("idle");
   const [addSlideDragging, setAddSlideDragging] = useState(false);
   const [addSlideX, setAddSlideX] = useState(0);
@@ -187,6 +188,44 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
+
+  const handleOpenProductLink = () => {
+    if (!selectedProduct) return;
+    setProductActionsOpen(false);
+    const nativeBridge = window.RemindoNative as typeof window.RemindoNative & { openExternalLink?: (url: string) => boolean };
+    if (typeof nativeBridge?.openExternalLink === "function") nativeBridge.openExternalLink(selectedProduct.url);
+    else window.open(selectedProduct.url, "_blank", "noopener,noreferrer");
+  };
+
+  const handleShareProduct = async () => {
+    if (!selectedProduct) return;
+    setProductActionsOpen(false);
+    const shareText = selectedProduct.title + "\\n" + selectedProduct.url;
+    const nativeBridge = window.RemindoNative as typeof window.RemindoNative & { shareProduct?: (title: string, text: string, url: string) => boolean };
+    if (typeof nativeBridge?.shareProduct === "function") {
+      nativeBridge.shareProduct(selectedProduct.title, shareText, selectedProduct.url);
+      return;
+    }
+    try {
+      if (navigator.share) await navigator.share({ title: selectedProduct.title, text: selectedProduct.title, url: selectedProduct.url });
+      else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareText); window.alert("Product link copied. You can share it from your device."); }
+      else window.prompt("Copy this product link to share:", selectedProduct.url);
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) window.alert("Unable to share this product right now.");
+    }
+  };
+
+  const handleDeleteProduct = () => {
+    if (!selectedProduct) return;
+    try {
+      const next = DropbuyStore.delete(selectedProduct.id);
+      setProducts(next);
+      setSelectedProduct(null);
+      setProductActionsOpen(false);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Unable to delete this product.");
+    }
+  };
 
   const handleConfirmLink = () => {
     const rawLink = productLink.trim();
@@ -368,12 +407,11 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             {draft ? "Add product" : selectedProduct ? "Product details" : "Dropbuy"}
           </h1>
           {selectedProduct && (
-            <span
-              aria-hidden="true"
-              className="absolute right-5 flex h-11 w-11 items-center justify-center text-[#FADFB6]"
-            >
+            <button type="button" aria-label="Product actions" aria-haspopup="dialog" aria-expanded={productActionsOpen}
+              onClick={() => { triggerTapHaptic(); setProductActionsOpen(true); }}
+              className="absolute right-5 flex h-11 w-11 items-center justify-center rounded-xl text-[#FADFB6] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FADFB6]">
               <MoreVertical className="h-6 w-6 stroke-[2.5]" />
-            </span>
+            </button>
           )}
           {!draft && !selectedProduct && (
             <button
@@ -659,6 +697,28 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
           </section>
         </div>
       )}
+
+        {productActionsOpen && selectedProduct && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-5 py-8 backdrop-blur-[3px]" role="presentation" onClick={() => setProductActionsOpen(false)}>
+            <div role="dialog" aria-modal="true" aria-label="Product actions" className="w-full max-w-[420px] rounded-[28px] border border-[#6D6758] bg-[linear-gradient(145deg,#242116_0%,#100F0B_58%,#1D1A12_100%)] p-3 shadow-[0_22px_70px_rgba(0,0,0,0.65)]" onClick={(event) => event.stopPropagation()}>
+              <div className="mx-auto mb-4 mt-1 h-1.5 w-14 rounded-full bg-[#716B5D]" />
+              <div className="space-y-2.5">
+                <button type="button" onClick={handleOpenProductLink} className="flex min-h-[88px] w-full items-center gap-4 rounded-[19px] border-2 border-[#B8B4A2] bg-[#15130D]/90 px-3 text-left text-[#E8E2CE] transition-colors hover:bg-[#29251A] focus-visible:outline-2 focus-visible:outline-[#E8E2CE]">
+                  <span className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[18px] border-2 border-[#B8B4A2] bg-[#211F18]"><ExternalLink className="h-7 w-7" strokeWidth={2.2} /></span>
+                  <span className="flex-1 text-[16px] font-bold">Open Link</span><ChevronRight className="mr-1 h-5 w-5 text-[#B8B4A2]" />
+                </button>
+                <button type="button" onClick={handleShareProduct} className="flex min-h-[88px] w-full items-center gap-4 rounded-[19px] border-2 border-[#B8B4A2] bg-[#15130D]/90 px-3 text-left text-[#E8E2CE] transition-colors hover:bg-[#29251A] focus-visible:outline-2 focus-visible:outline-[#E8E2CE]">
+                  <span className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[18px] border-2 border-[#B8B4A2] bg-[#211F18]"><Share2 className="h-7 w-7" strokeWidth={2.2} /></span>
+                  <span className="flex-1 text-[16px] font-bold">Share</span><ChevronRight className="mr-1 h-5 w-5 text-[#B8B4A2]" />
+                </button>
+                <button type="button" onClick={handleDeleteProduct} className="flex min-h-[88px] w-full items-center gap-4 rounded-[19px] border-2 border-[#F07870] bg-[#15110F]/95 px-3 text-left text-[#F07870] transition-colors hover:bg-[#3A1917] focus-visible:outline-2 focus-visible:outline-[#F07870]">
+                  <span className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[18px] border-2 border-[#F07870] bg-[#D83D36] text-white shadow-[inset_0_1px_3px_rgba(255,255,255,0.3)]"><Trash2 className="h-7 w-7" fill="currentColor" strokeWidth={1.8} /></span>
+                  <span className="flex-1 text-[16px] font-bold">Delete</span><ChevronRight className="mr-1 h-5 w-5 text-[#F07870]" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
     </div>
   );
 }
