@@ -5,7 +5,7 @@ import { TimePickerField } from "./TimePickerField";
 
 interface TodoEditorViewProps {
   onBack: () => void;
-  onSave: (title: string, dueAt?: number) => void;
+  onSave: (title: string, dueAt: number, hasTime: boolean) => void;
   onToast: (message: string) => void;
 }
 
@@ -78,7 +78,7 @@ export function TodoEditorView({
       0,
       0
     ).getTime();
-    onSave(trimmed, dueAt);
+    onSave(trimmed, dueAt, Boolean(timeStr));
   };
 
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
