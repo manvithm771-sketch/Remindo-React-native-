@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, Plus, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, MoreVertical, Plus, ShoppingBag } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
 import { triggerTapHaptic } from "../services/soundEffects";
@@ -348,6 +348,14 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
           <h1 className={`${draft ? "text-[27px] font-bold text-white" : selectedProduct ? "text-[23px] font-semibold text-[#FADFB6]" : "text-[27px] font-semibold text-[#FADFB6]"} tracking-tight`}>
             {draft ? "Add product" : selectedProduct ? "Product details" : "Dropbuy"}
           </h1>
+          {selectedProduct && (
+            <span
+              aria-hidden="true"
+              className="absolute right-5 flex h-11 w-11 items-center justify-center text-[#FADFB6]"
+            >
+              <MoreVertical className="h-6 w-6 stroke-[2.5]" />
+            </span>
+          )}
           {!draft && !selectedProduct && (
             <button
               type="button"
