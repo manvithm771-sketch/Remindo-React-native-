@@ -143,8 +143,8 @@ export function AutomationItemEditorView({
     const trimmedNote = noteInput.trim();
 
     if (isAutoReminder) {
-      const titleLetterCount = (trimmedTitle.match(/\\p{L}/gu) || []).length;
-      const noteLetterCount = (trimmedNote.match(/\\p{L}/gu) || []).length;
+      const titleLetterCount = (trimmedTitle.match(/\p{L}/gu) || []).length;
+      const noteLetterCount = (trimmedNote.match(/\p{L}/gu) || []).length;
       const nextFieldErrors = { title: titleLetterCount < 4, description: noteLetterCount < 9 };
       setFieldErrors(nextFieldErrors);
       if (nextFieldErrors.title || nextFieldErrors.description) return null;
@@ -176,13 +176,6 @@ export function AutomationItemEditorView({
       return null;
     }
 
-    if (isAutoReminder) {
-      const titleLetterCount = (trimmedTitle.match(/\p{L}/gu) || []).length;
-      if (titleLetterCount < 4) {
-        onToast("Reminder name must contain at least 4 letters (spaces are not counted).");
-        return null;
-      }
-    }
 
     if (isTablets && mealOptions && mealOptions.length > 0 &&
         !mealOptions.includes(mealTiming)) {
@@ -195,13 +188,6 @@ export function AutomationItemEditorView({
       return null;
     }
 
-    if (isAutoReminder) {
-      const noteLetterCount = (trimmedNote.match(/\p{L}/gu) || []).length;
-      if (noteLetterCount < 9) {
-        onToast("What Remind you must contain at least 9 letters (spaces are not counted).");
-        return null;
-      }
-    }
 
     return { trimmedTitle, trimmedNote };
   };
