@@ -10,6 +10,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
+data class DropbuyPricePoint(
+    val price: String,
+    val timestamp: Long,
+    val currency: String = ""
+)
+
 data class DropbuyProduct(
     val id: String,
     val url: String,
@@ -21,15 +27,41 @@ data class DropbuyProduct(
     val checkIntervalMinutes: Int = 360,
     val createdAt: Long,
     val lastCheckedAt: Long = 0L,
+    val priceHistory: List<DropbuyPricePoint> = emptyList(),
     val alerted: Boolean = false,
     val lastCheckError: String = ""
 )
 
 object DropbuyStore {
     private const val DATA_FILE = "dropbuy-products"
+    private const val MAX_PRICE_HISTORY_POINTS = 2000
     private const val UNIQUE_WORK_PREFIX = "remindo-dropbuy-price-check-"
     const val DEFAULT_CHECK_INTERVAL_MINUTES = 360
     private fun isValidCheckInterval(minutes: Int): Boolean = minutes in 5..43200
+
+    private fun parsePriceHistory(array: JSONArray?): List<DropbuyPricePoint> {
+        if (array == null) return emptyList()
+        val points = mutableListOf<DropbuyPricePoint>()
+        for (index in 0 until array.length()) {
+            val item = array.optJSONObject(index) ?: continue
+            val price = item.optString("price").trim()
+            val timestamp = item.optLong("timestamp", 0L)
+            if (price.toBigDecimalOrNull() != null && timestamp > 0L) {
+                points.add(DropbuyPricePoint(price, timestamp, item.optString("currency", "")))
+            }
+        }
+        return points.takeLast(MAX_PRICE_HISTORY_POINTS)
+    }
+
+    private fun appendPricePoint(
+        history: List<DropbuyPricePoint>,
+        price: String,
+        timestamp: Long,
+        currency: String
+    ): List<DropbuyPricePoint> {
+        val normalized = price.toBigDecimalOrNull()?.stripTrailingZeros()?.toPlainString() ?: return history
+        return (history + DropbuyPricePoint(normalized, timestamp, currency)).takeLast(MAX_PRICE_HISTORY_POINTS)
+    }
 
     fun all(context: Context): MutableList<DropbuyProduct> {
         val raw = DurableJsonStore.read(context, DATA_FILE, "[]")
@@ -56,6 +88,7 @@ object DropbuyStore {
                         checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf(::isValidCheckInterval) ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = item.optLong("lastCheckedAt", 0L),
+                        priceHistory = parsePriceHistory(item.optJSONArray("priceHistory")),
                         alerted = item.optBoolean("alerted", false),
                         lastCheckError = item.optString("lastCheckError", "")
                     )
@@ -97,6 +130,7 @@ object DropbuyStore {
                         checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf(::isValidCheckInterval) ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = previous?.lastCheckedAt ?: item.optLong("lastCheckedAt", 0L),
+                        priceHistory = previous?.priceHistory ?: parsePriceHistory(item.optJSONArray("priceHistory")),
                         alerted = previous?.alerted ?: item.optBoolean("alerted", false),
                         lastCheckError = previous?.lastCheckError ?: item.optString("lastCheckError", "")
                     )
@@ -134,6 +168,7 @@ object DropbuyStore {
             currentPrice = currentPrice,
             currency = currency.takeIf { it.isNotBlank() } ?: items[index].currency,
             lastCheckedAt = checkedAt,
+            priceHistory = appendPricePoint(items[index].priceHistory, currentPrice, checkedAt, currency),
             alerted = true,
             lastCheckError = ""
         )
@@ -158,6 +193,7 @@ object DropbuyStore {
             currentPrice = currentPrice ?: old.currentPrice,
             currency = currency?.takeIf { it.isNotBlank() } ?: old.currency,
             lastCheckedAt = checkedAt,
+            priceHistory = if (currentPrice != null) appendPricePoint(old.priceHistory, currentPrice, checkedAt, currency ?: old.currency) else old.priceHistory,
             alerted = old.alerted || reachedTarget,
             lastCheckError = error.orEmpty()
         )
@@ -224,6 +260,7 @@ object DropbuyStore {
         put("checkIntervalMinutes", checkIntervalMinutes)
         put("createdAt", createdAt)
         put("lastCheckedAt", lastCheckedAt)
+        put("priceHistory", JSONArray().apply { priceHistory.forEach { point -> put(JSONObject().apply { put("price", point.price); put("timestamp", point.timestamp); put("currency", point.currency) }) } })
         put("alerted", alerted)
         put("lastCheckError", lastCheckError)
     }
