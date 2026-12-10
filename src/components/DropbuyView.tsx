@@ -244,6 +244,17 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const refreshSelectedProduct = () => {
+      const latest = DropbuyStore.all().find((item) => item.id === selectedProduct.id);
+      if (latest) setSelectedProduct(latest);
+      setProducts(DropbuyStore.all());
+    };
+    const intervalId = window.setInterval(refreshSelectedProduct, 10000);
+    return () => window.clearInterval(intervalId);
+  }, [selectedProduct?.id]);
+
   const handleOpenProductLink = () => {
     if (!selectedProduct) return;
     const rawUrl = selectedProduct.url.trim();
@@ -538,6 +549,9 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   }
                   const addedPoint = history[0];
                   const addedPrice = Number(addedPoint.price);
+                  // Keep the chart's time axis to the latest ten recorded points.
+                  // The complete history remains stored for the Recorded Checks total.
+                  const visibleHistory = history.slice(-10);
                   const targetPrice = Number(selectedProduct.targetPrice);
                   const validTarget = Number.isFinite(targetPrice) && targetPrice >= 0;
                   const deviations = history.map((point) => Math.abs(Number(point.price) - addedPrice));
@@ -553,16 +567,16 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   }
                   tickOffsets.sort((a, b) => b - a);
                   const scale = maxDeviation;
-                  const chartWidth = Math.max(360, (history.length - 1) * 70 + 116);
+                  const chartWidth = Math.max(360, (visibleHistory.length - 1) * 70 + 116);
                   const left = 58, right = chartWidth - 18, top = 28, center = 124, bottom = 220;
-                  const firstTime = history[0].timestamp;
-                  const lastTime = history[history.length - 1].timestamp;
-                  const xFor = (index: number) => history.length === 1 ? (left + right) / 2 : left + (index / (history.length - 1)) * (right - left);
+                  const firstTime = visibleHistory[0].timestamp;
+                  const lastTime = visibleHistory[visibleHistory.length - 1].timestamp;
+                  const xFor = (index: number) => visibleHistory.length === 1 ? (left + right) / 2 : left + (index / (visibleHistory.length - 1)) * (right - left);
                   const yFor = (value: number) => center - ((value - addedPrice) / scale) * (center - top);
-                  const coordinates = history.map((point, index) => ({ x: xFor(index), y: yFor(Number(point.price)), point }));
+                  const coordinates = visibleHistory.map((point, index) => ({ x: xFor(index), y: yFor(Number(point.price)), point }));
                   const line = coordinates.map((point) => point.x + "," + point.y).join(" ");
                   const currency = selectedProduct.currency || addedPoint.currency || "₹";
-                  const timeLabels = history.map((point, index) => ({ x: xFor(index), label: formatHistoryTime(point.timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
+                  const timeLabels = visibleHistory.map((point, index) => ({ x: xFor(index), label: formatHistoryTime(point.timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
                   return (
                     <div className="space-y-3">
                       <svg width={chartWidth} viewBox={"0 0 " + chartWidth + " 270"} role="img" aria-label={"Price history chart centred on added price " + addedPrice + ", with stepped price levels and target price " + selectedProduct.targetPrice + "."} className="block h-auto max-w-none overflow-visible">
@@ -637,7 +651,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             <section className="space-y-3">
               <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Price Check in Every</div>
               <div className="grid grid-cols-4 gap-2">
-                {[["5","5 min"],["10","10 min"],["20","20 min"],["25","25 min"],["30","30 min"],["45","45 min"],["60","1h"],["90","1h 30 min"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => setCheckIntervalMinutes(value)} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
+                {[["5","5 min"],["10","10 min"],["20","20 min"],["25","25 min"],["30","30 min"],["45","45 min"],["60","1h"],["90","1h 30 min"],["120","2h"]].map(([value,label]) => <button key={value} type="button" aria-pressed={checkIntervalMinutes === value} onClick={() => setCheckIntervalMinutes(value)} className={`min-h-[43px] rounded-[12px] border-2 border-[#B8B4A2] text-[13px] font-extrabold ${checkIntervalMinutes === value ? "bg-[#F1EEDC] text-[#292619]" : "bg-[#211F18] text-[#B8B4A2]"}`}>{label}</button>)}
               </div>
             </section>
             {metadataNotice && <p role="status" className="rounded-xl border border-[#B8B4A2] bg-[#211F18] px-3 py-2 text-[12px] leading-relaxed text-[#E8E2CE]">{metadataNotice}</p>}
