@@ -663,24 +663,24 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             ) : (
               <div className="space-y-3">
                 {products.map((product) => (
-                  <article key={product.id} role="button" tabIndex={0} onClick={() => setSelectedProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedProduct(product); } }} className="cursor-pointer rounded-[22px] border-[2px] border-[#471700] bg-[#FEEBCC] p-4">
+                  <article key={product.id} role="button" tabIndex={0} onClick={() => setSelectedProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedProduct(product); } }} className="cursor-pointer rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">
+                      <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-[#B8B4A2] bg-[#211F18]">
                         {product.imageUrl ? (
                           <img src={product.imageUrl} alt={product.title} className="h-full w-full object-contain" />
                         ) : (
-                          <ShoppingBag className="h-8 w-8 text-[#8B735D]" />
+                          <ShoppingBag className="h-8 w-8 text-[#B8B4A2]" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-[14px] font-semibold text-[#181411]">{product.title}</h2>
-                        <p className="mt-1 truncate text-[11px] text-[#6B5745]">Store: {getStoreName(product.url)}</p>
-                        <p className="mt-2 truncate text-[12px] font-bold text-[#3E1C06]">
+                        <h2 className="truncate text-[14px] font-semibold text-[#E8E2CE]">{product.title}</h2>
+                        <p className="mt-1 truncate text-[11px] text-[#B8B4A2]">Store: {getStoreName(product.url)}</p>
+                        <p className="mt-2 truncate text-[12px] font-bold text-[#E8E2CE]">
                           Target: {product.currency === "INR" ? "₹" : product.currency || ""}{product.currency ? " " : ""}{product.targetPrice}
                         </p>
                       </div>
                     </div>
-                    <div className="mt-2 flex justify-end text-[10px] font-medium text-[#6B5745]">
+                    <div className="mt-2 flex justify-end text-[10px] font-medium text-[#B8B4A2]">
                       {new Date(product.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true })}
                     </div>
                   </article>
