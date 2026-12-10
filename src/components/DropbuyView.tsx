@@ -518,11 +518,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   const timeLabels = labelIndices.map((index) => ({ x: xFor(index), label: formatHistoryTime(history[index].timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
                   return (
                     <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#B8B4A2]">Starting price</p><p className="text-[21px] font-extrabold text-[#F0E9D7]">{currency} {formatHistoryPrice(String(addedPrice))}</p></div>
-                        <div className="text-right"><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#B8B4A2]">Recorded checks</p><p className="text-[18px] font-bold text-[#F0E9D7]">{Math.max(0, history.length - 1)}</p></div>
-                      </div>
-                      <svg width={chartWidth} viewBox={"0 0 " + chartWidth + " 270"} role="img" aria-label={"Price history. Starting price " + addedPrice + ", target price " + selectedProduct.targetPrice + ", " + Math.max(0, history.length - 1) + " successful price checks."} className="block h-auto max-w-none overflow-visible">
+                      <svg width={chartWidth} viewBox={"0 0 " + chartWidth + " 270"} role="img" aria-label={"Price history chart showing recorded product prices and target price " + selectedProduct.targetPrice + "."} className="block h-auto max-w-none overflow-visible">
                         <line x1={left} y1={top} x2={right} y2={top} stroke="#514A3D" strokeWidth="1" strokeDasharray="3 4" />
                         <line x1={left} y1={center} x2={right} y2={center} stroke="#D8D2BD" strokeWidth="1.8" strokeDasharray="5 4" />
                         <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="#514A3D" strokeWidth="1" strokeDasharray="3 4" />
@@ -543,7 +539,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                         <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 border-t-2 border-dashed border-[#D8D2BD]" /> Starting price</span>
                         {validTarget && <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 border-t-2 border-dashed border-[#9AD5A8]" /> Target price</span>}
                       </div>
-                      <p className="text-[10px] leading-relaxed text-[#9F9988]">The centre line marks the price when you added this product. Each point after it is a successful price check. Times below are the actual check times.</p>
                     </div>
                   );
                 })()}
