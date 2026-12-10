@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 import {
   ArrowLeft,
-  ArrowRight,
-  Ban,
   Bell,
   Smartphone,
   AlarmClock,
