@@ -12,6 +12,7 @@ interface ProductPreviewResult {
   requestId: string;
   cancelled: boolean;
   title?: string;
+  shopName?: string;
   imageUrl?: string;
   imageUrls?: string[];
   currentPrice?: string;
@@ -23,6 +24,7 @@ interface ProductPreviewResult {
 interface ProductDraft {
   url: string;
   title: string;
+  shopName?: string;
   imageUrl?: string;
   imageUrls?: string[];
   currentPrice?: string;
@@ -176,6 +178,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       const nextDraft: ProductDraft = {
         url: productLink.trim(),
         title: result.title?.trim() || getStoreName(result.url || productLink.trim()),
+        shopName: result.shopName?.trim() || getStoreName(result.url || productLink.trim()),
         imageUrl: result.imageUrl || result.imageUrls?.[0] || undefined,
         imageUrls: result.imageUrls?.filter((url) => typeof url === "string" && url.trim()) || undefined,
         currentPrice: result.currentPrice?.replace(/[^0-9.,]/g, "").replace(/,/g, "") || undefined,
@@ -405,6 +408,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       id: createId(),
       url: draft.url,
       title: draft.title,
+      ...(draft.shopName ? { storeName: draft.shopName } : {}),
       ...(activeDraftImage && !imageFailed ? { imageUrl: activeDraftImage } : {}),
       ...(addedPrice ? { addedPrice, currentPrice: addedPrice } : {}),
       currency: currencyCode,
@@ -669,7 +673,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h2 className="truncate text-[14px] font-semibold text-[#E8E2CE]">{product.title}</h2>
-                        <p className="mt-1 truncate text-[11px] text-[#B8B4A2]">Store: {getStoreName(product.url)}</p>
+                        <p className="mt-1 truncate text-[11px] text-[#B8B4A2]">Store: {product.storeName || getStoreName(product.url)}</p>
                         <p className="mt-2 truncate text-[12px] font-bold text-[#E8E2CE]">
                           Target: {product.currency === "INR" ? "₹" : product.currency || ""}{product.currency ? " " : ""}{product.targetPrice}
                         </p>
