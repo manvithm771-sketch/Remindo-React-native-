@@ -54,6 +54,7 @@ export function ReminderEditorView({
 
   const [title, setTitle] = useState(item?.title ?? "");
   const [description, setDescription] = useState(item?.description ?? "");
+  const [fieldErrors, setFieldErrors] = useState({ title: false, description: false });
   const [dateStr, setDateStr] = useState(() =>
     item ? toDateInputValue(new Date(item.timeMillis)) : ""
   );
@@ -116,16 +117,11 @@ export function ReminderEditorView({
   } | null => {
     const trimmedTitle = title.trim();
     const titleLetterCount = (trimmedTitle.match(/\p{L}/gu) || []).length;
-    if (titleLetterCount < 4) {
-      onToast("Reminder name must contain at least 4 letters (spaces are not counted).");
-      return null;
-    }
     const trimmedDescription = description.trim();
     const descriptionLetterCount = (trimmedDescription.match(/\p{L}/gu) || []).length;
-    if (descriptionLetterCount < 9) {
-      onToast("What Remind you must contain at least 9 letters (spaces are not counted).");
-      return null;
-    }
+    const nextFieldErrors = { title: titleLetterCount < 4, description: descriptionLetterCount < 9 };
+    setFieldErrors(nextFieldErrors);
+    if (nextFieldErrors.title || nextFieldErrors.description) return null;
     if (!dateStr) {
       onToast("Please select a date.");
       return null;
@@ -276,8 +272,9 @@ export function ReminderEditorView({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Electricity bill"
-              className="mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] border-black bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none"
+              className={`mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] ${fieldErrors.title ? "border-red-600" : "border-black"} bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none`}
             />
+            {fieldErrors.title && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-red-600">Reminder title minimum four letters.</p>}
           </div>
 
           <div>
@@ -293,8 +290,9 @@ export function ReminderEditorView({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Write what you want to be reminded about"
-              className="mt-1.5 min-h-[104px] w-full resize-y rounded-xl border-[1.5px] border-black bg-transparent p-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none"
+              className={`mt-1.5 min-h-[104px] w-full resize-y rounded-xl border-[1.5px] ${fieldErrors.description ? "border-red-600" : "border-black"} bg-transparent p-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none`}
             />
+            {fieldErrors.description && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-red-600">What you remind minimum nine letters.</p>}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
