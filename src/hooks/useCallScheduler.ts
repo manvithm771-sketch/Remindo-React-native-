@@ -12,6 +12,7 @@ interface UseCallSchedulerParams {
   reminders: ReminderItem[];
   automations: AutomationItem[];
   weatherSettings: WeatherSettings;
+  firstName: string;
   onUpdateReminders: (updater: (prev: ReminderItem[]) => ReminderItem[]) => void;
   onTriggerCall: (payload: IncomingCallPayload) => void;
 }
@@ -41,6 +42,7 @@ export function useCallScheduler({
   reminders,
   automations,
   weatherSettings,
+  firstName,
   onUpdateReminders,
   onTriggerCall,
 }: UseCallSchedulerParams): void {
@@ -49,6 +51,7 @@ export function useCallScheduler({
     reminders,
     automations,
     weatherSettings,
+    firstName,
     onUpdateReminders,
     onTriggerCall,
   });
@@ -57,6 +60,7 @@ export function useCallScheduler({
     reminders,
     automations,
     weatherSettings,
+    firstName,
     onUpdateReminders,
     onTriggerCall,
   };
@@ -71,6 +75,7 @@ export function useCallScheduler({
         reminders: currentReminders,
         automations: currentAutomations,
         weatherSettings: currentWeather,
+        firstName: currentFirstName,
         onUpdateReminders: updateReminders,
         onTriggerCall: triggerCall,
       } = latestRef.current;
@@ -130,7 +135,7 @@ export function useCallScheduler({
               spokenMessage: spokenParts.join(". ") || auto.title,
             });
           } else if (auto.type === "WEATHER" && auto.city.trim()) {
-            buildWeatherReport(auto.city)
+            buildWeatherReport(auto.city, currentFirstName)
               .then((report) => {
                 notifyBrowser("Weather");
                 triggerCall({
@@ -153,7 +158,7 @@ export function useCallScheduler({
         const dedupeKey = `weather-8am-${currentMinute}`;
         if (!firedKeysRef.current.has(dedupeKey)) {
           firedKeysRef.current.add(dedupeKey);
-          buildWeatherReport(currentWeather.city)
+          buildWeatherReport(currentWeather.city, currentFirstName)
             .then((report) => {
               notifyBrowser("Weather");
               triggerCall({
