@@ -1735,6 +1735,33 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun openExternalLink(rawUrl: String): Boolean {
+            val uri = try { Uri.parse(rawUrl.trim()) } catch (_: Exception) { return false }
+            if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
+            return try {
+                runOnUiThread { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                true
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun shareProduct(title: String, text: String, rawUrl: String): Boolean {
+            val uri = try { Uri.parse(rawUrl.trim()) } catch (_: Exception) { return false }
+            if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
+            val shareText = (text.trim() + "\n" + uri.toString()).trim()
+            return try {
+                runOnUiThread {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, title.take(200))
+                        putExtra(Intent.EXTRA_TEXT, shareText)
+                    }
+                    startActivity(Intent.createChooser(sendIntent, "Share product"))
+                }
+                true
+            } catch (_: Exception) { false }
+        }
+        @JavascriptInterface
         fun getDropbuyProducts(): String {
             val array = JSONArray()
             DropbuyStore.all(this@MainActivity).forEach { item ->
