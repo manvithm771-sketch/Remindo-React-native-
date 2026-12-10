@@ -40,6 +40,12 @@ export function OnboardingAccountView({ onComplete }: OnboardingAccountViewProps
   }, []);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const nameLetterCount = (firstName.match(/\\p{L}/gu) ?? []).length;
+  const nameHint = firstName.length > 0 && nameLetterCount < 4
+    ? "Minimum 4 letters in name"
+    : nameLetterCount > 10
+      ? "Maximum 10 letters in name"
+      : "";
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,7 +54,10 @@ export function OnboardingAccountView({ onComplete }: OnboardingAccountViewProps
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedCity = city.trim();
 
+    const submittedNameLetterCount = (trimmedName.match(/\\p{L}/gu) ?? []).length;
     if (!trimmedName) return setError("Please enter your first name.");
+    if (submittedNameLetterCount < 4) return setError("Minimum 4 letters in name.");
+    if (submittedNameLetterCount > 10) return setError("Maximum 10 letters in name.");
     if (!validatePhone(trimmedPhone)) return setError("Wrong phone number. Please enter exactly 10 digits.");
     if (!ALLOWED_EMAIL_REGEX.test(trimmedEmail)) return setError("Please enter a valid Gmail or email.com address.");
     if (!trimmedCity) return setError("Please enter your city.");
@@ -140,6 +149,14 @@ export function OnboardingAccountView({ onComplete }: OnboardingAccountViewProps
         />
         <form onSubmit={handleSubmit} noValidate className="absolute inset-0">
           {renderField("36.5%", "First Name", "text", firstName, setFirstName, "given-name")}
+          {nameHint && (
+            <p
+              aria-live="polite"
+              className="absolute left-[13%] right-[5%] top-[42.5%] text-left text-[clamp(10px,1.35vh,12px)] font-semibold text-[#C62828]"
+            >
+              {nameHint}
+            </p>
+          )}
           {renderField("45.7%", "Phone Number", "tel", phoneNumber, setPhoneNumber, "tel", "tel")}
           {renderField("55.0%", "Email", "email", email, setEmail, "email", "email")}
           {renderField("64.1%", "Your City", "text", city, setCity, "address-level2")}
