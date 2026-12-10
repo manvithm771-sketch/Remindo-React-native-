@@ -191,10 +191,23 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
   const handleOpenProductLink = () => {
     if (!selectedProduct) return;
+    const rawUrl = selectedProduct.url.trim();
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(rawUrl);
+      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") throw new Error("Unsupported URL");
+    } catch {
+      window.alert("This product link is invalid.");
+      return;
+    }
     setProductActionsOpen(false);
     const nativeBridge = window.RemindoNative as typeof window.RemindoNative & { openExternalLink?: (url: string) => boolean };
-    if (typeof nativeBridge?.openExternalLink === "function") nativeBridge.openExternalLink(selectedProduct.url);
-    else window.open(selectedProduct.url, "_blank", "noopener,noreferrer");
+    if (typeof nativeBridge?.openExternalLink === "function") {
+      const opened = nativeBridge.openExternalLink(parsedUrl.toString());
+      if (!opened) window.alert("Unable to open this product link on your device.");
+      return;
+    }
+    window.location.assign(parsedUrl.toString());
   };
 
   const handleShareProduct = async () => {
@@ -497,7 +510,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               </div>
               <div className="space-y-1.5">
                 <p className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Link</p>
-                <div className="min-h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-3"><a href={selectedProduct.url} target="_blank" rel="noreferrer" className="break-all text-[13px] font-semibold text-[#E8E2CE] underline">{selectedProduct.url}</a></div>
+                <div className="min-h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-3 text-[13px] font-semibold text-[#E8E2CE]"><p className="break-all select-text">{selectedProduct.url}</p></div>
               </div>
               <div className="space-y-1.5">
                 <p className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Store</p>
