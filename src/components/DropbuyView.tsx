@@ -592,8 +592,8 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                         {validTarget && <text x={right - 2} y={Math.max(top + 11, Math.min(bottom - 4, yFor(targetPrice) - 6))} textAnchor="end" fill="#35C65F" fontSize="9" fontWeight="700">TARGET {currency} {formatHistoryPrice(String(targetPrice))}</text>}
                         {history.length > 1 && <polyline points={line} fill="none" stroke="#B8B4A2" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />}
                         {coordinates.map((point, index) => <g key={String(point.point.timestamp) + "-" + index}><circle cx={point.x} cy={point.y} r={index === 0 ? 5 : 3.8} fill="#B8B4A2" /><title>{currency} {point.point.price} · {new Date(point.point.timestamp).toLocaleString()}</title></g>)}
-                        <rect x={Math.max(left, Math.min(right - 84, coordinates[0].x - 38))} y={Math.max(top - 19, center - 25)} width="76" height="17" rx="6" fill="#3A3528" />
-                        <text x={Math.max(left + 38, Math.min(right - 46, coordinates[0].x))} y={center - 13} textAnchor="middle" fill="#E8E2CE" fontSize="9" fontWeight="700">ADDED · {currency}{formatHistoryPrice(String(addedPrice))}</text>
+                        {visibleHistory[0].timestamp === history[0].timestamp && <rect x={Math.max(left, Math.min(right - 84, coordinates[0].x - 38))} y={Math.max(top - 19, center - 25)} width="76" height="17" rx="6" fill="#3A3528" />}
+                        {visibleHistory[0].timestamp === history[0].timestamp && <text x={Math.max(left + 38, Math.min(right - 46, coordinates[0].x))} y={center - 13} textAnchor="middle" fill="#E8E2CE" fontSize="9" fontWeight="700">ADDED · {currency}{formatHistoryPrice(String(addedPrice))}</text>}
                         <line x1={left} y1={bottom + 10} x2={right} y2={bottom + 10} stroke="#625B4D" strokeWidth="1" />
                         {timeLabels.map((item, index) => <text key={index} x={item.x} y="251" textAnchor="middle" fill="#B8B4A2" fontSize="9">{item.label}</text>)}
                       </svg>
