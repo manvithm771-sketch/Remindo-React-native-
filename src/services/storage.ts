@@ -45,6 +45,8 @@ declare global {
       openProductPreview?(url: string, requestId: string): boolean;
       getDropbuyProducts?(): string;
       replaceDropbuyProducts?(raw: string): string;
+      openExternalLink?(url: string): boolean;
+      shareProduct?(title: string, text: string, url: string): boolean;
     };
   }
 }
