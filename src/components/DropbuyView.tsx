@@ -205,7 +205,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       }
       const nextDraft: ProductDraft = {
         url: productLink.trim(),
-        title: result.title?.trim() || getStoreName(result.url || productLink.trim()),
+        title: result.title?.trim() || "",
         shopName: result.shopName?.trim() || getStoreName(result.url || productLink.trim()),
         imageUrl: result.imageUrl || result.imageUrls?.[0] || undefined,
         imageUrls: result.imageUrls?.filter((url) => typeof url === "string" && url.trim()) || undefined,
@@ -216,7 +216,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       setEditCurrentPrice(nextDraft.currentPrice || "");
       setCurrencyCode(nextDraft.currency === "₹" ? "INR" : nextDraft.currency || "INR");
       setTargetPrice("");
-      setMetadataNotice(nextDraft.currentPrice ? "" : "Select a product price in the website preview before confirming, or enter the current price manually if needed.");
+      setMetadataNotice(!nextDraft.title ? "The exact product name could not be verified from this shop. Enter the product's actual name in the Product Name field." : nextDraft.currentPrice ? "" : "Select a product price in the website preview before confirming, or enter the current price manually if needed.");
       setImageFailed(false);
       setImageIndex(0);
       setProductLink("");
