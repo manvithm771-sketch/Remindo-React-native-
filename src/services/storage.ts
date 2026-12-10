@@ -30,7 +30,7 @@ declare global {
       replaceAutomations(raw: string): string;
       getWeatherSettings(): string;
       saveWeatherSettings(raw: string): string;
-      requestIncomingCall(title: string, spokenMessage: string): boolean;
+      requestIncomingCall(title: string, spokenMessage: string, firstName: string): boolean;
       testWeatherCall(city: string): boolean;
       isCallingAccountEnabled(): boolean;
       getRequiredPermissionStatus(): string;
