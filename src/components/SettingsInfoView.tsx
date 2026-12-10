@@ -9,31 +9,35 @@ interface SettingsInfoViewProps {
 const faqs = [
   {
     question: "How do I create a reminder?",
-    answer: "Open the Reminder tab, choose Add Reminder, enter a title and time, select the repeat option you need, and save it.",
+    answer: "Open the Reminder page, tap the + button, enter your reminder title and what you Remind, select the date and time, and save your reminder.",
   },
   {
-    question: "How do daily automations work?",
-    answer: "Open Automation and choose the automation you want to set up. Configure its details and time, then save it. Enabled daily automations run on their configured schedule.",
+    question: "How do I edit or delete an existing reminder?",
+    answer: "Open your Reminder list and select the reminder you want to manage. Swipe to edit or delete the reminder, as required.",
   },
   {
-    question: "How do I set a tablet reminder?",
-    answer: "Open Automation, select Tablets, enter the tablet details and the relevant meal timing, choose the reminder time, and save.",
+    question: "How do I create a To-do task?",
+    answer: "Open the To-do page, tap the + button, enter your task details, select a date and optional time, and save your task.",
   },
   {
-    question: "How do I set an Auto Reminder?",
-    answer: "Open Automation, select Auto Reminder, add the task you want to remember, set its time, and save the daily reminder.",
+    question: "What is Automation in Remindo?",
+    answer: "Automation helps you manage scheduled activities through features such as Tablets, Auto Reminder, Hydration, Weather Report and Dropbuy. Once you set it up, Remindo reminds you automatically every day.",
   },
   {
-    question: "How do I set a hydration reminder?",
-    answer: "Open Automation, select Hydration, configure the hydration reminder details and schedule, then save it.",
+    question: "How do I set an Automation Reminder?",
+    answer: "Open the Automation page, select the automation you want, tap the Add button on that page, fill in the details and tap Add. Your Automation Reminder will be added.",
   },
   {
-    question: "How do I set up the weather report?",
-    answer: "Open Automation and choose the weather option. Set the location and schedule for the weather report, then save your settings.",
+    question: "What is Dropbuy, and how does it work?",
+    answer: "Dropbuy helps you buy products at your target prices. Add a supported shopping product link, review the detected product information, set your target price and choose a price-checking interval. Remindo can notify you when the target-price condition is met.",
   },
   {
-    question: "How can I change my name, email, or profile photo?",
-    answer: "Open Settings and tap the pencil icon beside your profile name. Update your name or email, choose Edit Photo to select a picture, and save your changes.",
+    question: "What happens if I clear Remindo's app data or uninstall the app?",
+    answer: "Remindo stores your information locally on your device. If you clear the app data or uninstall Remindo, your locally stored reminders, To-do tasks, and other app information may be permanently deleted. Make sure you understand this before clearing app data or uninstalling the app.",
+  },
+  {
+    question: "What should I do if Remindo is not reminding me?",
+    answer: "Check whether Remindo has permission to send notifications and schedule alarms and reminders. Also, make sure your device settings are not restricting Remindo from running in the background.",
   },
 ];
 
@@ -67,7 +71,7 @@ export function SettingsInfoView({ page, onBack }: SettingsInfoViewProps) {
           </p>
         </section>
       ) : (
-        <section className="relative -top-3 mx-auto mt-8 w-full max-w-[560px]" aria-label="Seven frequently asked questions">
+        <section className="relative -top-3 mx-auto mt-8 w-full max-w-[560px]" aria-label="Eight frequently asked questions">
           <div className="overflow-hidden rounded-[22px] border border-[#343437] bg-[#1C1C1E]">
             {faqs.map((faq, index) => {
               const expanded = expandedFaq === index;
