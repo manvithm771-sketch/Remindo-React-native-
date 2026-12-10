@@ -133,3 +133,19 @@ export function triggerTapHaptic(): void {
     // Haptics are optional; never interrupt the button action.
   }
 }
+
+
+/** Stronger confirmation feedback for a completed right-swipe add action. */
+export function triggerAddSuccessHaptic(): void {
+  try {
+    if (typeof window !== "undefined" && window.RemindoNative?.vibrateAddSuccess) {
+      window.RemindoNative.vibrateAddSuccess();
+      return;
+    }
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      navigator.vibrate(2000);
+    }
+  } catch {
+    // Haptics are optional; never interrupt the add action.
+  }
+}
