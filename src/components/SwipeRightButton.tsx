@@ -9,6 +9,7 @@ interface SwipeRightButtonProps {
   trackColorClass?: string;
   knobColorClass?: string;
   delayMs?: number;
+  hapticOnComplete?: boolean;
   onComplete: () => void;
   onBeforeComplete?: () => boolean;
 }
@@ -20,6 +21,7 @@ export function SwipeRightButton({
   trackColorClass = "bg-[#F97316]",
   knobColorClass = "text-[#F97316]",
   delayMs = 150,
+  hapticOnComplete = true,
   onComplete,
   onBeforeComplete,
 }: SwipeRightButtonProps) {
@@ -70,7 +72,7 @@ export function SwipeRightButton({
     setDragX(maxDragX);
     setDragProgress(1);
     setSlideStatus("waiting");
-    triggerAddSuccessHaptic();
+    if (hapticOnComplete) triggerAddSuccessHaptic();
     playWheelTickSound("up");
     completionTimerRef.current = window.setTimeout(() => {
       setSlideStatus("done");
