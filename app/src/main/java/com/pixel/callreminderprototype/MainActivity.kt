@@ -1170,62 +1170,125 @@ class MainActivity : Activity() {
 
     @SuppressLint("MissingPermission")
     private fun fetchCurrentCity() {
+        val manager = getSystemService(LocationManager::class.java)
+        val mainHandler = android.os.Handler(Looper.getMainLooper())
+        val lock = Any()
+        var finished = false
+        var bestLocation: Location? = null
+        val listeners = mutableListOf<LocationListener>()
+
+        fun finishWith(location: Location?) {
+            synchronized(lock) {
+                if (finished) return
+                finished = true
+            }
+            listeners.forEach { listener ->
+                try { manager.removeUpdates(listener) } catch (_: Exception) {}
+            }
+            mainHandler.removeCallbacksAndMessages(null)
+            if (location == null) {
+                dispatchCityError("Unable to get a current location. Turn on Location and try again.")
+                return
+            }
+            Thread {
+                try {
+                    if (!Geocoder.isPresent()) throw IllegalStateException("Geocoder unavailable")
+                    val geocoder = Geocoder(this@MainActivity, Locale.getDefault())
+                    val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 5)
+                    // In India, Android reverse geocoders commonly return the district
+                    // in subAdminArea. Never substitute adminArea (state) or locality
+                    // (city/neighbourhood) and label it as a district.
+                    val district = addresses.orEmpty()
+                        .asSequence()
+                        .mapNotNull { it.subAdminArea?.trim()?.takeIf(String::isNotBlank) }
+                        .firstOrNull()
+                    runOnUiThread {
+                        if (!district.isNullOrBlank()) dispatchDetectedCity(district)
+                        else dispatchCityError("Your district could not be verified from this location. Please enter your district manually.")
+                    }
+                } catch (_: Exception) {
+                    runOnUiThread {
+                        dispatchCityError("Your district could not be verified. Please enter it manually.")
+                    }
+                }
+            }.start()
+        }
+
         try {
-            val manager = getSystemService(LocationManager::class.java)
             val fineGranted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
-            val criteria = Criteria().apply {
-                accuracy = if (fineGranted) Criteria.ACCURACY_FINE else Criteria.ACCURACY_COARSE
-                isCostAllowed = true
-            }
-            val preferredProvider = if (fineGranted) {
-                LocationManager.GPS_PROVIDER
-            } else {
-                LocationManager.NETWORK_PROVIDER
-            }
-            val provider = if (manager.isProviderEnabled(preferredProvider)) {
-                preferredProvider
-            } else {
-                manager.getBestProvider(criteria, true)
-            }
-            if (provider == null) {
+            val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+                .filter { provider ->
+                    try { manager.isProviderEnabled(provider) } catch (_: Exception) { false }
+                }
+            if (providers.isEmpty()) {
                 dispatchCityError("Turn on device location and try again.")
                 return
             }
 
-            val listener = object : LocationListener {
-                override fun onLocationChanged(location: Location) {
-                    try { manager.removeUpdates(this) } catch (_: Exception) {}
-                    Thread {
-                        try {
-                            val addresses = Geocoder(this@MainActivity, Locale.getDefault())
-                                .getFromLocation(location.latitude, location.longitude, 1)
-                            val district = addresses?.firstOrNull()?.subAdminArea?.trim()
-                            runOnUiThread {
-                                if (!district.isNullOrBlank()) {
-                                    dispatchDetectedCity(district)
-                                } else {
-                                    dispatchCityError("Your district could not be identified from this location. Please enter your district manually.")
-                                }
-                            }
-                        } catch (_: Exception) {
-                            runOnUiThread {
-                                dispatchCityError("Your district could not be identified. Please enter it manually.")
+            // A recent cached fix makes detection faster, but old cached coordinates
+            // are rejected so the app does not identify a district from yesterday's location.
+            val cached = providers.mapNotNull { provider ->
+                try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
+            }.filter { location ->
+                val ageMs = System.currentTimeMillis() - location.time
+                ageMs in 0..120_000L && (location.hasAccuracy().not() || location.accuracy <= 1500f)
+            }.minByOrNull { if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE }
+
+            if (cached != null && (cached.hasAccuracy().not() || cached.accuracy <= 500f)) {
+                finishWith(cached)
+                return
+            }
+
+            providers.forEach { provider ->
+                val listener = object : LocationListener {
+                    override fun onLocationChanged(location: Location) {
+                        val ageMs = System.currentTimeMillis() - location.time
+                        if (ageMs !in 0..120_000L) return
+                        synchronized(lock) {
+                            if (finished) return
+                            val previous = bestLocation
+                            if (previous == null ||
+                                (location.hasAccuracy() && (!previous.hasAccuracy() || location.accuracy < previous.accuracy))) {
+                                bestLocation = location
                             }
                         }
-                    }.start()
+                        if (location.hasAccuracy() && location.accuracy <= 250f) finishWith(location)
+                    }
+                    override fun onProviderDisabled(providerName: String) {}
                 }
-
-                override fun onProviderDisabled(providerName: String) {
-                    dispatchCityError("Turn on device location and try again.")
+                listeners.add(listener)
+                try {
+                    manager.requestLocationUpdates(provider, 1000L, 0f, listener, Looper.getMainLooper())
+                } catch (_: Exception) {
+                    listeners.remove(listener)
                 }
             }
-            manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+
+            if (listeners.isEmpty()) {
+                finishWith(cached)
+                return
+            }
+            // Use the best fresh fix received within 20 seconds; otherwise report
+            // a clear failure instead of silently using an imprecise old location.
+            mainHandler.postDelayed({ finishWith(bestLocation ?: cached) }, 20_000L)
         } catch (_: SecurityException) {
+            finishWith(null)
             dispatchCityError("Location permission is required to detect your district.")
         } catch (_: Exception) {
-            dispatchCityError("Unable to detect your district. Please enter it manually.")
+            finishWith(cachedOrNull(manager))
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun cachedOrNull(manager: LocationManager): Location? {
+        return try {
+            listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+                .filter { try { manager.isProviderEnabled(it) } catch (_: Exception) { false } }
+                .mapNotNull { try { manager.getLastKnownLocation(it) } catch (_: Exception) { null } }
+                .filter { System.currentTimeMillis() - it.time in 0..120_000L }
+                .minByOrNull { if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE }
+        } catch (_: Exception) { null }
     }
 
     private fun notifyPermissionStatusChanged() {
