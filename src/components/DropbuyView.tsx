@@ -459,7 +459,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
             <section className="space-y-2.5">
               <div className="w-fit rounded-[12px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-2 text-[13px] font-extrabold uppercase tracking-[0.17em] text-[#E8E2CE]">Price History</div>
-              <div className="overflow-hidden rounded-[24px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
+              <div className="overflow-x-auto overflow-y-hidden rounded-[24px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
                 {(() => {
                   const history = [...(selectedProduct.priceHistory ?? [])]
                     .filter((point) => Number.isFinite(Number(point.price)) && Number(point.price) >= 0 && Number.isFinite(point.timestamp) && point.timestamp > 0)
@@ -474,23 +474,24 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   const deviations = history.map((point) => Math.abs(Number(point.price) - addedPrice));
                   if (validTarget) deviations.push(Math.abs(targetPrice - addedPrice));
                   const scale = Math.max(...deviations, Math.max(addedPrice * 0.08, 1));
-                  const left = 58, right = 344, top = 28, center = 124, bottom = 220;
+                  const chartWidth = Math.max(360, (history.length - 1) * 70 + 116);
+                  const left = 58, right = chartWidth - 18, top = 28, center = 124, bottom = 220;
                   const firstTime = history[0].timestamp;
                   const lastTime = history[history.length - 1].timestamp;
-                  const xFor = (timestamp: number) => lastTime === firstTime ? (left + right) / 2 : left + ((timestamp - firstTime) / (lastTime - firstTime)) * (right - left);
+                  const xFor = (index: number) => history.length === 1 ? (left + right) / 2 : left + (index / (history.length - 1)) * (right - left);
                   const yFor = (value: number) => center - ((value - addedPrice) / scale) * (center - top);
-                  const coordinates = history.map((point) => ({ x: xFor(point.timestamp), y: yFor(Number(point.price)), point }));
+                  const coordinates = history.map((point, index) => ({ x: xFor(index), y: yFor(Number(point.price)), point }));
                   const line = coordinates.map((point) => point.x + "," + point.y).join(" ");
-                  const labelIndices = Array.from(new Set([0, Math.round((history.length - 1) / 2), history.length - 1]));
+                  const labelIndices = history.map((_, index) => index);
                   const currency = selectedProduct.currency || addedPoint.currency || "₹";
-                  const timeLabels = labelIndices.map((index) => ({ x: xFor(history[index].timestamp), label: formatHistoryTime(history[index].timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
+                  const timeLabels = labelIndices.map((index) => ({ x: xFor(index), label: formatHistoryTime(history[index].timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
                   return (
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#B8B4A2]">Starting price</p><p className="text-[21px] font-extrabold text-[#F0E9D7]">{currency} {formatHistoryPrice(String(addedPrice))}</p></div>
                         <div className="text-right"><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#B8B4A2]">Recorded checks</p><p className="text-[18px] font-bold text-[#F0E9D7]">{Math.max(0, history.length - 1)}</p></div>
                       </div>
-                      <svg viewBox="0 0 360 270" role="img" aria-label={"Price history. Starting price " + addedPrice + ", target price " + selectedProduct.targetPrice + ", " + Math.max(0, history.length - 1) + " successful price checks."} className="block h-auto w-full overflow-visible">
+                      <svg width={chartWidth} viewBox={"0 0 " + chartWidth + " 270"} role="img" aria-label={"Price history. Starting price " + addedPrice + ", target price " + selectedProduct.targetPrice + ", " + Math.max(0, history.length - 1) + " successful price checks."} className="block h-auto max-w-none overflow-visible">
                         <line x1={left} y1={top} x2={right} y2={top} stroke="#514A3D" strokeWidth="1" strokeDasharray="3 4" />
                         <line x1={left} y1={center} x2={right} y2={center} stroke="#D8D2BD" strokeWidth="1.8" strokeDasharray="5 4" />
                         <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="#514A3D" strokeWidth="1" strokeDasharray="3 4" />
@@ -504,7 +505,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                         <rect x={Math.max(left, Math.min(right - 84, coordinates[0].x - 38))} y={Math.max(top - 19, center - 25)} width="76" height="17" rx="6" fill="#3A3528" />
                         <text x={Math.max(left + 38, Math.min(right - 46, coordinates[0].x))} y={center - 13} textAnchor="middle" fill="#E8E2CE" fontSize="9" fontWeight="700">ADDED · {currency}{formatHistoryPrice(String(addedPrice))}</text>
                         <line x1={left} y1={bottom + 10} x2={right} y2={bottom + 10} stroke="#625B4D" strokeWidth="1" />
-                        {timeLabels.map((item, index) => <text key={index} x={item.x} y="251" textAnchor={index === 0 ? "start" : index === timeLabels.length - 1 ? "end" : "middle"} fill="#B8B4A2" fontSize="9">{item.label}</text>)}
+                        {timeLabels.map((item, index) => <text key={index} x={item.x} y="251" textAnchor="middle" fill="#B8B4A2" fontSize="9">{item.label}</text>)}
                       </svg>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[#C3BBA5]">
                         <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 bg-[#E7DCC1]" /> Recorded price</span>
