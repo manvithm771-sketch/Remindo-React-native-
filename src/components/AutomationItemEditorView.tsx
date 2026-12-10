@@ -55,6 +55,7 @@ export function AutomationItemEditorView({
       ? item?.subtitle?.trim() || item?.title || ""
       : item?.subtitle ?? ""
   );
+  const [fieldErrors, setFieldErrors] = useState({ title: false, description: false });
   const [selectedHour, setSelectedHour] = useState(item?.hour ?? 7);
   const [selectedMinute, setSelectedMinute] = useState(item?.minute ?? 0);
   const [hasSelectedTime, setHasSelectedTime] = useState(Boolean(item));
@@ -140,6 +141,14 @@ export function AutomationItemEditorView({
   } | null => {
     const trimmedTitle = titleInput.trim();
     const trimmedNote = noteInput.trim();
+
+    if (isAutoReminder) {
+      const titleLetterCount = (trimmedTitle.match(/\\p{L}/gu) || []).length;
+      const noteLetterCount = (trimmedNote.match(/\\p{L}/gu) || []).length;
+      const nextFieldErrors = { title: titleLetterCount < 4, description: noteLetterCount < 9 };
+      setFieldErrors(nextFieldErrors);
+      if (nextFieldErrors.title || nextFieldErrors.description) return null;
+    }
 
     // Hydration quantity is mandatory: never save a reminder with an unset amount.
     if (isHydration && !trimmedNote) {
@@ -317,8 +326,9 @@ export function AutomationItemEditorView({
                 value={titleInput}
                 onChange={(e) => setTitleInput(e.target.value)}
                 placeholder={namePlaceholder}
-                className="mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] border-black bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none"
+                className={`mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] ${isAutoReminder && fieldErrors.title ? "border-[#C62828]" : "border-black"} bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none` }
               />
+              {isAutoReminder && fieldErrors.title && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#C62828]">Reminder title minimum four letters.</p>}
             </div>
           )}
 
@@ -342,9 +352,10 @@ export function AutomationItemEditorView({
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder={notePlaceholder}
-                className="mt-1.5 min-h-[104px] w-full resize-y rounded-xl border-[1.5px] border-black bg-transparent p-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none"
+                className={`mt-1.5 min-h-[104px] w-full resize-y rounded-xl border-[1.5px] ${isAutoReminder && fieldErrors.description ? "border-[#C62828]" : "border-black"} bg-transparent p-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none` }
               />
             )}
+            {isAutoReminder && fieldErrors.description && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#C62828]">What you remind minimum nine letters.</p>}
           </div>}
 
           <TimePickerField
