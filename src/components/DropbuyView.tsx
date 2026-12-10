@@ -412,7 +412,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             type="button"
             onClick={draft ? () => { setDraft(null); setTargetPrice(""); setMetadataNotice(""); } : selectedProduct ? () => setSelectedProduct(null) : onBack}
             aria-label="Back"
-            className={`absolute left-1 flex h-11 w-11 items-center justify-center rounded-xl ${draft ? "text-white hover:bg-white/10 focus-visible:outline-white" : "text-[#1E2523] hover:bg-black/5 focus-visible:outline-[#1E2523]"} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2`}
+            className={`absolute left-1 flex h-11 w-11 items-center justify-center rounded-xl ${draft || selectedProduct ? "text-[#FADFB6] hover:bg-[#FADFB6]/10 focus-visible:outline-[#FADFB6]" : "text-[#1E2523] hover:bg-black/5 focus-visible:outline-[#1E2523]"} transition-colors focus-visible:outline-2 focus-visible:outline-offset-2`}
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
