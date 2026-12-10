@@ -40,7 +40,7 @@ export function OnboardingAccountView({ onComplete }: OnboardingAccountViewProps
   }, []);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const nameLetterCount = (firstName.match(/\\p{L}/gu) ?? []).length;
+  const nameLetterCount = (firstName.match(/\p{L}/gu) ?? []).length;
   const nameHint = firstName.length > 0 && nameLetterCount < 4
     ? "Minimum 4 letters in name"
     : nameLetterCount > 10
@@ -54,7 +54,7 @@ export function OnboardingAccountView({ onComplete }: OnboardingAccountViewProps
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedCity = city.trim();
 
-    const submittedNameLetterCount = (trimmedName.match(/\\p{L}/gu) ?? []).length;
+    const submittedNameLetterCount = (trimmedName.match(/\p{L}/gu) ?? []).length;
     if (!trimmedName) return setError("Please enter your first name.");
     if (submittedNameLetterCount < 4) return setError("Minimum 4 letters in name.");
     if (submittedNameLetterCount > 10) return setError("Maximum 10 letters in name.");
