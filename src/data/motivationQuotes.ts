@@ -41,6 +41,11 @@ export const MOTIVATION_QUOTES: ReadonlyArray<MotivationQuote> = [
   { text: "Great discoveries are built on the work of others.", author: "Inspired by Isaac Newton" },
   { text: "Stay curious about the enormous possibilities of the universe.", author: "Inspired by Carl Sagan" },
   { text: "Absorb useful knowledge, adapt it and make it your own.", author: "Inspired by Bruce Lee" },
+  { text: "Strength begins when you trust your ability to rise above difficulties.", author: "Inspired by Swami Vivekananda" },
+  { text: "Your actions should reflect the values you want the world to follow.", author: "Inspired by Mahatma Gandhi" },
+  { text: "Do what is right, even when nobody is watching.", author: "Inspired by Marcus Aurelius" },
+  { text: "Wonder about the universe, and never let your curiosity become small.", author: "Inspired by Carl Sagan" },
+  { text: "Time is valuable; spend it on things that make your life meaningful.", author: "Inspired by Seneca" },
 ];
 
 let lastQuoteIndex = -1;
