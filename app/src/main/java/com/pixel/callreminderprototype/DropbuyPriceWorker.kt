@@ -97,7 +97,14 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
         if (transientFailures > 0) return Result.retry()
         val latest = DropbuyStore.all(applicationContext).firstOrNull { it.id == productId }
         if (latest != null && !latest.alerted) {
-            DropbuyStore.scheduleNext(applicationContext, latest.id, latest.checkIntervalMinutes.toLong())
+            // Keep the check cadence anchored to the product's added time.
+            // If Android runs a check late, schedule the next future interval slot
+            // rather than shifting every later check by the same delay.
+            val intervalMillis = latest.checkIntervalMinutes.coerceIn(5, 120).toLong() * 60_000L
+            val elapsedMillis = (System.currentTimeMillis() - latest.createdAt).coerceAtLeast(0L)
+            val nextSlot = latest.createdAt + ((elapsedMillis / intervalMillis) + 1L) * intervalMillis
+            val delayMillis = (nextSlot - System.currentTimeMillis()).coerceAtLeast(0L)
+            DropbuyStore.scheduleNext(applicationContext, latest.id, delayMillis)
         }
         return Result.success()
     }
