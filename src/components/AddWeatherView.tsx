@@ -29,8 +29,6 @@ export function AddWeatherView({
   onDelete,
   onToast,
 }: AddWeatherViewProps) {
-  const [district, setDistrict] = useState(item?.city?.trim() || defaultCity.trim());
-  const [districtError, setDistrictError] = useState(false);
   const [selectedHour, setSelectedHour] = useState(item?.hour ?? 8);
   const [selectedMinute, setSelectedMinute] = useState(item?.minute ?? 0);
   const [hasSelectedTime, setHasSelectedTime] = useState(Boolean(item));
@@ -58,13 +56,11 @@ export function AddWeatherView({
   }, []);
 
   const commitWeather = () => {
-    const resolvedCity = district.trim();
+    const resolvedCity = item?.city?.trim() || defaultCity.trim();
     if (!resolvedCity) {
-      setDistrictError(true);
-      onToast("Add your district properly before creating a weather report.");
+      onToast("A verified district is required before creating a weather report.");
       return;
     }
-    setDistrictError(false);
     onSave(
       {
         id: item?.id ?? generateId(),
@@ -87,9 +83,8 @@ export function AddWeatherView({
   };
 
   const triggerSlideComplete = (maxDragX: number) => {
-    if (!district.trim()) {
-      setDistrictError(true);
-      onToast("Add your district properly before creating a weather report.");
+    if (!(item?.city?.trim() || defaultCity.trim())) {
+      onToast("A verified district is required before creating a weather report.");
       setIsDragging(false);
       setDragX(0);
       setDragProgress(0);
@@ -184,28 +179,6 @@ export function AddWeatherView({
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 pt-3 pb-10 md:px-8">
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <label htmlFor="weather-district" className="block text-[14px] font-semibold text-[#1E2523]">
-              Your District
-            </label>
-            <input
-              id="weather-district"
-              type="text"
-              value={district}
-              onChange={(event) => {
-                setDistrict(event.target.value);
-                if (event.target.value.trim()) setDistrictError(false);
-              }}
-              placeholder="Enter your district"
-              aria-invalid={districtError}
-              className={"min-h-[52px] w-full rounded-2xl border bg-white/75 px-4 text-[15px] font-medium text-[#1E2523] placeholder:text-[#66736E]/70 focus:outline-none " + (districtError ? "border-red-500" : "border-[#B9D8C7] focus:border-[#4E9D80]")}
-            />
-            {districtError && (
-              <p className="text-[12px] font-semibold text-red-600">
-                Add your district properly.
-              </p>
-            )}
-          </div>
           <TimePickerField
             label="Daily Weather Report Time"
             hour24={selectedHour}
