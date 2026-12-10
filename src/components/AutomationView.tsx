@@ -364,13 +364,11 @@ export function AutomationView({
         >
           <h2 className="w-full text-left text-[16px] font-semibold text-[#181411]">Dropbuy</h2>
           <div className="flex min-h-0 w-full flex-1 items-center gap-4">
-            <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center">
             <img
-                src="./automation-assets/dropbuy-shopping-bags.jpg"
-                alt="Shopping bags"
-                className="h-[76px] w-[76px] object-contain"
-              />
-          </div>
+              src="./automation-assets/dropbuy-shopping-bags.jpg"
+              alt="Shopping bags"
+              className="h-[76px] w-[76px] shrink-0 object-contain"
+            />
             <div className="min-w-0 flex-1">
             <p className="text-[12px] leading-snug text-[#181411]">
               Add a product and set your target price. When the price drops to your target, Remindo will remind you.
