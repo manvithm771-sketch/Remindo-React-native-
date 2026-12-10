@@ -33,6 +33,14 @@ function formatCardDate(timestamp: number): string {
   }).format(new Date(timestamp));
 }
 
+function formatCardTime(timestamp: number): string {
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(new Date(timestamp));
+}
+
 function buildScratchLines(seedKey: string): ReadonlyArray<{
   d: string;
   strokeWidth: number;
@@ -265,8 +273,9 @@ export function TodoTaskCard({
                   <span aria-hidden="true" />
                 )}
                 {item.dueAt !== undefined && (
-                  <span className="font-mono-tabular text-[11px] font-bold leading-none tracking-tight text-[#1E1916]/80">
-                    {formatCardDate(item.dueAt)}
+                  <span className="flex flex-col items-end gap-1 font-mono-tabular text-[11px] font-bold leading-none tracking-tight text-[#1E1916]/80">
+                    {item.hasTime && <span>{formatCardTime(item.dueAt)}</span>}
+                    <span>{formatCardDate(item.dueAt)}</span>
                   </span>
                 )}
               </div>
