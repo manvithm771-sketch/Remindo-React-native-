@@ -325,7 +325,7 @@ export function AutomationItemEditorView({
                   }
                 }}
                 placeholder={namePlaceholder}
-                className={`mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] ${(isTablets || isAutoReminder) && fieldErrors.title ? "border-[#C62828]" : "border-black"} bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none` }
+                className={`mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] ${(isTablets || isAutoReminder) && fieldErrors.title ? "border-[#C62828] focus:border-[#C62828]" : "border-black focus:border-black"} bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:outline-none` }
               />
               {isTablets && fieldErrors.title && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#C62828]">Invalid tablet name.</p>}
               {isAutoReminder && fieldErrors.title && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#C62828]">Reminder title minimum four letters.</p>}
@@ -350,9 +350,16 @@ export function AutomationItemEditorView({
                 id="full-auto-note"
                 rows={3}
                 value={noteInput}
-                onChange={(e) => setNoteInput(e.target.value)}
+                onChange={(e) => {
+                  const nextValue = e.target.value;
+                  setNoteInput(nextValue);
+                  if (isAutoReminder) {
+                    const validDescription = (nextValue.match(/\\p{L}/gu) || []).length >= 9;
+                    setFieldErrors((prev) => ({ ...prev, description: !validDescription }));
+                  }
+                }}
                 placeholder={notePlaceholder}
-                className={`mt-1.5 min-h-[104px] w-full resize-y rounded-xl border-[1.5px] ${isAutoReminder && fieldErrors.description ? "border-[#C62828]" : "border-black"} bg-transparent p-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none` }
+                className={`mt-1.5 min-h-[104px] w-full resize-y rounded-xl border-[1.5px] ${isAutoReminder && fieldErrors.description ? "border-[#C62828] focus:border-[#C62828]" : "border-black focus:border-black"} bg-transparent p-3.5 text-[15px] text-black placeholder:text-black/55 focus:outline-none` }
               />
             )}
             {isAutoReminder && fieldErrors.description && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#C62828]">What you remind minimum nine letters.</p>}
