@@ -521,7 +521,7 @@ class MainActivity : Activity() {
           function cleanPrice(value) {
             if (value == null) return '';
             var text = String(value).replace(/\u00a0/g, ' ').trim();
-            var match = text.match(/(?:₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
+            var match = text.match(/(?:NZ\$|A\$|C\$|S\$|R\$|MX\$|₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP|¥|JPY|CNY|₩|KRW|AED|SAR|د\.إ|﷼|CHF|AUD|CAD|SGD|NZD|BRL|MXN)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
             return match ? match[0].replace(/\s+/g, ' ').trim() : '';
           }
           function visible(node) {
@@ -732,8 +732,8 @@ class MainActivity : Activity() {
               node.getAttribute('aria-label') || node.innerText || node.textContent || '';
             if (!raw && amazonPriceBlock) raw = amazonPriceBlock.innerText || amazonPriceBlock.textContent || '';
             raw = String(raw).replace(/\u00a0/g, ' ').trim();
-            if (!/(₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)/i.test(raw) && !/^\s*[0-9][0-9,.]*\s*$/.test(raw)) return null;
-            var match = raw.match(/(?:₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
+            if (!/(NZ\$|A\$|C\$|S\$|R\$|MX\$|₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP|¥|JPY|CNY|₩|KRW|AED|SAR|د\.إ|﷼|CHF|AUD|CAD|SGD|NZD|BRL|MXN)/i.test(raw) && !/^\s*[0-9][0-9,.]*\s*$/.test(raw)) return null;
+            var match = raw.match(/(?:NZ\$|A\$|C\$|S\$|R\$|MX\$|₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP|¥|JPY|CNY|₩|KRW|AED|SAR|د\.إ|﷼|CHF|AUD|CAD|SGD|NZD|BRL|MXN)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?/i);
             if (!match) return null;
             var amount = match[0].replace(/\s+/g, ' ').trim();
             var parentText = String((node.parentElement && node.parentElement.innerText) || '').toLowerCase();
@@ -765,11 +765,19 @@ class MainActivity : Activity() {
           }
 
           var fullPrice = price;
-          var symbolMatch = fullPrice.match(/^(₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP)\s*/i);
+          var symbolMatch = fullPrice.match(/^(NZ\$|A\$|C\$|S\$|R\$|MX\$|₹|Rs\.?|INR|\$|USD|€|EUR|£|GBP|¥|JPY|CNY|₩|KRW|AED|SAR|د\.إ|﷼|CHF|AUD|CAD|SGD|NZD|BRL|MXN)\s*/i);
           if (symbolMatch) {
             var token = symbolMatch[1].toUpperCase();
-            currency = token === 'INR' || token.indexOf('RS') === 0 ? '₹' :
-              token === 'USD' ? '$' : token === 'EUR' ? '€' : token === 'GBP' ? '£' : symbolMatch[1];
+            var normalizedCurrencies = {
+              INR:'₹', RS:'₹', USD:String.fromCharCode(36), EUR:'€', GBP:'£',
+              JPY:'¥', CNY:'¥', KRW:'₩', AED:'د.إ', SAR:'﷼', CHF:'CHF',
+              AUD:'A' + String.fromCharCode(36), CAD:'C' + String.fromCharCode(36),
+              SGD:'S' + String.fromCharCode(36), NZD:'NZ' + String.fromCharCode(36),
+              BRL:'R' + String.fromCharCode(36), MXN:'MX' + String.fromCharCode(36),
+              'A' + String.fromCharCode(36):'A' + String.fromCharCode(36)
+            };
+            currency = normalizedCurrencies[token] || symbolMatch[1];
+            if (token.indexOf('RS') === 0) currency = '₹';
             price = fullPrice.slice(symbolMatch[0].length).trim();
           }
           if (!currency) {
