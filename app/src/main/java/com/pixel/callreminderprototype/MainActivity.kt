@@ -796,7 +796,7 @@ class MainActivity : Activity() {
             if (fallbackImage) addImageCandidate(fallbackImage, 250);
           }
           if (!title && structuredProduct && typeof structuredProduct.name === 'string') {
-            title = String(structuredProduct.name).replace(/\\s+/g, ' ').trim();
+            title = String(structuredProduct.name).replace(/\s+/g, ' ').trim();
           }
 
           var fullPrice = price;
