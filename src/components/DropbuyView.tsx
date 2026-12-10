@@ -548,24 +548,9 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                 })()}
               </div>
             </section>
-            <section className="space-y-3">
-              <div className="w-fit rounded-md border-2 border-[#B8B4A2] bg-[#211F18]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#E8E2CE]">Product Details</div>
-              <div className="space-y-1.5">
-                <p className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Name</p>
-                <div className="min-h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-3 text-[13px] font-semibold text-[#E8E2CE]"><p className="break-words">{selectedProduct.title}</p></div>
-              </div>
-              <div className="space-y-1.5">
-                <p className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Link</p>
-                <div className="min-h-[51px] w-full rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-3 text-[13px] font-semibold text-[#E8E2CE]"><p className="break-all select-text">{selectedProduct.url}</p></div>
-              </div>
-              <div className="space-y-1.5">
-                <p className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Store</p>
-                <div className="flex min-h-[51px] w-full items-center rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-3 text-[13px] font-semibold text-[#E8E2CE]">{getStoreName(selectedProduct.url)}</div>
-              </div>
-              <div className="space-y-1.5">
-                <p className="block text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Price Check in Every</p>
-                <div className="flex min-h-[51px] w-full items-center rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-3 text-[13px] font-semibold text-[#E8E2CE]">{selectedProduct.checkIntervalMinutes ? ({ 5: "5 minutes", 10: "10 minutes", 20: "20 minutes", 25: "25 minutes", 30: "30 minutes", 45: "45 minutes", 60: "1 hour", 90: "1 hour 30 minutes" } as Record<number, string>)[selectedProduct.checkIntervalMinutes] || `${selectedProduct.checkIntervalMinutes} minutes` : "Not set"}</div>
-              </div>
+            <section className="space-y-2.5 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Recorded Checks</p>
+              <p className="min-h-[34px] text-[14px] font-semibold leading-[34px] text-[#E8E2CE]">{(selectedProduct.priceHistory ?? []).length} checks recorded</p>
             </section>
             <section className="grid grid-cols-2 gap-3 rounded-[24px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-5 text-[#E8E2CE]">
               <div className="min-w-0 space-y-2">
