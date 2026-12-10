@@ -118,9 +118,44 @@ export function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
           </section>
         </div>
 
-        <p className="mt-9 border-t border-black/25 pt-5 text-base font-black tracking-tight sm:text-lg">
-          Thank you for using Remindo.
-        </p>
+        <div className="mt-9 border-t border-black/25 pt-5">
+          <p className="text-base font-medium tracking-tight sm:text-lg">
+            Thank you for using
+          </p>
+          <svg
+            className="mt-1 h-auto w-[min(100%,280px)] text-black"
+            viewBox="0 0 430 170"
+            role="img"
+            aria-label="Remindo handwritten signature"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+          >
+            <g
+              stroke="currentColor"
+              strokeWidth="4.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M48 100 C26 91 18 72 22 49 C26 22 39 10 66 10 C91 10 105 18 105 38 C105 58 88 81 69 94 C60 100 52 103 43 103" />
+              <path d="M49 34 C50 68 50 111 51 151" />
+              <path d="M51 103 C75 99 91 112 101 139 L112 158" />
+              <path d="M108 145 C116 133 125 126 132 130 C137 134 130 145 120 146 C113 147 108 143 108 138" />
+              <path d="M132 145 C143 147 153 148 161 143 C168 138 166 125 176 125 C185 125 187 140 195 140 C202 140 204 132 209 130" />
+              <path d="M211 129 C211 138 211 145 217 146 C224 147 228 139 228 131" />
+              <path d="M228 119 C228 127 229 139 236 144 C244 149 252 143 259 137" />
+              <path d="M260 130 C255 139 258 147 267 147 C277 147 283 138 282 130 C281 122 271 120 265 126 C260 131 260 139 264 144" />
+              <path d="M282 130 C290 136 296 145 305 145 C314 145 319 135 319 121 L319 75" />
+              <path d="M319 121 C319 138 315 151 304 151 C295 151 290 144 288 137" />
+              <path d="M320 139 C328 146 339 148 349 144 C359 140 364 130 359 123 C354 116 342 119 337 127 C331 136 338 145 349 145" />
+              <path d="M120 160 C190 166 286 165 420 158" />
+            </g>
+            <g fill="currentColor">
+              <circle cx="228" cy="105" r="3.5" />
+              <circle cx="379" cy="143" r="2.8" />
+              <circle cx="394" cy="143" r="2.8" />
+            </g>
+          </svg>
+        </div>
       </article>
     </main>
   );
