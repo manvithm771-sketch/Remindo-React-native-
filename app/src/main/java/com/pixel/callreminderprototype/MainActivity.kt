@@ -1215,8 +1215,6 @@ class MainActivity : Activity() {
         }
 
         try {
-            val fineGranted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
-                android.content.pm.PackageManager.PERMISSION_GRANTED
             val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
                 .filter { provider ->
                     try { manager.isProviderEnabled(provider) } catch (_: Exception) { false }
@@ -1274,7 +1272,6 @@ class MainActivity : Activity() {
             mainHandler.postDelayed({ finishWith(bestLocation ?: cached) }, 20_000L)
         } catch (_: SecurityException) {
             finishWith(null)
-            dispatchCityError("Location permission is required to detect your district.")
         } catch (_: Exception) {
             finishWith(cachedOrNull(manager))
         }
