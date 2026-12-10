@@ -28,6 +28,7 @@ data class DropbuyProduct(
     val checkIntervalMinutes: Int = 360,
     val createdAt: Long,
     val lastCheckedAt: Long = 0L,
+    val totalChecks: Int = 0,
     val priceHistory: List<DropbuyPricePoint> = emptyList(),
     val alerted: Boolean = false,
     val lastCheckError: String = ""
@@ -90,6 +91,7 @@ object DropbuyStore {
                         checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf(::isValidCheckInterval) ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = item.optLong("lastCheckedAt", 0L),
+                        totalChecks = item.optInt("totalChecks", 0).coerceAtLeast(0),
                         priceHistory = parsePriceHistory(item.optJSONArray("priceHistory")),
                         alerted = item.optBoolean("alerted", false),
                         lastCheckError = item.optString("lastCheckError", "")
@@ -133,6 +135,7 @@ object DropbuyStore {
                         checkIntervalMinutes = item.optInt("checkIntervalMinutes", DEFAULT_CHECK_INTERVAL_MINUTES).takeIf(::isValidCheckInterval) ?: DEFAULT_CHECK_INTERVAL_MINUTES,
                         createdAt = item.optLong("createdAt", System.currentTimeMillis()),
                         lastCheckedAt = previous?.lastCheckedAt ?: item.optLong("lastCheckedAt", 0L),
+                        totalChecks = previous?.totalChecks ?: item.optInt("totalChecks", 0).coerceAtLeast(0),
                         priceHistory = previous?.priceHistory?.takeIf { it.isNotEmpty() } ?: parsePriceHistory(item.optJSONArray("priceHistory")).ifEmpty {
                             val initialPrice = item.optString("currentPrice", "").trim()
                             val initialTimestamp = item.optLong("createdAt", System.currentTimeMillis())
@@ -177,6 +180,7 @@ object DropbuyStore {
             currentPrice = currentPrice,
             currency = currency.takeIf { it.isNotBlank() } ?: items[index].currency,
             lastCheckedAt = checkedAt,
+            totalChecks = items[index].totalChecks + 1,
             priceHistory = appendPricePoint(items[index].priceHistory, currentPrice, checkedAt, currency),
             alerted = true,
             lastCheckError = ""
@@ -202,6 +206,7 @@ object DropbuyStore {
             currentPrice = currentPrice ?: old.currentPrice,
             currency = currency?.takeIf { it.isNotBlank() } ?: old.currency,
             lastCheckedAt = checkedAt,
+            totalChecks = old.totalChecks + 1,
             priceHistory = if (currentPrice != null) appendPricePoint(old.priceHistory, currentPrice, checkedAt, currency ?: old.currency) else old.priceHistory,
             alerted = old.alerted || reachedTarget,
             lastCheckError = error.orEmpty()
@@ -269,6 +274,7 @@ object DropbuyStore {
         put("checkIntervalMinutes", checkIntervalMinutes)
         put("createdAt", createdAt)
         put("lastCheckedAt", lastCheckedAt)
+        put("totalChecks", totalChecks)
         put("priceHistory", JSONArray().apply { priceHistory.forEach { point -> put(JSONObject().apply { put("price", point.price); put("timestamp", point.timestamp); put("currency", point.currency) }) } })
         put("alerted", alerted)
         put("lastCheckError", lastCheckError)
