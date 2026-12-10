@@ -42,7 +42,7 @@ interface ForecastResponse {
   };
 }
 
-export async function buildWeatherReport(city: string): Promise<string> {
+export async function buildWeatherReport(city: string, firstName = ""): Promise<string> {
   const trimmed = city.trim();
   if (!trimmed) {
     throw new Error("Enter a city first.");
@@ -106,7 +106,7 @@ export async function buildWeatherReport(city: string): Promise<string> {
       " Today’s temperature is between 32 and 35 degrees Celsius. When you go outside do not forget teh sunscreen. Today at least you drink 3 L of water.";
   }
 
-  return `Here's your weather update for today. Today in ${resolvedCity}, the current temperature is ${temp} degrees Celsius. The highest temperature today will be around ${highC} degrees, and the lowest will be ${lowC} degrees. ${rainAdvice}${temperatureAdvice} The sun will rise at ${sunrise} and set at ${sunset}. That's your weather update, boss. Have a wonderful day!`;
+  return `Here's your weather update for today. Today in ${resolvedCity}, the current temperature is ${temp} degrees Celsius. The highest temperature today will be around ${highC} degrees, and the lowest will be ${lowC} degrees. ${rainAdvice}${temperatureAdvice} The sun will rise at ${sunrise} and set at ${sunset}. That's your weather update, ${firstName.trim() || "there"}. Have a wonderful day!`;
 }
 
 export interface WeatherSnapshot {
