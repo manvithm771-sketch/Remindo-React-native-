@@ -578,13 +578,27 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                     referenceOffsets.push(extendedOffset, -extendedOffset);
                   }
                   const tickOffsets = referenceOffsets.sort((a, b) => b - a);
-                  const scale = maxDeviation;
                   const chartWidth = Math.max(360, (visibleHistory.length - 1) * 70 + 116);
                   const left = 58, right = chartWidth - 18, top = 28, center = 124, bottom = 220;
+                  // Give every adjacent reference line the same vertical distance.
+                  // Price values remain attached to their correct reference levels,
+                  // while the vertical price scale is piecewise-linear between them.
+                  const referenceStep = (bottom - top) / Math.max(1, tickOffsets.length - 1);
                   const firstTime = visibleHistory[0].timestamp;
                   const lastTime = visibleHistory[visibleHistory.length - 1].timestamp;
                   const xFor = (index: number) => visibleHistory.length === 1 ? (left + right) / 2 : left + (index / (visibleHistory.length - 1)) * (right - left);
-                  const yFor = (value: number) => center - ((value - addedPrice) / scale) * (center - top);
+                  const yFor = (value: number) => {
+                    const offset = value - addedPrice;
+                    for (let index = 0; index < tickOffsets.length - 1; index += 1) {
+                      const upper = tickOffsets[index];
+                      const lower = tickOffsets[index + 1];
+                      if (offset <= upper && offset >= lower) {
+                        const fraction = upper === lower ? 0 : (upper - offset) / (upper - lower);
+                        return top + (index + fraction) * referenceStep;
+                      }
+                    }
+                    return offset > tickOffsets[0] ? top : bottom;
+                  };
                   const coordinates = visibleHistory.map((point, index) => ({ x: xFor(index), y: yFor(Number(point.price)), point }));
                   const line = coordinates.map((point) => point.x + "," + point.y).join(" ");
                   const currency = selectedProduct.currency || addedPoint.currency || "₹";
