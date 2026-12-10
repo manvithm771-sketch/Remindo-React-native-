@@ -59,7 +59,7 @@ export function ReminderDetailView({
           subtitle={formatTime(item.timeMillis)}
         />
 
-        <div className="permission-reference-card permission-card-green space-y-4">
+        <div className="permission-reference-card permission-card-green reminder-detail-green-card space-y-4">
           <div>
             <p className="text-[12px] font-bold tracking-wide text-[#B7DDBB]">
               REMIND
