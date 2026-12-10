@@ -538,11 +538,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                         <line x1={left} y1={bottom + 10} x2={right} y2={bottom + 10} stroke="#625B4D" strokeWidth="1" />
                         {timeLabels.map((item, index) => <text key={index} x={item.x} y="251" textAnchor="middle" fill="#B8B4A2" fontSize="9">{item.label}</text>)}
                       </svg>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[#C3BBA5]">
-                        <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 bg-[#E7DCC1]" /> Recorded price</span>
-                        <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 border-t-2 border-dashed border-[#D8D2BD]" /> Starting price</span>
-                        {validTarget && <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 border-t-2 border-dashed border-[#9AD5A8]" /> Target price</span>}
-                      </div>
                     </div>
                   );
                 })()}
