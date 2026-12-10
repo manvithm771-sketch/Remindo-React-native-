@@ -346,8 +346,8 @@ export function App() {
       {screen.kind === "todo-editor" && (
         <TodoEditorView
           onBack={() => setScreen({ kind: "todo" })}
-          onSave={(title, dueAt) => {
-            setTodos(TodoStore.add(title, dueAt));
+          onSave={(title, dueAt, hasTime) => {
+            setTodos(TodoStore.add(title, dueAt, hasTime));
             showToast("Task added.");
             setScreen({ kind: "todo" });
           }}
