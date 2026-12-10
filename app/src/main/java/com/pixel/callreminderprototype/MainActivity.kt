@@ -1748,7 +1748,7 @@ class MainActivity : Activity() {
         fun shareProduct(title: String, text: String, rawUrl: String): Boolean {
             val uri = try { Uri.parse(rawUrl.trim()) } catch (_: Exception) { return false }
             if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
-            val shareText = (text.trim() + "\n" + uri.toString()).trim()
+            val shareText = text.trim().ifBlank { uri.toString() }
             return try {
                 runOnUiThread {
                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
