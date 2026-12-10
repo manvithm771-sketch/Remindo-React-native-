@@ -251,11 +251,13 @@ export function App() {
       className={`min-h-screen ${
         screen.kind === "settings" || screen.kind === "settings-faq" || screen.kind === "settings-permissions" || screen.kind === "settings-privacy" || screen.kind === "settings-feedback"
           ? "bg-black text-white"
-          : selectedTab === "reminder"
-            ? "bg-[#FADFB6] text-[#19191D]"
-            : selectedTab === "automation"
+          : screen.kind === "reminders-calendar" || screen.kind === "todo-calendar"
+            ? "black-universe-dust-bg text-white"
+            : selectedTab === "reminder"
               ? "bg-[#FADFB6] text-[#19191D]"
-              : "bg-[#FADFB6] text-[#19191D]"
+              : selectedTab === "automation"
+                ? "bg-[#FADFB6] text-[#19191D]"
+                : "bg-[#FADFB6] text-[#19191D]"
       }`}
     >
       {screen.kind === "settings" && (
