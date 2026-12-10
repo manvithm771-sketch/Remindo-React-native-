@@ -8,8 +8,8 @@ interface FeedbackViewProps {
 const WHATSAPP_NUMBER = "916366381703";
 
 export function FeedbackView({ onBack }: FeedbackViewProps) {
-  const featureMessage = encodeURIComponent("Feature request & feedback: ");
-  const issueMessage = encodeURIComponent("Issue: ");
+  const featureMessage = encodeURIComponent("Hello Remindo Team, I have a feature request.");
+  const issueMessage = encodeURIComponent("Hello Remindo Team, I found an issue in the Remindo app.");
 
   return (
     <main className="settings-universe-dust-bg min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+0px)] text-white">
