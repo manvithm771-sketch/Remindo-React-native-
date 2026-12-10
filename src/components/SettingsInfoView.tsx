@@ -42,7 +42,7 @@ export function SettingsInfoView({ page, onBack }: SettingsInfoViewProps) {
 
   return (
     <main className="settings-universe-dust-bg min-h-screen w-full bg-black px-5 pb-28 pt-[calc(env(safe-area-inset-top)+0px)] text-white">
-      <header className="relative flex min-h-12 items-center justify-center">
+      <header className="relative -top-3 flex min-h-12 items-center justify-center">
         <button
           type="button"
           onClick={onBack}
@@ -57,7 +57,7 @@ export function SettingsInfoView({ page, onBack }: SettingsInfoViewProps) {
       </header>
 
       {page === "voice" ? (
-        <section className="mx-auto mt-24 flex max-w-[420px] flex-col items-center text-center">
+        <section className="relative -top-3 mx-auto mt-24 flex max-w-[420px] flex-col items-center text-center">
           <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#242426] text-[#E3CEAE]">
             <Mic className="h-11 w-11" strokeWidth={1.7} />
           </div>
@@ -67,7 +67,7 @@ export function SettingsInfoView({ page, onBack }: SettingsInfoViewProps) {
           </p>
         </section>
       ) : (
-        <section className="mx-auto mt-8 w-full max-w-[560px]" aria-label="Seven frequently asked questions">
+        <section className="relative -top-3 mx-auto mt-8 w-full max-w-[560px]" aria-label="Seven frequently asked questions">
           <div className="overflow-hidden rounded-[22px] border border-[#343437] bg-[#1C1C1E]">
             {faqs.map((faq, index) => {
               const expanded = expandedFaq === index;
