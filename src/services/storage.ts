@@ -568,6 +568,7 @@ export interface DropbuyProduct {
   id: string;
   url: string;
   title: string;
+  storeName?: string;
   imageUrl?: string;
   addedPrice?: string;
   currentPrice?: string;
