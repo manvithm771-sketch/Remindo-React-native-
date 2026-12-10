@@ -91,29 +91,28 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
             const Icon = item.Icon;
             return (
               <article key={item.id} className={`permission-reference-card ${item.cardStyle}`}>
-                <div className="permission-reference-icon">
-                  <Icon className="h-6 w-6" strokeWidth={1.8} />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="permission-reference-icon">
+                    <Icon className="h-6 w-6" strokeWidth={1.8} />
+                  </div>
+                  {granted ? (
+                    <span className="mt-1 text-[12px] font-bold text-[#B7DDBB]">Enabled</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={item.action}
+                      className="permission-reference-action inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-[12px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Enable
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                  <h3 className="text-[17px] font-extrabold leading-tight">{item.title}</h3>
-                  <span className={`text-[12px] font-bold ${granted ? "text-[#B7DDBB]" : "text-[#E8D9B7]"}`}>
-                    {granted ? "Enabled" : "Not enabled"}
-                  </span>
-                </div>
+                <h3 className="mt-3 text-[17px] font-extrabold leading-tight">{item.title}</h3>
                 <p className="mt-2 text-[14px] font-medium leading-[1.55] text-[#E8E3D2]">
                   <span className="mr-2 text-[#A6A08C]">•</span>
                   {item.purpose}
                 </p>
-                {!granted && (
-                  <button
-                    type="button"
-                    onClick={item.action}
-                    className="permission-reference-action mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-[13px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    {item.actionLabel}
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                )}
               </article>
             );
           })}
