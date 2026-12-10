@@ -184,7 +184,7 @@ export function App() {
       if (!started) showToast("Android could not start the reminder call. Check Calling Accounts setup.");
       return;
     }
-    setActiveCall(payload);
+    setActiveCall({ ...payload, firstName: userAccount?.firstName ?? "" });
   }, [showToast, userAccount]);
 
   useCallScheduler({
