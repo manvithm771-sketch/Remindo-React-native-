@@ -87,6 +87,14 @@ export function AddWeatherView({
   };
 
   const triggerSlideComplete = (maxDragX: number) => {
+    if (!district.trim()) {
+      setDistrictError(true);
+      onToast("Add your district properly before creating a weather report.");
+      setIsDragging(false);
+      setDragX(0);
+      setDragProgress(0);
+      return;
+    }
     if (!hasSelectedTime) {
       onToast("Please select a time.");
       setIsDragging(false);
