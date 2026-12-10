@@ -490,7 +490,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
             <section className="space-y-2.5">
               <div className="w-fit rounded-[12px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-2 text-[13px] font-extrabold uppercase tracking-[0.17em] text-[#E8E2CE]">Price History</div>
-              <div className="overflow-x-auto overflow-y-hidden rounded-[24px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
+              <div className="-mx-5 overflow-x-auto overflow-y-hidden rounded-none border-y-2 border-[#B8B4A2] bg-[#211F18] p-3">
                 {(() => {
                   const history = [...(selectedProduct.priceHistory ?? [])]
                     .filter((point) => Number.isFinite(Number(point.price)) && Number(point.price) >= 0 && Number.isFinite(point.timestamp) && point.timestamp > 0)
