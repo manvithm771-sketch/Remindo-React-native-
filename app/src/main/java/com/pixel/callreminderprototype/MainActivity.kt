@@ -774,7 +774,6 @@ class MainActivity : Activity() {
               AUD:'A' + String.fromCharCode(36), CAD:'C' + String.fromCharCode(36),
               SGD:'S' + String.fromCharCode(36), NZD:'NZ' + String.fromCharCode(36),
               BRL:'R' + String.fromCharCode(36), MXN:'MX' + String.fromCharCode(36),
-              'A' + String.fromCharCode(36):'A' + String.fromCharCode(36)
             };
             currency = normalizedCurrencies[token] || symbolMatch[1];
             if (token.indexOf('RS') === 0) currency = '₹';
