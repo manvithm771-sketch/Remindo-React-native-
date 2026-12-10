@@ -604,7 +604,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             </section>
             <section className="space-y-2.5 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
               <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Recorded Checks</p>
-              <p className="min-h-[34px] text-[14px] font-semibold leading-[34px] text-[#E8E2CE]">{(selectedProduct.priceHistory ?? []).length} checks recorded</p>
+              <p className="min-h-[34px] text-[14px] font-semibold leading-[34px] text-[#E8E2CE]">{selectedProduct.totalChecks ?? Math.max(0, (selectedProduct.priceHistory ?? []).length - 1)} checks recorded</p>
             </section>
             <section className="space-y-2.5 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
               <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Price Check Interval</p>
