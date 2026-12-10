@@ -46,6 +46,17 @@ export const MOTIVATION_QUOTES: ReadonlyArray<MotivationQuote> = [
   { text: "Do what is right, even when nobody is watching.", author: "Inspired by Marcus Aurelius" },
   { text: "Wonder about the universe, and never let your curiosity become small.", author: "Inspired by Carl Sagan" },
   { text: "Time is valuable; spend it on things that make your life meaningful.", author: "Inspired by Seneca" },
+  { text: "Don't count the days; make every day count toward your dream.", author: "Inspired by Muhammad Ali" },
+  { text: "Your limits are often further away than you imagine.", author: "Inspired by Usain Bolt" },
+  { text: "Let your discipline speak louder than your talent.", author: "Inspired by Cristiano Ronaldo" },
+  { text: "Your time is limited; make your work meaningful.", author: "Inspired by Steve Jobs" },
+  { text: "Arise, awaken your strength, and refuse to give up before your goal.", author: "Inspired by Swami Vivekananda" },
+  { text: "It always seems impossible until determined people make it happen.", author: "Inspired by Nelson Mandela" },
+  { text: "Keep trying; every failed attempt can teach you a better way.", author: "Inspired by Thomas Edison" },
+  { text: "Your setbacks do not decide your future; your response does.", author: "Inspired by J.K. Rowling" },
+  { text: "Don't wait for perfect conditions; begin with what you have.", author: "Inspired by Henry Ford" },
+  { text: "Your past does not have to limit the person you become.", author: "Inspired by Maya Angelou" },
+  { text: "Take the chance, do the work, and have the courage to stand by your decisions.", author: "Inspired by Ratan Tata" },
 ];
 
 let lastQuoteIndex = -1;
