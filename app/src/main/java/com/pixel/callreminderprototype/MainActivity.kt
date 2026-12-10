@@ -672,7 +672,7 @@ class MainActivity : Activity() {
             addImageCandidate(
               img.currentSrc || img.src || img.getAttribute('data-zoom-image') || img.getAttribute('data-original') ||
                 img.getAttribute('data-src') || img.getAttribute('data-lazy-src') || img.getAttribute('data-image') ||
-                (img.getAttribute('srcset') || '').split(',').pop().trim().split(/\\s+/)[0],
+                (img.getAttribute('srcset') || '').split(',').pop().trim().split(/\s+/)[0],
               score
             );
           });
