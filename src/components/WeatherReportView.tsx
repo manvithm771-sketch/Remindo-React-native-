@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, MapPin, Pencil, RefreshCw, X } from "lucide-react";
 import { formatAutomationDaysLabel } from "../services/storage";
 import {
@@ -66,6 +66,48 @@ export function WeatherReportView({
     if (initialCity) void loadWeather(initialCity);
     else { setWeather(null); setLoading(false); setErrorMsg(null); }
   }, [weatherSettings.city, loadWeather]);
+
+  // Request the device's current coordinates when the Weather page opens.
+  // The native side must return a verified district before weather is refreshed.
+  const locationRequestedRef = useRef(false);
+  useEffect(() => {
+    const handleDistrictDetected = (event: Event) => {
+      const detail = (event as CustomEvent<{ city?: string }>).detail;
+      const district = detail?.city?.trim();
+      if (!district) return;
+      setCityInput(district);
+      setErrorMsg(null);
+      onSaveWeather({
+        city: district,
+        language: "en",
+        enabled: weatherSettings.enabled,
+      });
+      void loadWeather(district);
+    };
+    const handleDistrictError = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      if (!weatherSettings.city.trim()) {
+        setLoading(false);
+        setErrorMsg(detail?.message || "Could not identify your district from device location.");
+      }
+    };
+
+    window.addEventListener("remindo-city-detected", handleDistrictDetected);
+    window.addEventListener("remindo-city-error", handleDistrictError);
+
+    if (!locationRequestedRef.current) {
+      locationRequestedRef.current = true;
+      const nativeBridge = (window as Window & {
+        RemindoNative?: { requestCityLocation?: () => boolean };
+      }).RemindoNative;
+      nativeBridge?.requestCityLocation?.();
+    }
+
+    return () => {
+      window.removeEventListener("remindo-city-detected", handleDistrictDetected);
+      window.removeEventListener("remindo-city-error", handleDistrictError);
+    };
+  }, [loadWeather, onSaveWeather, weatherSettings.city, weatherSettings.enabled]);
 
   const handleCitySubmit = (e: React.FormEvent) => {
     e.preventDefault();
