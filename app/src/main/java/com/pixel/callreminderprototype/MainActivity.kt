@@ -1854,6 +1854,7 @@ class MainActivity : Activity() {
                     put("id", item.id)
                     put("url", item.url)
                     put("title", item.title)
+                    put("storeName", item.storeName)
                     put("imageUrl", item.imageUrl)
                     put("currentPrice", item.currentPrice)
                     put("currency", item.currency)
