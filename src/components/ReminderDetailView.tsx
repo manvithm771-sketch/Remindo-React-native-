@@ -59,33 +59,33 @@ export function ReminderDetailView({
           subtitle={formatTime(item.timeMillis)}
         />
 
-        <div className="rounded-[18px] border border-[#E5E4EA] bg-[#F3E9D9] p-5 shadow-xs space-y-4">
+        <div className="permission-reference-card permission-card-green space-y-4">
           <div>
-            <p className="text-[12px] font-bold tracking-wide text-[#7E7E86]">
+            <p className="text-[12px] font-bold tracking-wide text-[#B7DDBB]">
               REMIND
             </p>
-            <p className="mt-1.5 text-[16px] leading-relaxed text-[#19191D]">
+            <p className="mt-1.5 text-[16px] leading-relaxed text-[#EEE9D8]">
               {item.description || "No description added."}
             </p>
           </div>
 
-          <div className="h-px bg-[#E5E4EA]" />
+          <div className="h-px bg-[#B7DDBB]/30" />
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-[12px] font-bold tracking-wide text-[#7E7E86]">
+              <p className="text-[12px] font-bold tracking-wide text-[#B7DDBB]">
                 DATE
               </p>
-              <p className="font-mono-tabular mt-1 text-[15px] font-medium text-[#19191D]">
+              <p className="font-mono-tabular mt-1 text-[15px] font-medium text-[#EEE9D8]">
                 {formatDate(item.timeMillis)}
               </p>
             </div>
 
             <div>
-              <p className="text-[12px] font-bold tracking-wide text-[#7E7E86]">
+              <p className="text-[12px] font-bold tracking-wide text-[#B7DDBB]">
                 TIME
               </p>
-              <p className="font-mono-tabular mt-1 text-[15px] font-medium text-[#19191D]">
+              <p className="font-mono-tabular mt-1 text-[15px] font-medium text-[#EEE9D8]">
                 {formatTime(item.timeMillis)}
               </p>
             </div>
