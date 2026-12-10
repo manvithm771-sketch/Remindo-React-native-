@@ -37,8 +37,8 @@ object DropbuyStore {
     private const val DATA_FILE = "dropbuy-products"
     private const val MAX_PRICE_HISTORY_POINTS = 2000
     private const val UNIQUE_WORK_PREFIX = "remindo-dropbuy-price-check-"
-    const val DEFAULT_CHECK_INTERVAL_MINUTES = 360
-    private fun isValidCheckInterval(minutes: Int): Boolean = minutes in 5..43200
+    const val DEFAULT_CHECK_INTERVAL_MINUTES = 120
+    private fun isValidCheckInterval(minutes: Int): Boolean = minutes in 5..120
 
     private fun parsePriceHistory(array: JSONArray?): List<DropbuyPricePoint> {
         if (array == null) return emptyList()
@@ -224,12 +224,12 @@ object DropbuyStore {
         }
     }
 
-    fun scheduleNext(context: Context, productId: String, delayMinutes: Long, replaceExisting: Boolean = false) {
+    fun scheduleNext(context: Context, productId: String, delayMillis: Long, replaceExisting: Boolean = false) {
         val product = all(context).firstOrNull { it.id == productId } ?: return
         if (product.alerted) return
         val request = OneTimeWorkRequestBuilder<DropbuyPriceWorker>()
             .setInputData(androidx.work.workDataOf("dropbuy_product_id" to productId))
-            .setInitialDelay(delayMinutes.coerceAtLeast(0L), TimeUnit.MINUTES)
+            .setInitialDelay(delayMillis.coerceAtLeast(0L), TimeUnit.MILLISECONDS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .addTag("remindo-dropbuy-product")
             .build()
@@ -243,7 +243,7 @@ object DropbuyStore {
         (previousIds - currentIds).forEach { workManager.cancelUniqueWork(UNIQUE_WORK_PREFIX + it) }
         products.forEach { product ->
             if (product.alerted) workManager.cancelUniqueWork(UNIQUE_WORK_PREFIX + product.id)
-            else scheduleNext(context, product.id, if (runImmediately) 0L else product.checkIntervalMinutes.toLong(), replaceExisting = runImmediately)
+            else scheduleNext(context, product.id, if (runImmediately) 0L else product.checkIntervalMinutes.toLong() * 60_000L, replaceExisting = runImmediately)
         }
     }
     private fun isValidProductUrl(raw: String): Boolean {
