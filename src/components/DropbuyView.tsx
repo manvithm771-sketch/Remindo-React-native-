@@ -549,9 +549,12 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   }
                   const addedPoint = history[0];
                   const addedPrice = Number(addedPoint.price);
-                  // Keep the chart's time axis to the latest ten recorded points.
-                  // The complete history remains stored for the Recorded Checks total.
-                  const visibleHistory = history.slice(-10);
+                  // Display at most the latest 10 successful price-history points.
+                  // history is sorted oldest-to-newest above, so index 0 is the leftmost
+                  // (oldest visible) time and the final index is the rightmost (newest).
+                  // Once an 11th point arrives, slice drops the oldest point from the left.
+                  // Keep the complete history stored for the Recorded Checks total.
+                  const visibleHistory = history.slice(Math.max(0, history.length - 10));
                   const targetPrice = Number(selectedProduct.targetPrice);
                   const validTarget = Number.isFinite(targetPrice) && targetPrice >= 0;
                   const deviations = history.map((point) => Math.abs(Number(point.price) - addedPrice));
