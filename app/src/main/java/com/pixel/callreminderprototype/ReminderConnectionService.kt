@@ -2,6 +2,7 @@ package com.pixel.callreminderprototype
 
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.net.Uri
 import android.media.AudioFocusRequest
 import android.os.Handler
 import android.os.Looper
@@ -78,6 +79,9 @@ class ReminderConnectionService : ConnectionService() {
             private var announcementAudioFocus: AudioFocusRequest? = null
 
             init {
+                // Provide a local identity URI as well as the caller name so dialer surfaces
+                // that require an address do not fall back to showing an unknown caller.
+                setAddress(Uri.fromParts("remindo", callerName, null), TelecomManager.PRESENTATION_ALLOWED)
                 setCallerDisplayName(callerName, TelecomManager.PRESENTATION_ALLOWED)
                 setAudioModeIsVoip(true)
                 Log.i(TAG, "Requested Telecom VoIP audio mode for reminder connection")
