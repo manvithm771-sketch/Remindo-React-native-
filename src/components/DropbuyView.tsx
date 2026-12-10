@@ -557,10 +557,9 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   const visibleHistory = history.slice(Math.max(0, history.length - 10));
                   const targetPrice = Number(selectedProduct.targetPrice);
                   const validTarget = Number.isFinite(targetPrice) && targetPrice >= 0;
-                  const deviations = history.map((point) => Math.abs(Number(point.price) - addedPrice));
-                  if (validTarget) deviations.push(Math.abs(targetPrice - addedPrice));
-                  // The four consecutive gaps on BOTH sides are exactly 10, 10, 25, 25.
-                  // Build cumulative offsets from those gaps so the intended spacing is explicit.
+                  // Reference levels are measured from Product Added Price.
+                  // Consecutive gaps are 10, 10, 25, 25 on BOTH sides:
+                  // +10, +20, +45, +70 and -10, -20, -45, -70.
                   const referenceGaps = [10, 10, 25, 25];
                   const referenceOffsets = [0];
                   let cumulativeOffset = 0;
@@ -568,7 +567,11 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                     cumulativeOffset += gap;
                     referenceOffsets.push(cumulativeOffset, -cumulativeOffset);
                   }
-                  const maxDeviation = Math.max(cumulativeOffset, ...deviations);
+                  // Scale against the currently visible history and target only. Older,
+                  // off-screen records must not compress the reference-line spacing.
+                  const visibleDeviations = visibleHistory.map((point) => Math.abs(Number(point.price) - addedPrice));
+                  if (validTarget) visibleDeviations.push(Math.abs(targetPrice - addedPrice));
+                  const maxDeviation = Math.max(cumulativeOffset, ...visibleDeviations);
                   const extraSteps = Math.max(0, Math.ceil((maxDeviation - cumulativeOffset) / 25));
                   for (let step = 1; step <= extraSteps; step += 1) {
                     const extendedOffset = cumulativeOffset + step * 25;
