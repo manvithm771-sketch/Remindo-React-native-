@@ -191,6 +191,7 @@ export function App() {
     reminders,
     automations,
     weatherSettings,
+    firstName: userAccount?.firstName ?? "",
     onUpdateReminders: handleUpdateReminders,
     onTriggerCall: handleTriggerCall,
   });
