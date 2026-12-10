@@ -1749,6 +1749,7 @@ class MainActivity : Activity() {
                     put("checkIntervalMinutes", item.checkIntervalMinutes)
                     put("createdAt", item.createdAt)
                     put("lastCheckedAt", item.lastCheckedAt)
+                    put("priceHistory", JSONArray().apply { item.priceHistory.forEach { point -> put(JSONObject().apply { put("price", point.price); put("timestamp", point.timestamp); put("currency", point.currency) }) } })
                     put("alerted", item.alerted)
                     put("lastCheckError", item.lastCheckError)
                 })
