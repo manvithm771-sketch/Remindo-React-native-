@@ -424,9 +424,9 @@ class MainActivity : Activity() {
                             val detectedCurrency = data.optString("currency", "").trim()
                             val validAmount = amount.toBigDecimalOrNull()?.let { it > java.math.BigDecimal.ZERO } == true
                             val validImage = image.startsWith("https://") || image.startsWith("http://")
-                            val signature = if (validAmount && validImage && title.isNotBlank() && shopName.isNotBlank() && detectedCurrency.isNotBlank()) "$amount|$image|$title|$shopName|$detectedCurrency" else ""
+                            val signature = if (validAmount && validImage && detectedCurrency.isNotBlank()) "$amount|$image|$detectedCurrency" else ""
                             val nextStable = if (signature.isNotBlank() && signature == previousSignature) stableReads + 1 else if (signature.isNotBlank()) 1 else 0
-                            if (validAmount && validImage && title.isNotBlank() && shopName.isNotBlank() && detectedCurrency.isNotBlank() && nextStable >= 2) {
+                            if (validAmount && validImage && detectedCurrency.isNotBlank() && nextStable >= 2) {
                                 chosenPrice = amount
                                 currency = detectedCurrency
                                 detectedImageUrl = image
