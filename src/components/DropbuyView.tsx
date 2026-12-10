@@ -621,7 +621,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                         {visibleHistory[0].timestamp === history[0].timestamp && <rect x={Math.max(left, Math.min(right - 84, coordinates[0].x - 38))} y={Math.max(top - 19, center - 25)} width="76" height="17" rx="6" fill="#3A3528" />}
                         {visibleHistory[0].timestamp === history[0].timestamp && <text x={Math.max(left + 38, Math.min(right - 46, coordinates[0].x))} y={center - 13} textAnchor="middle" fill="#E8E2CE" fontSize="9" fontWeight="700">ADDED · {currency}{formatHistoryPrice(String(addedPrice))}</text>}
                         <line x1={left} y1={bottom + 10} x2={right} y2={bottom + 10} stroke="#625B4D" strokeWidth="1" />
-                        {timeLabels.map((item, index) => <text key={index} x={item.x} y="251" textAnchor="middle" fill="#B8B4A2" fontSize="9">{item.label}</text>)}
+                        {timeLabels.map((item, index) => <text key={index} x={item.x} y="251" textAnchor={index === 0 ? "start" : index === timeLabels.length - 1 ? "end" : "middle"} fill="#B8B4A2" fontSize="9">{item.label}</text>)}
                       </svg>
                     </div>
                   );
