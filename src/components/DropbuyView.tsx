@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft, ExternalLink, MoreVertical, Plus, Share2, ShoppingBag, Trash2, ChevronRight } from "lucide-react";
 import { DropbuyStore } from "../services/storage";
 import type { DropbuyProduct } from "../services/storage";
-import { triggerTapHaptic } from "../services/soundEffects";
+import { triggerTapHaptic, triggerAddSuccessHaptic } from "../services/soundEffects";
 
 interface DropbuyViewProps {
   onBack: () => void;
@@ -341,6 +341,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
     setAddSlideX(getAddSlideMaxX());
     setAddSlideProgress(1);
     setAddSlideStatus("waiting");
+    triggerAddSuccessHaptic();
     addSlideTimerRef.current = window.setTimeout(() => {
       setAddSlideStatus("added");
       addSlideTimerRef.current = window.setTimeout(() => {
