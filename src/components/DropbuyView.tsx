@@ -51,7 +51,31 @@ function createId(): string {
 
 function getStoreName(url: string): string {
   try {
-    return new URL(url).hostname.replace(/^www\\./, "");
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    const knownStores: Array<[string, string]> = [
+      ["amazon.", "Amazon"],
+      ["flipkart.", "Flipkart"],
+      ["myntra.", "Myntra"],
+      ["meesho.", "Meesho"],
+      ["ajio.", "AJIO"],
+      ["nykaa.", "Nykaa"],
+      ["tatacliq.", "Tata CLiQ"],
+      ["jiomart.", "JioMart"],
+      ["croma.", "Croma"],
+      ["reliancedigital.", "Reliance Digital"],
+      ["shopsy.", "Shopsy"],
+      ["snapdeal.", "Snapdeal"],
+      ["ebay.", "eBay"],
+      ["etsy.", "Etsy"],
+      ["walmart.", "Walmart"],
+      ["target.", "Target"],
+      ["bestbuy.", "Best Buy"],
+      ["aliexpress.", "AliExpress"],
+    ];
+    const match = knownStores.find(([domain]) => hostname.includes(domain));
+    if (match) return match[1];
+    const parts = hostname.split(".");
+    return parts.length > 1 ? parts[parts.length - 2].replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) : hostname;
   } catch {
     return "Product website";
   }
@@ -646,7 +670,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h2 className="truncate text-[14px] font-semibold text-[#181411]">{product.title}</h2>
-                        <p className="mt-1 truncate text-[11px] text-[#6B5745]">{getStoreName(product.url)}</p>
+                        <p className="mt-1 truncate text-[11px] text-[#6B5745]">Store: {getStoreName(product.url)}</p>
                         <p className="mt-2 truncate text-[12px] font-bold text-[#3E1C06]">
                           Target: {product.currency === "INR" ? "₹" : product.currency || ""}{product.currency ? " " : ""}{product.targetPrice}
                         </p>
