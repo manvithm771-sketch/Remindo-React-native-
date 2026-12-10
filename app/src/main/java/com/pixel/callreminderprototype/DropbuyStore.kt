@@ -25,7 +25,7 @@ data class DropbuyProduct(
     val currentPrice: String,
     val currency: String,
     val targetPrice: String,
-    val checkIntervalMinutes: Int = 360,
+    val checkIntervalMinutes: Int = 120,
     val createdAt: Long,
     val lastCheckedAt: Long = 0L,
     val totalChecks: Int = 0,
