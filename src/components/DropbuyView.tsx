@@ -38,6 +38,15 @@ function formatHistoryPrice(value: string): string {
   return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(amount);
 }
 
+function formatCheckInterval(minutes?: number): string {
+  if (!Number.isFinite(minutes) || !minutes || minutes <= 0) return "Not set";
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes % 60 === 0) return minutes === 60 ? "1h" : `${minutes / 60}h`;
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return hours > 0 ? `${hours} h ${remainingMinutes} min` : `${remainingMinutes} min`;
+}
+
 function formatHistoryTime(timestamp: number, showDate: boolean): string {
   const date = new Date(timestamp);
   return showDate
@@ -571,6 +580,10 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             <section className="space-y-2.5 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
               <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Recorded Checks</p>
               <p className="min-h-[34px] text-[14px] font-semibold leading-[34px] text-[#E8E2CE]">{(selectedProduct.priceHistory ?? []).length} checks recorded</p>
+            </section>
+            <section className="space-y-2.5 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Price Check Interval</p>
+              <p className="min-h-[34px] text-[14px] font-semibold leading-[34px] text-[#E8E2CE]">{formatCheckInterval(selectedProduct.checkIntervalMinutes)}</p>
             </section>
             <section className="space-y-3 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3 text-[#E8E2CE]">
               <div className="space-y-1.5">
