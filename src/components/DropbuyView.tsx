@@ -496,10 +496,6 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                     </svg>
                   );
                 })()}
-                <div className="mt-1 flex items-center justify-between border-t border-[#514A3D] px-1 pt-2 text-[10px] text-[#B8B4A2]">
-                  <span>{(selectedProduct.priceHistory ?? []).length} recorded checks</span>
-                  <span>Actual price · Local history</span>
-                </div>
               </div>
             </section>
             <section className="space-y-3">
