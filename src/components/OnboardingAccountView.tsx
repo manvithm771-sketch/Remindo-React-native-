@@ -149,14 +149,6 @@ export function OnboardingAccountView({ onComplete }: OnboardingAccountViewProps
         />
         <form onSubmit={handleSubmit} noValidate className="absolute inset-0">
           {renderField("36.5%", "First Name", "text", firstName, setFirstName, "given-name")}
-          {nameHint && (
-            <p
-              aria-live="polite"
-              className="absolute left-[13%] right-[5%] top-[42.5%] text-left text-[clamp(10px,1.35vh,12px)] font-semibold text-[#C62828]"
-            >
-              {nameHint}
-            </p>
-          )}
           {renderField("45.7%", "Phone Number", "tel", phoneNumber, setPhoneNumber, "tel", "tel")}
           {renderField("55.0%", "Email", "email", email, setEmail, "email", "email")}
           {renderField("64.1%", "Your City", "text", city, setCity, "address-level2")}
@@ -167,12 +159,12 @@ export function OnboardingAccountView({ onComplete }: OnboardingAccountViewProps
             className="absolute border-0 bg-transparent"
             style={{ left: "8.5%", top: "73.6%", width: "83%", height: "6.5%" }}
           />
-          {error && (
+          {(error || nameHint) && (
             <p
               role="alert"
               className="absolute left-[6%] right-[6%] top-[82.0%] text-center text-[clamp(11px,1.7vh,14px)] font-semibold text-[#C62828]"
             >
-              {error}
+              {error || nameHint}
             </p>
           )}
         </form>
