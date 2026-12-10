@@ -6,27 +6,22 @@ interface PrivacyPolicyViewProps {
 
 export function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
   return (
-    <main className="privacy-policy-universe-dust-bg relative min-h-screen w-full bg-black px-3 pb-8 pt-[calc(env(safe-area-inset-top)+0px)]">
-      <button
-        type="button"
-        onClick={onBack}
-        aria-label="Back to Settings"
-        className="absolute left-4 top-[calc(env(safe-area-inset-top)+4px)] z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white"
-      >
-        <ArrowLeft className="h-5 w-5" />
-      </button>
+    <main className="privacy-policy-universe-dust-bg min-h-screen w-full bg-black px-5 pb-8 pt-[calc(env(safe-area-inset-top)+0px)] text-white">
+      <header className="relative -top-3 flex min-h-12 items-center justify-center">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back to Settings"
+          className="absolute left-0 flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-[#242426] focus-visible:outline-2 focus-visible:outline-white"
+        >
+          <ArrowLeft className="h-6 w-6" />
+        </button>
+        <h1 className="text-center text-[25px] font-semibold tracking-tight">
+          Privacy &amp; Policy
+        </h1>
+      </header>
 
-      <article className="mx-auto mt-3 w-full max-w-[620px] overflow-hidden rounded-[30px] border border-black/20 bg-gradient-to-br from-[#ff443e] via-[#ff3932] to-[#ff4038] px-6 pb-8 pt-12 text-[#080807] shadow-[8px_13px_28px_rgba(0,0,0,0.55)] sm:rounded-[36px] sm:px-10 sm:pb-10 sm:pt-14">
-        <header className="mb-9">
-          <p className="mb-8 text-[11px] font-extrabold tracking-[0.22em] sm:text-xs">
-            REMINDO <span className="px-1">·</span> PRIVACY POLICY
-          </p>
-          <h1 className="text-[clamp(2.5rem,9vw,4.8rem)] font-black leading-[0.9] tracking-[-0.075em]">
-            PRIVACY &amp;
-            <br />
-            POLICY
-          </h1>
-        </header>
+      <article className="mx-auto mt-5 w-full max-w-[620px] overflow-hidden rounded-[30px] border border-black/20 bg-gradient-to-br from-[#ff443e] via-[#ff3932] to-[#ff4038] px-6 pb-8 pt-8 text-[#080807] shadow-[8px_13px_28px_rgba(0,0,0,0.55)] sm:rounded-[36px] sm:px-10 sm:pb-10 sm:pt-10">
 
         <div className="space-y-6 text-[15px] font-medium leading-[1.65] sm:text-base">
           <p>
