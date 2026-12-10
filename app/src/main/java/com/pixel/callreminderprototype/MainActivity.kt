@@ -728,7 +728,20 @@ class MainActivity : Activity() {
           var validAmount = /^\d+(?:\.\d{1,2})?$/.test(numericPrice) && Number(numericPrice) > 0;
           if (!currency) {
             var currencyCode = String(meta(['product:price:currency','og:price:currency','priceCurrency']) || '').toUpperCase();
-            var currencySymbols = { INR:'₹', USD:'
+            var currencySymbols = { INR:'₹', USD:'\\u0024', EUR:'€', GBP:'£', JPY:'¥', CNY:'¥', AUD:'A$', CAD:'C$', SGD:'S$', AED:'د.إ', SAR:'﷼', NZD:'NZ$', CHF:'CHF', KRW:'₩', BRL:'R$', MXN:'MX$', ZAR:'R' };
+            currency = currencySymbols[currencyCode] || currencyCode;
+          }
+          return JSON.stringify({
+            title:title || '',
+            shopName:shopName || '',
+            image:image || '',
+            images:imageCandidates,
+            price:validAmount ? numericPrice : '',
+            currency:currency || '',
+            priceSource:source || '',
+            imageVerified:!!image,
+            priceVerified:!!validAmount
+          });
         })();
     """.trimIndent()
 
