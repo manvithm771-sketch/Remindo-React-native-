@@ -33,7 +33,7 @@ export function IncomingCallOverlay({
     "waiting" | "speaking" | "done"
   >("waiting");
 
-  const spokenText = buildAnnouncementText(call.title, call.spokenMessage);
+  const spokenText = buildAnnouncementText(call.title, call.spokenMessage, call.firstName);
 
   useEffect(() => {
     if (!answered) {
