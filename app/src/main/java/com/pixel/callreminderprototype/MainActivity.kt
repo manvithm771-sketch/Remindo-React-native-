@@ -1738,10 +1738,26 @@ class MainActivity : Activity() {
         fun openExternalLink(rawUrl: String): Boolean {
             val uri = try { Uri.parse(rawUrl.trim()) } catch (_: Exception) { return false }
             if ((uri.scheme != "https" && uri.scheme != "http") || uri.host.isNullOrBlank()) return false
+
+            val openIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+            }
             return try {
-                runOnUiThread { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                runOnUiThread {
+                    try {
+                        if (openIntent.resolveActivity(packageManager) != null) {
+                            startActivity(openIntent)
+                        } else {
+                            Toast.makeText(this@MainActivity, "No browser is available to open this link.", Toast.LENGTH_LONG).show()
+                        }
+                    } catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "Unable to open this product link.", Toast.LENGTH_LONG).show()
+                    }
+                }
                 true
-            } catch (_: Exception) { false }
+            } catch (_: Exception) {
+                false
+            }
         }
 
         @JavascriptInterface
