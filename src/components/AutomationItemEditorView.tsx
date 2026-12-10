@@ -323,6 +323,10 @@ export function AutomationItemEditorView({
                   if (isTablets && (nextValue.match(/\p{L}/gu) || []).length >= 4) {
                     setFieldErrors((prev) => ({ ...prev, title: false }));
                   }
+                  if (isAutoReminder) {
+                    const validTitle = (nextValue.match(/\p{L}/gu) || []).length >= 4;
+                    setFieldErrors((prev) => ({ ...prev, title: !validTitle }));
+                  }
                 }}
                 placeholder={namePlaceholder}
                 className={`mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] ${(isTablets || isAutoReminder) && fieldErrors.title ? "border-[#C62828] focus:border-[#C62828]" : "border-black focus:border-black"} bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:outline-none` }
