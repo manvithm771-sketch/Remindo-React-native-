@@ -1510,12 +1510,13 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun requestReminderCall(title: String, message: String): Boolean {
+    private fun requestReminderCall(title: String, message: String, firstName: String): Boolean {
         return try {
             val extras = Bundle().apply {
                 putString(ReminderConnectionService.EXTRA_REMINDER_TITLE, title.ifBlank { "Reminder" })
                 putString(ReminderConnectionService.EXTRA_SPEECH_LANGUAGE, "en")
                 putString(ReminderConnectionService.EXTRA_SPOKEN_MESSAGE, message)
+                putString(ReminderConnectionService.EXTRA_FIRST_NAME, firstName)
             }
             telecom.addNewIncomingCall(accountHandle, extras)
             true
@@ -1982,8 +1983,8 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun requestIncomingCall(title: String, spokenMessage: String): Boolean =
-            requestReminderCall(title, spokenMessage)
+        fun requestIncomingCall(title: String, spokenMessage: String, firstName: String): Boolean =
+            requestReminderCall(title, spokenMessage, firstName)
 
         @JavascriptInterface
         fun testWeatherCall(city: String): Boolean {
