@@ -1,6 +1,12 @@
 import { useEffect } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
+  Ban,
+  Bell,
+  Smartphone,
+  AlarmClock,
+  Phone,
   ChevronRight,
 } from "lucide-react";
 import type { RequiredPermissionStatus } from "../services/storage";
@@ -19,6 +25,8 @@ const permissionItems = [
     purpose: "Used to send reminder and To do notifications.",
     action: () => RequiredPermissionsStore.requestNotifications(),
     actionLabel: "Allow notifications",
+    Icon: Bell,
+    cardStyle: "permission-card-green",
   },
   {
     id: "exactAlarms" as const,
@@ -26,6 +34,8 @@ const permissionItems = [
     purpose: "Needed for accurate reminder scheduling time.",
     action: () => RequiredPermissionsStore.openExactAlarmSettings(),
     actionLabel: "Open alarm settings",
+    Icon: AlarmClock,
+    cardStyle: "permission-card-olive",
   },
   {
     id: "phoneState" as const,
@@ -33,6 +43,8 @@ const permissionItems = [
     purpose: "Used only for that calling-account availability check. Remindo does not use this permission to read your call history or contacts.",
     action: () => RequiredPermissionsStore.requestPhoneStatePermission(),
     actionLabel: "Allow phone status",
+    Icon: Smartphone,
+    cardStyle: "permission-card-red",
   },
   {
     id: "callingAccount" as const,
@@ -40,6 +52,8 @@ const permissionItems = [
     purpose: "Required for Remindo's reminder-call. This is enabled from Android Calling Accounts.",
     action: () => RequiredPermissionsStore.openCallingAccountSetup(),
     actionLabel: "Open calling account settings",
+    Icon: Phone,
+    cardStyle: "permission-card-dark",
   },
 ];
 
@@ -72,36 +86,36 @@ export function SettingsPermissionsView({ status, onRefresh, onBack }: SettingsP
         <h1 className="text-center text-[25px] font-semibold tracking-tight">Permissions</h1>
       </header>
 
-      <section className="mx-auto mt-7 w-full max-w-[560px]">
-        <div className="space-y-3">
-          {permissionItems.map((item, index) => {
+      <section className="mx-auto mt-5 w-full max-w-[560px]">
+        <div className="space-y-5">
+          {permissionItems.map((item) => {
             const granted = status[item.id];
+            const Icon = item.Icon;
             return (
-              <article key={item.id} className="overflow-hidden rounded-[20px] border border-[#343437] bg-[#1C1C1E]">
-                <div className="flex items-start p-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-[16px] font-semibold">{index + 1}. {item.title}</h3>
-                      <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${granted ? "text-[#8BD0A3]" : "text-[#E3CEAE]"}`}>
-                        {granted ? "Enabled" : "Not enabled"}
-                      </span>
-                    </div>
-                    <div className="mt-3 rounded-[14px] border border-[#48484B] bg-[#29292C] px-4 py-3">
-                      <p className="text-[13px] font-semibold text-[#E3CEAE]">Why Remindo needs this permission</p>
-                      <p className="mt-1.5 text-[13px] leading-[21px] text-[#E4E4E7]">{item.purpose}</p>
-                    </div>
-                    {!granted && (
-                      <button
-                        type="button"
-                        onClick={item.action}
-                        className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#E3CEAE] px-4 text-[13px] font-semibold text-[#362013] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                      >
-                        {item.actionLabel}
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
+              <article key={item.id} className={`permission-reference-card ${item.cardStyle}`}>
+                <div className="permission-reference-icon">
+                  <Icon className="h-6 w-6" strokeWidth={1.8} />
                 </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                  <h3 className="text-[17px] font-extrabold leading-tight">{item.title}</h3>
+                  <span className={`text-[12px] font-bold ${granted ? "text-[#B7DDBB]" : "text-[#E8D9B7]"}`}>
+                    {granted ? "Enabled" : "Not enabled"}
+                  </span>
+                </div>
+                <p className="mt-2 text-[14px] font-medium leading-[1.55] text-[#E8E3D2]">
+                  <span className="mr-2 text-[#A6A08C]">•</span>
+                  {item.purpose}
+                </p>
+                {!granted && (
+                  <button
+                    type="button"
+                    onClick={item.action}
+                    className="permission-reference-action mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl px-4 text-[13px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    {item.actionLabel}
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                )}
               </article>
             );
           })}
