@@ -71,7 +71,7 @@ export function WeatherReportView({
     e.preventDefault();
     const trimmed = cityInput.trim();
     if (!trimmed) {
-      onToast("Enter a city first.");
+      onToast("Enter your district first.");
       return;
     }
     onSaveWeather({
@@ -103,7 +103,7 @@ export function WeatherReportView({
 
           <button
             type="button"
-            onClick={() => void loadWeather(cityInput)}
+            onClick={() => cityInput.trim() ? void loadWeather(cityInput) : onToast("Add your district first.")}
             aria-label="Refresh weather"
             className="absolute right-5 flex h-10 w-10 items-center justify-center rounded-xl text-[#2A3330] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4E9D80]"
           >
@@ -131,7 +131,7 @@ export function WeatherReportView({
                   setCityDialogOpen(true);
                 }}
                 aria-label="Add your district"
-                title="Change city"
+                title={weatherSettings.city.trim() ? "Change district" : "Add district"}
                 className="ml-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5FAF7] text-[#4E9D80] transition-colors hover:bg-[#E7F3ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4E9D80]"
               >
                 <Pencil className="h-3.5 w-3.5" />
@@ -199,10 +199,7 @@ export function WeatherReportView({
             <div>
               <button
                 type="button"
-                onClick={() => {
-                  if (!weatherSettings.city.trim()) onToast("Add your district on the Add Weather Report page.");
-                  onOpenAddWeather();
-                }}
+                onClick={onOpenAddWeather}
                 className="flex min-h-[54px] w-full items-center justify-center rounded-[28px] bg-[#F97316] px-5 py-3.5 text-[15.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2523]"
               >
                 Add Weather Report
@@ -255,7 +252,7 @@ export function WeatherReportView({
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 id="change-city-title" className="text-[17px] font-semibold text-[#1E2523]">
-                Change city
+                Change district
               </h2>
               <button
                 type="button"
