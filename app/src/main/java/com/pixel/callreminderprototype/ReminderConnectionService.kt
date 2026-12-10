@@ -26,6 +26,7 @@ class ReminderConnectionService : ConnectionService() {
         const val EXTRA_CALLER_NAME = "extra_caller_name"
         const val EXTRA_SPEECH_LANGUAGE = "extra_speech_language"
         const val EXTRA_SPOKEN_MESSAGE = "extra_spoken_message"
+        const val EXTRA_FIRST_NAME = "extra_first_name"
         const val EXTRA_REMINDER_ID = "extra_reminder_id"
         const val EXTRA_OCCURRENCE_TIME = "extra_occurrence_time"
         private const val TAG = "ReminderTelecomTest"
@@ -44,6 +45,7 @@ class ReminderConnectionService : ConnectionService() {
         val title = request.extras?.getString(EXTRA_REMINDER_TITLE) ?: "Reminder"
         val callerName = request.extras?.getString(EXTRA_CALLER_NAME)?.trim().orEmpty().ifBlank { title }
         val customSpokenMessage = request.extras?.getString(EXTRA_SPOKEN_MESSAGE)
+        val firstName = request.extras?.getString(EXTRA_FIRST_NAME)?.trim().orEmpty()
         val reminderId = request.extras?.getString(EXTRA_REMINDER_ID).orEmpty()
         val occurrenceTimeMillis = request.extras?.getLong(EXTRA_OCCURRENCE_TIME, System.currentTimeMillis()) ?: System.currentTimeMillis()
         Log.i(TAG, "Local reminder alert created; titleLength=${title.length}")
@@ -186,7 +188,8 @@ class ReminderConnectionService : ConnectionService() {
                     else -> ""
                 }
                 val spokenBody = customSpokenMessage?.takeIf { it.isNotBlank() } ?: title
-                val spokenText = (listOf("Hello boss.", greeting, spokenBody))
+                val personalGreeting = if (firstName.isNotBlank()) "Hello $firstName." else "Hello."
+                val spokenText = (listOf(personalGreeting, greeting, spokenBody))
                     .filter { it.isNotBlank() }
                     .joinToString(" ")
                 if (spokenText.isBlank()) {
