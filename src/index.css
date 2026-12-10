@@ -93,3 +93,47 @@
   background-size: 100% 100vh;
   background-attachment: fixed;
 }
+
+
+/* Four Permissions cards follow the supplied dark editorial card reference. */
+.permission-reference-card {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(222, 215, 187, 0.78);
+  border-radius: 21px;
+  padding: 22px 22px 23px;
+  color: #eee9d8;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.permission-card-green {
+  background: #183d29;
+}
+.permission-card-olive {
+  background: #292719;
+}
+.permission-card-red {
+  background: #572923;
+}
+.permission-card-dark {
+  background: #201f12;
+}
+.permission-reference-icon {
+  display: flex;
+  width: 47px;
+  height: 47px;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(229, 222, 196, 0.82);
+  border-radius: 13px;
+  background: rgba(8, 9, 7, 0.28);
+  color: #eee9d8;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.permission-reference-action {
+  border: 1px solid rgba(235, 226, 197, 0.55);
+  background: rgba(10, 10, 8, 0.32);
+  color: #f0e8d4;
+}
+.permission-reference-action:active {
+  background: rgba(255, 255, 255, 0.12);
+}
