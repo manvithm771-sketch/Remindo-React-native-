@@ -572,6 +572,16 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Recorded Checks</p>
               <p className="min-h-[34px] text-[14px] font-semibold leading-[34px] text-[#E8E2CE]">{(selectedProduct.priceHistory ?? []).length} checks recorded</p>
             </section>
+            <section className="space-y-3 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3 text-[#E8E2CE]">
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Name</p>
+                <p className="break-words text-[14px] font-semibold">{selectedProduct.title}</p>
+              </div>
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Link</p>
+                <a href={selectedProduct.url} target="_blank" rel="noopener noreferrer" className="block break-all text-[12px] font-medium text-[#E8E2CE] underline underline-offset-2">{selectedProduct.url}</a>
+              </div>
+            </section>
             <section className="grid grid-cols-2 gap-3 rounded-[24px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-5 text-[#E8E2CE]">
               <div className="min-w-0 space-y-2">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Added</p>
