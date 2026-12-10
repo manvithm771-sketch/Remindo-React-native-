@@ -180,6 +180,7 @@ export function RemindersCalendarView({ reminders, automations, onBack }: Remind
                     title={entry.title}
                     subtitle={`${entry.enabled ? "" : "Paused · "}${entry.time}`}
                     topRightLabel={entry.topRightLabel}
+                    stackRightMeta
                     showSerialNumber={false}
                   />
                 </li>
