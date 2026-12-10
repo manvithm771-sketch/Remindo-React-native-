@@ -73,7 +73,7 @@ export function TodoProgressView({
         <div
           role="tablist"
           aria-label="Progress categories"
-          className="grid grid-cols-3 gap-1 rounded-none border-y-[2px] border-[#471700] bg-[#FEEBCC] p-1.5 shadow-[0_3px_0_#471700]"
+          className="grid grid-cols-3 gap-1 rounded-none border-y-[2px] border-[#471700] bg-[#FEEBCC] p-1.5"
         >
           {tabs.map((tab) => {
             const selected = activeTab === tab.id;
