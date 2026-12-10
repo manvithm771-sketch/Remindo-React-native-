@@ -465,35 +465,54 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                     .filter((point) => Number.isFinite(Number(point.price)) && Number(point.price) >= 0 && Number.isFinite(point.timestamp) && point.timestamp > 0)
                     .sort((a, b) => a.timestamp - b.timestamp);
                   if (history.length === 0) {
-                    return <div className="flex min-h-[210px] items-center justify-center px-5 text-center text-[12px] leading-relaxed text-[#B8B4A2]">Price history will appear after the first successful price check.</div>;
+                    return <div className="flex min-h-[230px] items-center justify-center px-5 text-center text-[12px] leading-relaxed text-[#B8B4A2]">Your graph will begin when the first successful price check is recorded.</div>;
                   }
-                  const values = history.map((point) => Number(point.price));
-                  const rawMin = Math.min(...values);
-                  const rawMax = Math.max(...values);
-                  const padding = rawMin === rawMax ? Math.max(1, rawMax * 0.02) : (rawMax - rawMin) * 0.16;
-                  const min = Math.max(0, rawMin - padding);
-                  const max = rawMax + padding;
-                  const left = 55, right = 344, top = 20, bottom = 166;
-                  const xFor = (index: number) => history.length === 1 ? (left + right) / 2 : left + (index / (history.length - 1)) * (right - left);
-                  const yFor = (value: number) => bottom - ((value - min) / (max - min || 1)) * (bottom - top);
-                  const coordinates = history.map((point, index) => ({ x: xFor(index), y: yFor(Number(point.price)), point }));
+                  const addedPoint = history[0];
+                  const addedPrice = Number(addedPoint.price);
+                  const targetPrice = Number(selectedProduct.targetPrice);
+                  const validTarget = Number.isFinite(targetPrice) && targetPrice >= 0;
+                  const deviations = history.map((point) => Math.abs(Number(point.price) - addedPrice));
+                  if (validTarget) deviations.push(Math.abs(targetPrice - addedPrice));
+                  const scale = Math.max(...deviations, Math.max(addedPrice * 0.08, 1));
+                  const left = 58, right = 344, top = 28, center = 124, bottom = 220;
+                  const firstTime = history[0].timestamp;
+                  const lastTime = history[history.length - 1].timestamp;
+                  const xFor = (timestamp: number) => lastTime === firstTime ? (left + right) / 2 : left + ((timestamp - firstTime) / (lastTime - firstTime)) * (right - left);
+                  const yFor = (value: number) => center - ((value - addedPrice) / scale) * (center - top);
+                  const coordinates = history.map((point) => ({ x: xFor(point.timestamp), y: yFor(Number(point.price)), point }));
                   const line = coordinates.map((point) => point.x + "," + point.y).join(" ");
-                  const showDate = history[history.length - 1].timestamp - history[0].timestamp >= 24 * 60 * 60 * 1000;
-                  const labelIndices = Array.from(new Set([0, Math.round((history.length - 1) / 4), Math.round((history.length - 1) / 2), Math.round((history.length - 1) * 3 / 4), history.length - 1]));
+                  const labelIndices = Array.from(new Set([0, Math.round((history.length - 1) / 2), history.length - 1]));
+                  const currency = selectedProduct.currency || addedPoint.currency || "₹";
+                  const timeLabels = labelIndices.map((index) => ({ x: xFor(history[index].timestamp), label: formatHistoryTime(history[index].timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
                   return (
-                    <svg viewBox="0 0 360 214" role="img" aria-label={"Price history with " + history.length + " recorded price checks"} className="block h-auto w-full overflow-visible">
-                      {[0, 1, 2].map((tick) => {
-                        const value = max - ((max - min) * tick / 2);
-                        const y = top + ((bottom - top) * tick / 2);
-                        return <g key={tick}><line x1={left} y1={y} x2={right} y2={y} stroke="#514A3D" strokeWidth="1" /><text x="47" y={y + 4} textAnchor="end" fill="#B8B4A2" fontSize="10">{formatHistoryPrice(String(value))}</text></g>;
-                      })}
-                      <line x1={left} y1={top} x2={left} y2={bottom} stroke="#625B4D" strokeWidth="1" />
-                      <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="#625B4D" strokeWidth="1" />
-                      {history.length > 1 && <polyline points={line} fill="none" stroke="#D8D2BD" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
-                      {coordinates.map((point, index) => <circle key={String(point.point.timestamp) + "-" + index} cx={point.x} cy={point.y} r="4.2" fill="#D8D2BD" />)}
-                      <text x={Math.min(right - 42, coordinates[0].x + 2)} y={Math.max(top + 13, coordinates[0].y - 13)} fill="#B8B4A2" fontSize="10">ADDED</text>
-                      {labelIndices.map((index) => <text key={index} x={xFor(index)} y="190" textAnchor="middle" fill="#B8B4A2" fontSize="9">{formatHistoryTime(history[index].timestamp, showDate)}</text>)}
-                    </svg>
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#B8B4A2]">Starting price</p><p className="text-[21px] font-extrabold text-[#F0E9D7]">{currency} {formatHistoryPrice(String(addedPrice))}</p></div>
+                        <div className="text-right"><p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#B8B4A2]">Recorded checks</p><p className="text-[18px] font-bold text-[#F0E9D7]">{Math.max(0, history.length - 1)}</p></div>
+                      </div>
+                      <svg viewBox="0 0 360 270" role="img" aria-label={"Price history. Starting price " + addedPrice + ", target price " + selectedProduct.targetPrice + ", " + Math.max(0, history.length - 1) + " successful price checks."} className="block h-auto w-full overflow-visible">
+                        <line x1={left} y1={top} x2={right} y2={top} stroke="#514A3D" strokeWidth="1" strokeDasharray="3 4" />
+                        <line x1={left} y1={center} x2={right} y2={center} stroke="#D8D2BD" strokeWidth="1.8" strokeDasharray="5 4" />
+                        <line x1={left} y1={bottom} x2={right} y2={bottom} stroke="#514A3D" strokeWidth="1" strokeDasharray="3 4" />
+                        {validTarget && <line x1={left} y1={Math.max(top, Math.min(bottom, yFor(targetPrice)))} x2={right} y2={Math.max(top, Math.min(bottom, yFor(targetPrice)))} stroke="#9AD5A8" strokeWidth="2" strokeDasharray="6 4" />}
+                        <text x="3" y={top + 4} fill="#B8B4A2" fontSize="9">{currency} {formatHistoryPrice(String(addedPrice + scale))}</text>
+                        <text x="3" y={center - 5} fill="#E8E2CE" fontSize="9" fontWeight="700">{currency} {formatHistoryPrice(String(addedPrice))}</text>
+                        <text x="3" y={bottom + 3} fill="#B8B4A2" fontSize="9">{currency} {formatHistoryPrice(String(Math.max(0, addedPrice - scale)))}</text>
+                        {validTarget && <text x={right - 2} y={Math.max(top + 11, Math.min(bottom - 4, yFor(targetPrice) - 6))} textAnchor="end" fill="#9AD5A8" fontSize="9" fontWeight="700">TARGET {currency} {formatHistoryPrice(String(targetPrice))}</text>}
+                        {history.length > 1 && <polyline points={line} fill="none" stroke="#E7DCC1" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />}
+                        {coordinates.map((point, index) => <g key={String(point.point.timestamp) + "-" + index}><circle cx={point.x} cy={point.y} r={index === 0 ? 5 : 3.8} fill={index === 0 ? "#D8D2BD" : "#E7DCC1"} /><title>{currency} {point.point.price} · {new Date(point.point.timestamp).toLocaleString()}</title></g>)}
+                        <rect x={Math.max(left, Math.min(right - 84, coordinates[0].x - 38))} y={Math.max(top - 19, center - 25)} width="76" height="17" rx="6" fill="#3A3528" />
+                        <text x={Math.max(left + 38, Math.min(right - 46, coordinates[0].x))} y={center - 13} textAnchor="middle" fill="#E8E2CE" fontSize="9" fontWeight="700">ADDED · {currency}{formatHistoryPrice(String(addedPrice))}</text>
+                        <line x1={left} y1={bottom + 10} x2={right} y2={bottom + 10} stroke="#625B4D" strokeWidth="1" />
+                        {timeLabels.map((item, index) => <text key={index} x={item.x} y="251" textAnchor={index === 0 ? "start" : index === timeLabels.length - 1 ? "end" : "middle"} fill="#B8B4A2" fontSize="9">{item.label}</text>)}
+                      </svg>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] text-[#C3BBA5]">
+                        <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 bg-[#E7DCC1]" /> Recorded price</span>
+                        <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 border-t-2 border-dashed border-[#D8D2BD]" /> Starting price</span>
+                        {validTarget && <span className="inline-flex items-center gap-1.5"><span className="h-[2px] w-4 border-t-2 border-dashed border-[#9AD5A8]" /> Target price</span>}
+                      </div>
+                      <p className="text-[10px] leading-relaxed text-[#9F9988]">The centre line marks the price when you added this product. Each point after it is a successful price check. Times below are the actual check times.</p>
+                    </div>
                   );
                 })()}
               </div>
