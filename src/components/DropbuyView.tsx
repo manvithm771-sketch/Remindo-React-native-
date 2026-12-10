@@ -374,17 +374,19 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
       return;
     }
 
+    const createdAt = Date.now();
+    const addedPrice = editCurrentPrice.replace(/,/g, "").trim();
     const saved: DropbuyProduct = {
       id: createId(),
       url: draft.url,
       title: draft.title,
       ...(activeDraftImage && !imageFailed ? { imageUrl: activeDraftImage } : {}),
-      ...(editCurrentPrice.trim() ? { currentPrice: editCurrentPrice.replace(/,/g, "").trim() } : {}),
+      ...(addedPrice ? { addedPrice, currentPrice: addedPrice } : {}),
       currency: currencyCode,
       targetPrice: String(amount),
       checkIntervalMinutes: intervalOverride ?? Number(checkIntervalMinutes),
-      createdAt: Date.now(),
-      ...(editCurrentPrice.trim() ? { priceHistory: [{ price: editCurrentPrice.replace(/,/g, "").trim(), timestamp: Date.now(), currency: currencyCode }] } : {}),
+      createdAt,
+      ...(addedPrice ? { priceHistory: [{ price: addedPrice, timestamp: createdAt, currency: currencyCode }] } : {}),
     };
     try {
       const next = DropbuyStore.add(saved);
@@ -440,6 +442,10 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
 
         {selectedProduct ? (
           <main className="flex flex-1 flex-col gap-4 px-5 pt-1 pb-8">
+            <section className="space-y-1.5 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Product Added Price</p>
+              <p className="min-h-[34px] break-words text-[14px] font-semibold leading-[34px] text-[#E8E2CE]">{(() => { const initialPrice = selectedProduct.addedPrice ?? [...(selectedProduct.priceHistory ?? [])].sort((a, b) => a.timestamp - b.timestamp)[0]?.price; return initialPrice ? `${selectedProduct.currency ? selectedProduct.currency + " " : ""}${initialPrice}` : "Not available"; })()}</p>
+            </section>
             <section className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5 rounded-[15px] border-2 border-[#B8B4A2] bg-[#211F18] p-3">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Current Price</p>
