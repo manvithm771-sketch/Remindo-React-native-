@@ -7,7 +7,7 @@ interface PrivacyPolicyViewProps {
 export function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
   return (
     <main className="privacy-policy-universe-dust-bg min-h-screen w-full bg-black px-5 pb-8 pt-[calc(env(safe-area-inset-top)+0px)] text-white">
-      <header className="relative -top-3 flex min-h-12 items-center justify-center">
+      <header className="relative z-10 -top-3 flex min-h-12 items-center justify-center">
         <button
           type="button"
           onClick={onBack}
@@ -21,7 +21,7 @@ export function PrivacyPolicyView({ onBack }: PrivacyPolicyViewProps) {
         </h1>
       </header>
 
-      <article className="mx-auto mt-5 w-full max-w-[620px] overflow-hidden rounded-[30px] border border-black/20 bg-gradient-to-br from-[#ff443e] via-[#ff3932] to-[#ff4038] px-6 pb-8 pt-8 text-[#080807] shadow-[8px_13px_28px_rgba(0,0,0,0.55)] sm:rounded-[36px] sm:px-10 sm:pb-10 sm:pt-10">
+      <article className="mx-auto mt-8 w-full max-w-[620px] overflow-hidden rounded-[30px] border border-black/20 bg-gradient-to-br from-[#ff443e] via-[#ff3932] to-[#ff4038] px-6 pb-8 pt-8 text-[#080807] shadow-[8px_13px_28px_rgba(0,0,0,0.55)] sm:rounded-[36px] sm:px-10 sm:pb-10 sm:pt-10">
 
         <div className="space-y-6 text-[15px] font-medium leading-[1.65] sm:text-base">
           <p>
