@@ -77,7 +77,13 @@ export function RemindersCalendarView({ reminders, automations, onBack }: Remind
           time: timeLabel(when.getHours(), when.getMinutes()),
           kind: "Normal reminder",
           enabled: item.enabled,
-          topRightLabel: item.completedOccurrenceAt && dateKey(new Date(item.completedOccurrenceAt)) === key ? "Completed" : "Pending",
+          topRightLabel: item.completedOccurrenceAt && dateKey(new Date(item.completedOccurrenceAt)) === key
+            ? "Completed"
+            : (() => {
+                const occurrenceTime = new Date(date);
+                occurrenceTime.setHours(when.getHours(), when.getMinutes(), 0, 0);
+                return occurrenceTime.getTime() < Date.now() ? "Missed" : "Pending";
+              })(),
         });
       }
       for (const item of automations) {
@@ -172,7 +178,7 @@ export function RemindersCalendarView({ reminders, automations, onBack }: Remind
                   <BrushStrokeRow
                     index={index}
                     title={entry.title}
-                    subtitle={`${entry.kind === "Normal reminder" ? "" : entry.kind}${entry.enabled ? "" : " · Paused"}\n${entry.time}`}
+                    subtitle={`${entry.enabled ? "" : "Paused · "}${entry.time}`}
                     topRightLabel={entry.topRightLabel}
                     showSerialNumber={false}
                   />
