@@ -654,12 +654,9 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <div className="flex flex-1 items-center justify-center px-1">
                 <section
                   aria-label="About Dropbuy"
-                  className="w-full rounded-[22px] bg-[#111111] px-5 py-6 text-center shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
+                  className="w-full rounded-[22px] border-2 border-[#D7B68E] bg-[#111111] px-5 py-6 text-center shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
                 >
-                  <h2 className="text-[19px] font-bold leading-snug tracking-tight text-white">
-                    Smart Shopping Starts Here.
-                  </h2>
-                  <p className="mt-3 text-[13px] leading-relaxed text-[#E4E4E4]">
+                  <p className="text-[16px] leading-relaxed text-[#E4E4E4]">
                     Add a product link and set your target price. When the product price drops to your target price, Dropbuy reminds you to buy the product.
                   </p>
                 </section>
