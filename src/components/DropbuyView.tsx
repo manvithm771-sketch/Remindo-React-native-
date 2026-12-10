@@ -577,6 +577,13 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                     const extendedOffset = cumulativeOffset + step * 25;
                     referenceOffsets.push(extendedOffset, -extendedOffset);
                   }
+                  // Make the target price a real reference level, not a floating line
+                  // between two levels. This keeps its line aligned with the chart's
+                  // evenly spaced horizontal reference lines.
+                  const targetOffset = validTarget ? targetPrice - addedPrice : null;
+                  if (targetOffset !== null && !referenceOffsets.some((offset) => Math.abs(offset - targetOffset) < 0.000001)) {
+                    referenceOffsets.push(targetOffset);
+                  }
                   const tickOffsets = referenceOffsets.sort((a, b) => b - a);
                   const chartWidth = Math.max(360, (visibleHistory.length - 1) * 70 + 116);
                   const left = 58, right = chartWidth - 18, top = 28, center = 124, bottom = 220;
@@ -609,13 +616,14 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                         {tickOffsets.map((offset) => {
                           const value = addedPrice + offset;
                           const y = yFor(value);
+                          const isTargetLevel = targetOffset !== null && Math.abs(offset - targetOffset) < 0.000001;
+                          const isAddedLevel = offset === 0;
+                          const currencyLabel = ({ "₹": "INR", "$": "USD", "€": "EUR", "£": "GBP", "¥": "JPY", INR: "INR", USD: "USD", EUR: "EUR", GBP: "GBP", JPY: "JPY" } as Record<string, string>)[currency] || currency;
                           return <g key={offset}>
-                            <line x1={left} y1={y} x2={right} y2={y} stroke="#B8B4A2" strokeWidth={offset === 0 ? "1.8" : "1"} strokeDasharray={offset === 0 ? "5 4" : "3 4"} />
-                            <text x="3" y={y + 3} fill={offset === 0 ? "#E8E2CE" : "#B8B4A2"} fontSize="9" fontWeight={offset === 0 ? "700" : "400"}>{currency} {formatHistoryPrice(String(Math.max(0, value)))}</text>
+                            <line x1={left} y1={y} x2={right} y2={y} stroke={isTargetLevel ? "#35C65F" : "#B8B4A2"} strokeWidth={isTargetLevel ? "1.6" : isAddedLevel ? "1.8" : "1"} strokeDasharray={isAddedLevel ? "5 4" : "3 4"} />
+                            <text x="3" y={y + 3} fill={isTargetLevel ? "#35C65F" : isAddedLevel ? "#E8E2CE" : "#B8B4A2"} fontSize="9" fontWeight={isTargetLevel || isAddedLevel ? "700" : "400"}>{isTargetLevel ? currencyLabel : currency} {formatHistoryPrice(String(Math.max(0, value)))}</text>
                           </g>;
                         })}
-                        {validTarget && <text x={left + 2} y={Math.max(top + 11, Math.min(bottom - 4, yFor(targetPrice) - 6))} textAnchor="start" fill="#35C65F" fontSize="9" fontWeight="700">{({ "₹": "INR", "$": "USD", "€": "EUR", "£": "GBP", "¥": "JPY" } as Record<string, string>)[currency] || currency} {formatHistoryPrice(String(targetPrice))}</text>}
-                        {validTarget && <line x1={left + 82} y1={yFor(targetPrice)} x2={right} y2={yFor(targetPrice)} stroke="#35C65F" strokeWidth="2.2" strokeDasharray="6 4" />}
                         {history.length > 1 && <polyline points={line} fill="none" stroke="#B8B4A2" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />}
                         {coordinates.map((point, index) => <g key={String(point.point.timestamp) + "-" + index}><circle cx={point.x} cy={point.y} r={index === 0 ? 5 : 3.8} fill="#B8B4A2" /><title>{currency} {point.point.price} · {new Date(point.point.timestamp).toLocaleString()}</title></g>)}
                         {visibleHistory[0].timestamp === history[0].timestamp && <rect x={Math.max(left, Math.min(right - 84, coordinates[0].x - 38))} y={Math.max(top - 19, center - 25)} width="76" height="17" rx="6" fill="#3A3528" />}
