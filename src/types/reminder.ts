@@ -80,6 +80,7 @@ export interface IncomingCallPayload {
   id: string;
   title: string;
   spokenMessage: string;
+  firstName?: string;
   occurrenceTimeMillis?: number;
 }
 
