@@ -507,6 +507,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   const scale = Math.max(...deviations, Math.max(addedPrice * 0.08, 1));
                   const chartWidth = Math.max(360, (history.length - 1) * 70 + 116);
                   const left = 58, right = chartWidth - 18, top = 28, center = 124, bottom = 220;
+                  const firstTime = history[0].timestamp;
                   const lastTime = history[history.length - 1].timestamp;
                   const xFor = (index: number) => history.length === 1 ? (left + right) / 2 : left + (index / (history.length - 1)) * (right - left);
                   const yFor = (value: number) => center - ((value - addedPrice) / scale) * (center - top);
