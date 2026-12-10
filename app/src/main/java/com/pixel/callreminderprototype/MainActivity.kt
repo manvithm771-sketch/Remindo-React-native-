@@ -195,6 +195,7 @@ class MainActivity : Activity() {
         ViewCompat.requestApplyInsets(rootLayout)
         ReminderNotification.createChannel(this)
         DropbuyStore.scheduleAll(this)
+        TodoStore.scheduleAll(this)
         initializeWebSpeechEngine()
 
         // Load the bundled app directly. Core Remindo screens and local storage work offline.
@@ -243,6 +244,7 @@ class MainActivity : Activity() {
         super.onResume()
         if (::webView.isInitialized) {
             ReminderStore.scheduleAll(this)
+            TodoStore.scheduleAll(this)
             AutomationStore.scheduleAll(this)
             // Telecom settings on some Android builds persist the enabled
             // PhoneAccount shortly after the settings Activity returns.
@@ -1565,6 +1567,7 @@ class MainActivity : Activity() {
                     put("completed", item.completed)
                     put("createdAt", item.createdAt)
                     if (item.dueAt != null) put("dueAt", item.dueAt)
+                    put("hasTime", item.hasTime)
                 })
             }
         }.toString()
@@ -1572,6 +1575,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun replaceTodos(raw: String): String {
             return try {
+                val oldTodos = TodoStore.all(this@MainActivity)
                 val parsed = JSONArray(raw)
                 val normalized = JSONArray()
                 for (i in 0 until parsed.length()) {
@@ -1585,10 +1589,13 @@ class MainActivity : Activity() {
                             put("completed", item.optBoolean("completed", false))
                             put("createdAt", item.optLong("createdAt", System.currentTimeMillis()))
                             if (item.has("dueAt") && !item.isNull("dueAt")) put("dueAt", item.optLong("dueAt"))
+                            put("hasTime", item.optBoolean("hasTime", false))
                         })
                     }
                 }
                 DurableJsonStore.write(this@MainActivity, "todos", normalized.toString())
+                oldTodos.forEach { TodoStore.cancel(this@MainActivity, it.id) }
+                TodoStore.scheduleAll(this@MainActivity)
                 getTodos()
             } catch (error: Exception) {
                 JSONObject().put("error", error.message ?: "Unable to save tasks").toString()
