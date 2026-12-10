@@ -20,6 +20,7 @@ declare global {
     RemindoNative?: {
       setStatusBarBackground(colorHex: string): void;
       vibrateTap(): void;
+      vibrateAddSuccess?(): void;
       getInstallIdentity(): string;
       getReminders(): string;
       replaceReminders(raw: string): string;
