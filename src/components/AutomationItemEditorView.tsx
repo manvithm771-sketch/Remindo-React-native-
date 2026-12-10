@@ -168,7 +168,7 @@ export function AutomationItemEditorView({
     }
 
     if (isAutoReminder) {
-      const titleLetterCount = (trimmedTitle.match(/\\p{L}/gu) || []).length;
+      const titleLetterCount = (trimmedTitle.match(/\p{L}/gu) || []).length;
       if (titleLetterCount < 4) {
         onToast("Reminder name must contain at least 4 letters (spaces are not counted).");
         return null;
@@ -187,7 +187,7 @@ export function AutomationItemEditorView({
     }
 
     if (isAutoReminder) {
-      const noteLetterCount = (trimmedNote.match(/\\p{L}/gu) || []).length;
+      const noteLetterCount = (trimmedNote.match(/\p{L}/gu) || []).length;
       if (noteLetterCount < 9) {
         onToast("What Remind you must contain at least 9 letters (spaces are not counted).");
         return null;
