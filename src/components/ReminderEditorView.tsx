@@ -272,9 +272,9 @@ export function ReminderEditorView({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Electricity bill"
-              className={`mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] ${fieldErrors.title ? "border-red-600" : "border-black"} bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none`}
+              className={`mt-1.5 min-h-[52px] w-full rounded-xl border-[1.5px] ${fieldErrors.title ? "border-[#C62828]" : "border-black"} bg-transparent px-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none`}
             />
-            {fieldErrors.title && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-red-600">Reminder title minimum four letters.</p>}
+            {fieldErrors.title && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#C62828]">Reminder title minimum four letters.</p>}
           </div>
 
           <div>
@@ -290,9 +290,9 @@ export function ReminderEditorView({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Write what you want to be reminded about"
-              className={`mt-1.5 min-h-[104px] w-full resize-y rounded-xl border-[1.5px] ${fieldErrors.description ? "border-red-600" : "border-black"} bg-transparent p-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none`}
+              className={`mt-1.5 min-h-[104px] w-full resize-y rounded-xl border-[1.5px] ${fieldErrors.description ? "border-[#C62828]" : "border-black"} bg-transparent p-3.5 text-[15px] text-black placeholder:text-black/55 focus:border-black focus:outline-none`}
             />
-            {fieldErrors.description && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-red-600">What you remind minimum nine letters.</p>}
+            {fieldErrors.description && <p role="alert" className="mt-1.5 text-[12px] font-semibold text-[#C62828]">What you remind minimum nine letters.</p>}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
