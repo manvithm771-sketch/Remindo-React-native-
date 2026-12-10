@@ -118,7 +118,7 @@ export function AddWeatherView({
     setDragX(maxDragX);
     setDragProgress(1);
     setSlideStatus("waiting");
-    triggerAddSuccessHaptic();
+    if (!item) triggerAddSuccessHaptic();
     playWheelTickSound("up");
     completionTimerRef.current = window.setTimeout(() => {
       setSlideStatus("added");
