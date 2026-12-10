@@ -1192,23 +1192,54 @@ class MainActivity : Activity() {
             }
             Thread {
                 try {
-                    if (!Geocoder.isPresent()) throw IllegalStateException("Geocoder unavailable")
-                    val geocoder = Geocoder(this@MainActivity, Locale.getDefault())
-                    val addresses = geocoder.getFromLocation(location.latitude, location.longitude, 5)
-                    // In India, Android reverse geocoders commonly return the district
-                    // in subAdminArea. Never substitute adminArea (state) or locality
-                    // (city/neighbourhood) and label it as a district.
-                    val district = addresses.orEmpty()
-                        .asSequence()
-                        .mapNotNull { it.subAdminArea?.trim()?.takeIf(String::isNotBlank) }
-                        .firstOrNull()
+                    // First use Android's reverse geocoder. In India the district is
+                    // normally exposed as subAdminArea; never substitute state/locality.
+                    val androidDistrict = if (Geocoder.isPresent()) {
+                        try {
+                            Geocoder(this@MainActivity, Locale("en", "IN"))
+                                .getFromLocation(location.latitude, location.longitude, 10)
+                                .orEmpty()
+                                .asSequence()
+                                .mapNotNull { it.subAdminArea?.trim()?.takeIf(String::isNotBlank) }
+                                .firstOrNull()
+                        } catch (_: Exception) { null }
+                    } else null
+
+                    // Android geocoder data differs by device/network. If it omits
+                    // subAdminArea, ask OpenStreetMap's reverse geocoder for explicit
+                    // district-level address fields using the same GPS coordinates.
+                    val district = androidDistrict ?: try {
+                        val endpoint = URL(
+                            "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=10&lat=" +
+                                location.latitude + "&lon=" + location.longitude
+                        )
+                        val connection = (endpoint.openConnection() as HttpURLConnection).apply {
+                            requestMethod = "GET"
+                            connectTimeout = 8000
+                            readTimeout = 8000
+                            setRequestProperty("User-Agent", "Remindo-Android/1.0")
+                            setRequestProperty("Accept", "application/json")
+                            setRequestProperty("Accept-Language", "en-IN,en")
+                        }
+                        try {
+                            val response = connection.inputStream.bufferedReader().use { it.readText() }
+                            val address = JSONObject(response).optJSONObject("address")
+                            listOf("state_district", "district", "county")
+                                .asSequence()
+                                .mapNotNull { key -> address?.optString(key)?.trim()?.takeIf { it.isNotBlank() && it != "null" } }
+                                .firstOrNull()
+                        } finally {
+                            connection.disconnect()
+                        }
+                    } catch (_: Exception) { null }
+
                     runOnUiThread {
                         if (!district.isNullOrBlank()) dispatchDetectedCity(district)
-                        else dispatchCityError("Your district could not be verified from this location. Please enter your district manually.")
+                        else dispatchCityError("A district could not be identified at your current location. No state, division, or locality was used as a substitute.")
                     }
                 } catch (_: Exception) {
                     runOnUiThread {
-                        dispatchCityError("Your district could not be verified. Please enter it manually.")
+                        dispatchCityError("A district could not be identified at your current location. Please try again with Location enabled.")
                     }
                 }
             }.start()
