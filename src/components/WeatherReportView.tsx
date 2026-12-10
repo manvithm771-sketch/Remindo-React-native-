@@ -38,7 +38,7 @@ export function WeatherReportView({
   onToast,
 }: WeatherReportViewProps) {
   const [cityInput, setCityInput] = useState(
-    () => weatherSettings.city.trim() || "Bengaluru"
+    () => weatherSettings.city.trim()
   );
   const [cityDialogOpen, setCityDialogOpen] = useState(false);
   const [weather, setWeather] = useState<DetailedWeather | null>(null);
@@ -61,9 +61,10 @@ export function WeatherReportView({
   }, []);
 
   useEffect(() => {
-    const initialCity = weatherSettings.city.trim() || "Bengaluru";
+    const initialCity = weatherSettings.city.trim();
     setCityInput(initialCity);
-    void loadWeather(initialCity);
+    if (initialCity) void loadWeather(initialCity);
+    else { setWeather(null); setLoading(false); setErrorMsg(null); }
   }, [weatherSettings.city, loadWeather]);
 
   const handleCitySubmit = (e: React.FormEvent) => {
@@ -121,15 +122,15 @@ export function WeatherReportView({
                 <span aria-hidden="true" className="absolute left-[8px] top-[6px] h-[4px] w-[4px] rounded-full bg-[#F97316]" />
               </span>
               <p className="text-[16px] font-bold text-black">
-                {weatherSettings.city.trim() || "Bengaluru"}
+                {weatherSettings.city.trim() || "District not confirmed"}
               </p>
               <button
                 type="button"
                 onClick={() => {
-                  setCityInput(weatherSettings.city.trim() || "Bengaluru");
+                  setCityInput(weatherSettings.city.trim());
                   setCityDialogOpen(true);
                 }}
-                aria-label="Change city"
+                aria-label="Add your district"
                 title="Change city"
                 className="ml-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F5FAF7] text-[#4E9D80] transition-colors hover:bg-[#E7F3ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4E9D80]"
               >
@@ -158,6 +159,12 @@ export function WeatherReportView({
                   >
                     Try again
                   </button>
+                </div>
+              ) : !weatherSettings.city.trim() ? (
+                <div className="py-6 text-center">
+                  <p className="text-sm font-semibold text-[#66736E]">
+                    Add your district to see the weather report.
+                  </p>
                 </div>
               ) : (
                 weather && (
@@ -192,7 +199,10 @@ export function WeatherReportView({
             <div>
               <button
                 type="button"
-                onClick={onOpenAddWeather}
+                onClick={() => {
+                  if (!weatherSettings.city.trim()) onToast("Add your district on the Add Weather Report page.");
+                  onOpenAddWeather();
+                }}
                 className="flex min-h-[54px] w-full items-center justify-center rounded-[28px] bg-[#F97316] px-5 py-3.5 text-[15.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2523]"
               >
                 Add Weather Report
@@ -261,15 +271,15 @@ export function WeatherReportView({
               type="text"
               value={cityInput}
               onChange={(event) => setCityInput(event.target.value)}
-              placeholder="Enter city (e.g. Bengaluru)"
-              aria-label="City"
+              placeholder="Enter your district (e.g. Bengaluru Urban)"
+              aria-label="District"
               className="min-h-[48px] w-full rounded-xl border border-[#DCEBE3] bg-white/70 px-4 text-[15px] font-medium text-[#1E2523] placeholder:text-[#66736E]/70 focus:border-[#4E9D80] focus:outline-none"
             />
             <button
               type="submit"
               className="mt-4 min-h-[46px] w-full rounded-full bg-[#4E9D80] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#3F896E] active:scale-[0.99]"
             >
-              Save city
+              Save district
             </button>
           </form>
         </div>
