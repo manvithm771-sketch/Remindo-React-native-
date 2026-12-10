@@ -530,12 +530,11 @@ class MainActivity : Activity() {
             var rect = node.getBoundingClientRect();
             return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || 1) > 0 && rect.width > 0 && rect.height > 0;
           }
-          // Prefer the product page's actual heading, then Product JSON-LD,
-          // and only then social/document titles (which often contain store slogans).
-          var headingNode = document.querySelector('h1,[itemprop="name"],[data-testid*="product-title"],[class*="product-title"]');
+          // Resolve the actual product name from product-specific sources first.
+          // A generic first H1 can be a page slogan or summary heading, not the item name.
           var structuredProduct = null;
           function findProduct(value, depth) {
-            if (!value || depth > 5) return null;
+            if (!value || depth > 7) return null;
             if (Array.isArray(value)) {
               for (var ai = 0; ai < value.length; ai++) {
                 var foundArray = findProduct(value[ai], depth + 1);
@@ -545,7 +544,7 @@ class MainActivity : Activity() {
             }
             if (typeof value !== 'object') return null;
             var type = value['@type'];
-            if ((type === 'Product' || (Array.isArray(type) && type.indexOf('Product') >= 0)) && (value.name || value.image)) return value;
+            if ((type === 'Product' || (Array.isArray(type) && type.indexOf('Product') >= 0)) && typeof value.name === 'string' && value.name.trim()) return value;
             if (value['@graph']) {
               var graph = findProduct(value['@graph'], depth + 1);
               if (graph) return graph;
@@ -556,12 +555,31 @@ class MainActivity : Activity() {
             if (structuredProduct) return;
             try { structuredProduct = findProduct(JSON.parse(node.textContent || ''), 0); } catch (_) {}
           });
-          var headingTitle = headingNode && (headingNode.innerText || headingNode.textContent)
-            ? String(headingNode.innerText || headingNode.textContent).trim() : '';
-          var title = headingTitle ||
-            (structuredProduct && typeof structuredProduct.name === 'string' ? structuredProduct.name.trim() : '') ||
-            meta(['og:title','twitter:title']) || document.title || '';
-          title = String(title).replace(/\s+/g, ' ').trim();
+          function cleanProductTitle(value) {
+            var text = String(value || '').replace(/\s+/g, ' ').trim();
+            text = text.replace(/\s*[|–—-]\s*(Amazon(?:\.[a-z.]+)?|Flipkart|Myntra|Meesho|AJIO|eBay|Walmart|Shopify).*$/i, '').trim();
+            if (!text || text.length < 3 || text.length > 240) return '';
+            if (/^(product summary presents key product information|product details|product information|home|shop online|welcome|search results|cart|checkout)$/i.test(text)) return '';
+            return text;
+          }
+          var title = cleanProductTitle(structuredProduct && structuredProduct.name);
+          var productTitleSelectors = [
+            '#productTitle','h1#title','[data-testid="product-title"]',
+            '[data-testid*="product-title"]','[data-cy*="product-title"]',
+            'h1.product-title','.product-title h1','.product-title',
+            '[class*="product-title"] h1','[class*="product-title"]',
+            '[itemprop="name"]','[data-testid*="pdp-title"]',
+            '.pdp-title','main h1','h1'
+          ];
+          for (var ti = 0; !title && ti < productTitleSelectors.length; ti++) {
+            var titleNodes = document.querySelectorAll(productTitleSelectors[ti]);
+            for (var tn = 0; tn < titleNodes.length; tn++) {
+              var candidateTitle = cleanProductTitle(titleNodes[tn].innerText || titleNodes[tn].textContent);
+              if (candidateTitle) { title = candidateTitle; break; }
+            }
+          }
+          if (!title) title = cleanProductTitle(meta(['product:name','og:title','twitter:title']));
+          if (!title) title = cleanProductTitle(document.title);
 
           // Choose the narrow product-detail container first. In particular, do not
           // use Amazon's broad right column, which can include sponsored products.
