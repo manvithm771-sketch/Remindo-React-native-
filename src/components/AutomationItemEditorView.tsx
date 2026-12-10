@@ -358,7 +358,7 @@ export function AutomationItemEditorView({
                   const nextValue = e.target.value;
                   setNoteInput(nextValue);
                   if (isAutoReminder) {
-                    const validDescription = (nextValue.match(/\\p{L}/gu) || []).length >= 9;
+                    const validDescription = (nextValue.match(/\p{L}/gu) || []).length >= 9;
                     setFieldErrors((prev) => ({ ...prev, description: !validDescription }));
                   }
                 }}
