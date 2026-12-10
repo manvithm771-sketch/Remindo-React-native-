@@ -553,6 +553,12 @@ export const UserAccountStore = {
   },
 };
 
+export interface DropbuyPricePoint {
+  price: string;
+  timestamp: number;
+  currency?: string;
+}
+
 export interface DropbuyProduct {
   id: string;
   url: string;
@@ -564,6 +570,7 @@ export interface DropbuyProduct {
   checkIntervalMinutes?: number;
   createdAt: number;
   lastCheckedAt?: number;
+  priceHistory?: DropbuyPricePoint[];
   alerted?: boolean;
   lastCheckError?: string;
 }
