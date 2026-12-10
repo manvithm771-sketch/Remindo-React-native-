@@ -621,7 +621,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                           const currencyLabel = ({ "₹": "INR", "$": "USD", "€": "EUR", "£": "GBP", "¥": "JPY", INR: "INR", USD: "USD", EUR: "EUR", GBP: "GBP", JPY: "JPY" } as Record<string, string>)[currency] || currency;
                           return <g key={offset}>
                             <line x1={left} y1={y} x2={right} y2={y} stroke={isTargetLevel ? "#35C65F" : "#B8B4A2"} strokeWidth={isTargetLevel ? "1.6" : isAddedLevel ? "1.8" : "1"} strokeDasharray={isAddedLevel ? "5 4" : "3 4"} />
-                            <text x="3" y={y + 3} fill={isTargetLevel ? "#35C65F" : isAddedLevel ? "#E8E2CE" : "#B8B4A2"} fontSize="9" fontWeight={isTargetLevel || isAddedLevel ? "700" : "400"}>{isTargetLevel ? currencyLabel : currency} {formatHistoryPrice(String(Math.max(0, value)))}</text>
+                            <text x="0" y={y + 3} fill={isTargetLevel ? "#35C65F" : isAddedLevel ? "#E8E2CE" : "#B8B4A2"} fontSize="9" fontWeight={isTargetLevel || isAddedLevel ? "700" : "400"}>{isTargetLevel ? currencyLabel : currency} {formatHistoryPrice(String(Math.max(0, value)))}</text>
                           </g>;
                         })}
                         {history.length > 1 && <polyline points={line} fill="none" stroke="#B8B4A2" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />}
