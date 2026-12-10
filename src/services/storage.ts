@@ -566,6 +566,7 @@ export interface DropbuyProduct {
   url: string;
   title: string;
   imageUrl?: string;
+  addedPrice?: string;
   currentPrice?: string;
   currency?: string;
   targetPrice: string;
