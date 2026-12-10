@@ -44,6 +44,7 @@ export interface TodoItem {
   missed?: boolean;
   createdAt: number;
   dueAt?: number;
+  hasTime?: boolean;
 }
 
 
