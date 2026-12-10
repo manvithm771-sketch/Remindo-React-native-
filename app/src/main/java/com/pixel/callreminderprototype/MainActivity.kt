@@ -692,7 +692,6 @@ class MainActivity : Activity() {
           primaryImageSelectors.forEach(function (selector, selectorIndex) {
             Array.prototype.forEach.call(document.querySelectorAll(selector), function (img) {
               if (excludedImage(img)) return;
-              var context = nodeContext(img);
               var score = 900 - selectorIndex * 10;
               if (productRegion && productRegion.contains(img)) score += 220;
               addImageCandidate(
