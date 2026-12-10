@@ -623,6 +623,14 @@ class MainActivity : Activity() {
             if (rect.width > 0 && rect.height > 0) score += 30;
             addImageCandidate(img.currentSrc || img.src || img.getAttribute('data-zoom-image') || img.getAttribute('data-src') || img.getAttribute('data-original'), score);
           });
+          // Use Product JSON-LD image only when the page exposes no loaded gallery image.
+          if (imageCandidates.length === 0 && structuredProduct && structuredProduct.image) {
+            var schemaImages = Array.isArray(structuredProduct.image) ? structuredProduct.image : [structuredProduct.image];
+            schemaImages.forEach(function (schemaImage) {
+              var schemaUrl = typeof schemaImage === 'string' ? schemaImage : (schemaImage && (schemaImage.url || schemaImage.contentUrl));
+              addImageCandidate(schemaUrl, 500);
+            });
+          }
           imageCandidates.sort(function (a, b) { return b.score - a.score; });
           imageCandidates = imageCandidates.slice(0, 6).map(function (entry) { return entry.url; });
           var image = imageCandidates[0] || '';
@@ -727,8 +735,12 @@ class MainActivity : Activity() {
           var numericPrice = price.replace(/,/g, '');
           var validAmount = /^\d+(?:\.\d{1,2})?$/.test(numericPrice) && Number(numericPrice) > 0;
           if (!currency) {
-            var currencyCode = String(meta(['product:price:currency','og:price:currency','priceCurrency']) || '').toUpperCase();
-            var currencySymbols = { INR:'₹', USD:'\\u0024', EUR:'€', GBP:'£', JPY:'¥', CNY:'¥', AUD:'A$', CAD:'C$', SGD:'S$', AED:'د.إ', SAR:'﷼', NZD:'NZ$', CHF:'CHF', KRW:'₩', BRL:'R$', MXN:'MX$', ZAR:'R' };
+            var schemaOffers = structuredProduct && structuredProduct.offers;
+            if (Array.isArray(schemaOffers)) schemaOffers = schemaOffers[0];
+            var schemaCurrency = schemaOffers && typeof schemaOffers.priceCurrency === 'string' ? schemaOffers.priceCurrency : '';
+            var currencyCode = String(schemaCurrency || meta(['product:price:currency','og:price:currency','priceCurrency']) || '').toUpperCase();
+            var dollar = String.fromCharCode(36);
+            var currencySymbols = { INR:'₹', USD:dollar, EUR:'€', GBP:'£', JPY:'¥', CNY:'¥', AUD:'A' + dollar, CAD:'C' + dollar, SGD:'S' + dollar, AED:'د.إ', SAR:'﷼', NZD:'NZ' + dollar, CHF:'CHF', KRW:'₩', BRL:'R' + dollar, MXN:'MX' + dollar, ZAR:'R' };
             currency = currencySymbols[currencyCode] || currencyCode;
           }
           return JSON.stringify({
