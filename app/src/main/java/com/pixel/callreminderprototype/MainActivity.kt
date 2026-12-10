@@ -395,7 +395,7 @@ class MainActivity : Activity() {
                 var detectionFinished = false
                 pollProductDetection = fun(target: WebView, attempt: Int, previousSignature: String, stableReads: Int) {
                     if (productPreviewWebView !== target || detectionFinished) return
-                    if (attempt >= 18) {
+                    if (attempt >= 60) {
                         priceLabel?.text = "Could not verify image and price"
                         continueButton.text = "RETRY DETECTION"
                         continueButton.isEnabled = true
@@ -445,7 +445,7 @@ class MainActivity : Activity() {
                                 }
                                 continueButton.text = "DETECTING…"
                                 continueButton.isEnabled = false
-                                target.postDelayed({ pollProductDetection?.invoke(target, attempt + 1, signature, nextStable) }, 700)
+                                target.postDelayed({ pollProductDetection?.invoke(target, attempt + 1, signature, nextStable) }, 900)
                             }
                         } catch (_: Exception) {
                             target.postDelayed({ pollProductDetection?.invoke(target, attempt + 1, "", 0) }, 700)
@@ -762,6 +762,41 @@ class MainActivity : Activity() {
           if (bestPrice) {
             price = bestPrice.text;
             source = 'visible-product-selling-price';
+          }
+
+          // Fallback for stores whose visible price is rendered outside the
+          // common retailer selectors: use the Product JSON-LD offer and then
+          // product-price metadata. These are secondary to the live selling price.
+          if (!price && structuredProduct) {
+            var fallbackOffers = structuredProduct.offers;
+            if (Array.isArray(fallbackOffers)) fallbackOffers = fallbackOffers[0];
+            if (fallbackOffers && typeof fallbackOffers === 'object') {
+              var offerPrice = fallbackOffers.price || fallbackOffers.lowPrice || fallbackOffers.highPrice;
+              if (offerPrice != null) {
+                price = String(offerPrice).trim();
+                source = 'product-jsonld-offer';
+              }
+            }
+          }
+          if (!price) {
+            var metaPrice = meta(['product:price:amount','og:price:amount','twitter:data1']);
+            if (metaPrice) {
+              var cleanedMetaPrice = cleanPrice(metaPrice);
+              if (cleanedMetaPrice) {
+                price = cleanedMetaPrice;
+                source = 'product-price-metadata';
+              }
+            }
+          }
+
+          // Some stores expose their primary product image only through social
+          // or Product metadata, not a loaded gallery <img>.
+          if (imageCandidates.length === 0) {
+            var fallbackImage = meta(['og:image','twitter:image','twitter:image:src']);
+            if (fallbackImage) addImageCandidate(fallbackImage, 250);
+          }
+          if (!title && structuredProduct && typeof structuredProduct.name === 'string') {
+            title = String(structuredProduct.name).replace(/\\s+/g, ' ').trim();
           }
 
           var fullPrice = price;
