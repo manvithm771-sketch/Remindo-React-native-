@@ -634,11 +634,11 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             <section className="grid grid-cols-2 gap-3 rounded-[24px] border-2 border-[#B8B4A2] bg-[#211F18] px-4 py-5 text-[#E8E2CE]">
               <div className="min-w-0 space-y-2">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Added</p>
-                <p className="break-words text-[14px] font-bold leading-snug">{new Date(selectedProduct.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}</p>
+                <p className="whitespace-nowrap text-[11px] font-bold leading-snug tracking-tight">{new Date(selectedProduct.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}</p>
               </div>
               <div className="min-w-0 space-y-2 text-right">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.17em] text-[#B8B4A2]">Last Update</p>
-                <p className="break-words text-[14px] font-bold leading-snug">{selectedProduct.lastCheckedAt ? new Date(selectedProduct.lastCheckedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }) : "Not updated yet"}</p>
+                <p className="whitespace-nowrap text-[11px] font-bold leading-snug tracking-tight">{selectedProduct.lastCheckedAt ? new Date(selectedProduct.lastCheckedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }) : "Not updated yet"}</p>
               </div>
             </section>
           </main>
