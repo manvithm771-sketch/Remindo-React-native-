@@ -389,6 +389,7 @@ export const TodoStore = {
           typeof item.dueAt === "number" && Number.isFinite(item.dueAt)
             ? item.dueAt
             : undefined,
+        hasTime: Boolean(item.hasTime),
       };
     });
   },
@@ -402,7 +403,7 @@ export const TodoStore = {
     }
   },
 
-  add(title: string, dueAt?: number): TodoItem[] {
+  add(title: string, dueAt?: number, hasTime = false): TodoItem[] {
     const trimmed = title.trim();
     if (!trimmed) return this.all();
     const id =
@@ -417,6 +418,7 @@ export const TodoStore = {
         completed: false,
         createdAt: now,
         ...(dueAt !== undefined ? { dueAt } : {}),
+        hasTime,
       },
       ...this.all(),
     ];
