@@ -635,9 +635,9 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
             ) : (
               <div className="space-y-3">
                 {products.map((product) => (
-                  <article key={product.id} role="button" tabIndex={0} onClick={() => setSelectedProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedProduct(product); } }} className="cursor-pointer rounded-[22px] border-[2px] border-[#471700] bg-[#FEEBCC] p-3">
+                  <article key={product.id} role="button" tabIndex={0} onClick={() => setSelectedProduct(product)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedProduct(product); } }} className="cursor-pointer rounded-[22px] border-[2px] border-[#471700] bg-[#FEEBCC] p-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">
+                      <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#FADFB6]">
                         {product.imageUrl ? (
                           <img src={product.imageUrl} alt={product.title} className="h-full w-full object-contain" />
                         ) : (
@@ -647,15 +647,13 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                       <div className="min-w-0 flex-1">
                         <h2 className="truncate text-[14px] font-semibold text-[#181411]">{product.title}</h2>
                         <p className="mt-1 truncate text-[11px] text-[#6B5745]">{getStoreName(product.url)}</p>
-                        <div className="mt-2 flex min-w-0 items-center gap-3 whitespace-nowrap">
-                          <p className="min-w-0 truncate text-[11px] font-semibold text-[#3E1C06]">
-                            Now: {product.currentPrice ? `${product.currency ? product.currency + " " : ""}${product.currentPrice}` : "—"}
-                          </p>
-                          <p className="min-w-0 truncate text-[11px] font-bold text-[#3E1C06]">
-                            Target: {product.currency ? `${product.currency} ` : ""}{product.targetPrice}
-                          </p>
-                        </div>
+                        <p className="mt-2 truncate text-[12px] font-bold text-[#3E1C06]">
+                          Target: {product.currency === "INR" ? "₹" : product.currency || ""}{product.currency ? " " : ""}{product.targetPrice}
+                        </p>
                       </div>
+                    </div>
+                    <div className="mt-2 flex justify-end text-[10px] font-medium text-[#6B5745]">
+                      {new Date(product.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true })}
                     </div>
                   </article>
                 ))}
