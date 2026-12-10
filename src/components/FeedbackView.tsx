@@ -25,25 +25,29 @@ export function FeedbackView({ onBack }: FeedbackViewProps) {
         <h1 className="text-center text-[24px] font-semibold tracking-tight">Feedback & Issues</h1>
       </header>
 
-      <section className="mx-auto mt-8 grid w-full max-w-[560px] grid-cols-1 gap-3">
+      <section className="mx-auto mt-5 grid w-full max-w-[560px] grid-cols-1 gap-5">
         <a
           href={`https://wa.me/${WHATSAPP_NUMBER}?text=${featureMessage}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-[112px] items-center gap-4 rounded-[20px] border border-[#343437] bg-[#1C1C1E] p-5 text-left hover:bg-[#252527] focus-visible:outline-2 focus-visible:outline-[#E3CEAE]"
+          className="permission-reference-card permission-card-green block text-left transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-[#E8E3D2]"
         >
-          <Lightbulb className="h-7 w-7 shrink-0 text-[#E3CEAE]" />
-          <span className="text-[16px] font-semibold">Feature request & feedback</span>
+          <div className="permission-reference-icon">
+            <Lightbulb className="h-6 w-6" strokeWidth={1.8} />
+          </div>
+          <h2 className="mt-3 text-[17px] font-extrabold leading-tight">Feature request & feedback</h2>
         </a>
 
         <a
           href={`https://wa.me/${WHATSAPP_NUMBER}?text=${issueMessage}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-[112px] items-center gap-4 rounded-[20px] border border-[#343437] bg-[#1C1C1E] p-5 text-left hover:bg-[#252527] focus-visible:outline-2 focus-visible:outline-[#E3CEAE]"
+          className="permission-reference-card permission-card-red block text-left transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-[#E8E3D2]"
         >
-          <MessageSquareWarning className="h-7 w-7 shrink-0 text-[#E3CEAE]" />
-          <span className="text-[16px] font-semibold">Issues</span>
+          <div className="permission-reference-icon">
+            <MessageSquareWarning className="h-6 w-6" strokeWidth={1.8} />
+          </div>
+          <h2 className="mt-3 text-[17px] font-extrabold leading-tight">Issues</h2>
         </a>
       </section>
     </main>
