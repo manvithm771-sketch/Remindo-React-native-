@@ -225,7 +225,7 @@ export function SettingsView({ userAccount, onSaveProfile, onToast, onOpenFaq, o
                 Name
                 <input
                   value={name}
-                  onChange={(event) => setName(event.target.value.replace(/[^\\p{L}\\s]/gu, ""))}
+                  onChange={(event) => setName(event.target.value.replace(/[^\p{L}\s]/gu, ""))}
                   autoComplete="name"
                   maxLength={60}
                   className="mt-2 min-h-12 w-full rounded-[13px] border border-[#414145] bg-[#111113] px-4 text-[16px] text-white outline-none focus:border-[#DCC5A3]"
