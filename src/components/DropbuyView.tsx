@@ -51,6 +51,25 @@ function createId(): string {
     : `dropbuy-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function extractFirstHttpUrl(text: string): string | null {
+  // Shared product messages often include greetings, item numbers and labels
+  // before the actual URL. Scan the complete pasted text instead of parsing
+  // the entire message as if it were a URL.
+  const candidates = text.match(/https?:\/\/[^\s<>"']+/gi) || [];
+  for (const candidate of candidates) {
+    const cleaned = candidate.replace(/[),.;!?\]}]+$/g, "");
+    try {
+      const parsed = new URL(cleaned);
+      if ((parsed.protocol === "https:" || parsed.protocol === "http:") && parsed.hostname.includes(".")) {
+        return parsed.toString();
+      }
+    } catch {
+      // Ignore malformed URL candidates and continue scanning the pasted text.
+    }
+  }
+  return null;
+}
+
 function getStoreName(url: string): string {
   try {
     const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
@@ -268,16 +287,22 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
   };
 
   const handleConfirmLink = () => {
-    const rawLink = productLink.trim();
+    // Accept a plain URL or a full share message containing a URL anywhere
+    // between its first and last characters (for example, Myntra share text).
+    const extractedUrl = extractFirstHttpUrl(productLink);
+    if (!extractedUrl) {
+      setMetadataNotice("No valid product link found. Paste the product URL or the complete shared message.");
+      return;
+    }
     let parsed: URL;
     try {
-      parsed = new URL(rawLink);
+      parsed = new URL(extractedUrl);
     } catch {
-      setMetadataNotice("Enter a valid product link.");
+      setMetadataNotice("No valid product link found. Check the shared message and try again.");
       return;
     }
     if ((parsed.protocol !== "https:" && parsed.protocol !== "http:") || !parsed.hostname) {
-      setMetadataNotice("Use a valid http or https product link.");
+      setMetadataNotice("No valid product link found. Use an http or https product URL.");
       return;
     }
 
@@ -703,7 +728,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
               <h3 className="mb-5 text-[22px] font-bold text-[#F4EBD0]">Add the product link from any shop</h3>
               <input
                 autoFocus
-                type="url"
+                type="text"
                 inputMode="url"
                 value={productLink}
                 onChange={(event) => { setProductLink(event.target.value); setMetadataNotice(""); }}
