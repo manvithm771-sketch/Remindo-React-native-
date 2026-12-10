@@ -119,7 +119,7 @@ export function OnboardingAccountView({ onComplete }: OnboardingAccountViewProps
               if (nativeBridge?.requestCityLocation) nativeBridge.requestCityLocation();
             }
           }}
-          onChange={(event) => onChange(label === "Phone Number" ? event.target.value.replace(/\D/g, "") : event.target.value)}
+          onChange={(event) => onChange(label === "Phone Number" ? event.target.value.replace(/\D/g, "") : label === "First Name" ? event.target.value.replace(/[^\p{L}\s]/gu, "") : event.target.value)}
           className={inputClass + " placeholder:text-[#141A5E] placeholder:opacity-100"}
         />
       </div>
