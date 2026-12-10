@@ -561,7 +561,7 @@ class MainActivity : Activity() {
           var title = headingTitle ||
             (structuredProduct && typeof structuredProduct.name === 'string' ? structuredProduct.name.trim() : '') ||
             meta(['og:title','twitter:title']) || document.title || '';
-          title = String(title).replace(/\\s+/g, ' ').trim();
+          title = String(title).replace(/\s+/g, ' ').trim();
 
           // Choose the narrow product-detail container first. In particular, do not
           // use Amazon's broad right column, which can include sponsored products.
@@ -583,7 +583,7 @@ class MainActivity : Activity() {
             if (!value || typeof value !== 'string') return;
             var resolved = '';
             try { resolved = new URL(value.trim(), location.href).href; } catch (_) { return; }
-            if (!/^https?:/i.test(resolved) || /\\.(svg|gif)(?:[?#]|$)/i.test(resolved)) return;
+            if (!/^https?:/i.test(resolved) || /\.(svg|gif)(?:[?#]|$)/i.test(resolved)) return;
             var existing = imageCandidates.find(function (entry) { return entry.url === resolved; });
             if (existing) {
               existing.score = Math.max(existing.score, score || 0);
@@ -606,7 +606,7 @@ class MainActivity : Activity() {
           function excludedImage(img) {
             var context = nodeContext(img);
             var alt = String(img.alt || '').toLowerCase();
-            return /recommend|related|also[-_ ]?view|sponsored|advert|\\bad\\b|banner|logo|brand[-_ ]?logo|review|rating|avatar|payment|badge|thumbnail|upsell|cross[-_ ]?sell|recently[-_ ]?viewed/.test(context) ||
+            return /recommend|related|also[-_ ]?view|sponsored|advert|\bad\b|banner|logo|brand[-_ ]?logo|review|rating|avatar|payment|badge|thumbnail|upsell|cross[-_ ]?sell|recently[-_ ]?viewed/.test(context) ||
               /logo|icon|avatar|banner|sprite|payment|badge|recommend|related|review|thumbnail/.test(alt);
           }
 
@@ -646,7 +646,7 @@ class MainActivity : Activity() {
             if (productRegion && productRegion.contains(img)) score += 300;
             if (/product|gallery|pdp|main[-_ ]?image|hero|zoom|carousel|media/.test(context)) score += 160;
             if (/thumb|thumbnail|recommend|related/.test(context)) score -= 260;
-            if (title && alt && title.toLowerCase().split(/\\s+/).filter(function (word) {
+            if (title && alt && title.toLowerCase().split(/\s+/).filter(function (word) {
               return word.length > 3 && alt.indexOf(word) >= 0;
             }).length >= 2) score += 130;
             if (rect.top > window.innerHeight * 1.8) score -= 120;
@@ -673,12 +673,12 @@ class MainActivity : Activity() {
 
           var shopName = meta(['og:site_name','application-name']);
           if (!shopName) {
-            var hostParts = location.hostname.replace(/^www\\./i, '').split('.');
+            var hostParts = location.hostname.replace(/^www\./i, '').split('.');
             var compoundSuffix = hostParts.slice(-2).join('.');
-            var storeLabelIndex = /^(co|com|net|org|gov|ac)\\.(in|uk|au|nz|sg|za|br|mx|jp|kr)$/i.test(compoundSuffix)
+            var storeLabelIndex = /^(co|com|net|org|gov|ac)\.(in|uk|au|nz|sg|za|br|mx|jp|kr)$/i.test(compoundSuffix)
               ? hostParts.length - 3 : hostParts.length - 2;
             shopName = hostParts.length > 1
-              ? hostParts[Math.max(0, storeLabelIndex)].replace(/[-_]/g, ' ').replace(/\\b\\w/g, function (letter) { return letter.toUpperCase(); })
+              ? hostParts[Math.max(0, storeLabelIndex)].replace(/[-_]/g, ' ').replace(/\b\w/g, function (letter) { return letter.toUpperCase(); })
               : location.hostname;
           }
 
@@ -786,9 +786,9 @@ class MainActivity : Activity() {
             }
             if (!currencyCode) {
               var host = location.hostname.toLowerCase();
-              currencyCode = /\\.in$/.test(host) ? 'INR' : /\\.co\\.uk$|\\.uk$/.test(host) ? 'GBP' :
-                /\\.com\\.au$|\\.au$/.test(host) ? 'AUD' : /\\.ca$/.test(host) ? 'CAD' :
-                /\\.co\\.jp$|\\.jp$/.test(host) ? 'JPY' : '';
+              currencyCode = /\.in$/.test(host) ? 'INR' : /\.co\.uk$|\.uk$/.test(host) ? 'GBP' :
+                /\.com\.au$|\.au$/.test(host) ? 'AUD' : /\.ca$/.test(host) ? 'CAD' :
+                /\.co\.jp$|\.jp$/.test(host) ? 'JPY' : '';
             }
             var dollar = String.fromCharCode(36);
             var currencySymbols = { INR:'₹', USD:dollar, EUR:'€', GBP:'£', JPY:'¥', CNY:'¥', AUD:'A' + dollar, CAD:'C' + dollar, SGD:'S' + dollar, AED:'د.إ', SAR:'﷼', NZD:'NZ' + dollar, CHF:'CHF', KRW:'₩', BRL:'R' + dollar, MXN:'MX' + dollar, ZAR:'R' };
