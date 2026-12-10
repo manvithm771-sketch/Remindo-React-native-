@@ -15,6 +15,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import java.util.Locale
+import org.json.JSONObject
 
 /**
  * Handles a locally generated reminder-call connection.
@@ -32,6 +33,16 @@ class ReminderConnectionService : ConnectionService() {
         private const val TAG = "ReminderTelecomTest"
     }
 
+    private fun getSavedFirstName(): String {
+        return try {
+            val raw = DurableJsonStore.read(this, "user-account", "")
+            if (raw.isBlank()) "" else JSONObject(raw).optString("firstName", "").trim()
+        } catch (error: Exception) {
+            Log.e(TAG, "Could not read saved account first name for reminder greeting", error)
+            ""
+        }
+    }
+
     private fun hasMaleVoiceHint(name: String): Boolean {
         val normalized = name.lowercase(Locale.ROOT)
         return listOf("male", "masculine", "david", "mark", "james", "daniel", "guy", "alex", "tom", "matthew")
@@ -45,7 +56,10 @@ class ReminderConnectionService : ConnectionService() {
         val title = request.extras?.getString(EXTRA_REMINDER_TITLE) ?: "Reminder"
         val callerName = request.extras?.getString(EXTRA_CALLER_NAME)?.trim().orEmpty().ifBlank { title }
         val customSpokenMessage = request.extras?.getString(EXTRA_SPOKEN_MESSAGE)
+        // Scheduled alarms and automation receivers may not carry the name in their
+        // Telecom extras. Fall back to the first name saved in the Remindo account.
         val firstName = request.extras?.getString(EXTRA_FIRST_NAME)?.trim().orEmpty()
+            .ifBlank { getSavedFirstName() }
         val reminderId = request.extras?.getString(EXTRA_REMINDER_ID).orEmpty()
         val occurrenceTimeMillis = request.extras?.getLong(EXTRA_OCCURRENCE_TIME, System.currentTimeMillis()) ?: System.currentTimeMillis()
         Log.i(TAG, "Local reminder alert created; titleLength=${title.length}")
