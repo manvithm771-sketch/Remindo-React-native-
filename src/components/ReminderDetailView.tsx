@@ -98,6 +98,7 @@ export function ReminderDetailView({
             activeLabel="Opening..."
             doneLabel="Opening..."
             delayMs={150}
+            hapticOnComplete={false}
             onComplete={() => onEdit(item)}
           />
 
