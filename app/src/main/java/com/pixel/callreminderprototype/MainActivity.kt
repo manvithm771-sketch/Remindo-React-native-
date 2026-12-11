@@ -77,6 +77,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestBatteryOptimizationExemptionOnce()
         // Keep the shared reminder voice engine warm well before scheduled calls.
         ReminderTtsPreloader.prepare(this)
         // Create/read the per-install identity before any local data store is accessed.
@@ -200,6 +201,39 @@ class MainActivity : Activity() {
 
         // Load the bundled app directly. Core Remindo screens and local storage work offline.
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
+    }
+
+    private fun requestBatteryOptimizationExemptionOnce() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return
+        val powerManager = getSystemService(android.os.PowerManager::class.java)
+        if (powerManager.isIgnoringBatteryOptimizations(packageName)) return
+
+        val preferences = getSharedPreferences("remindo-startup-permissions", MODE_PRIVATE)
+        if (preferences.getBoolean("battery_prompt_shown", false)) return
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Allow reliable background checks")
+            .setMessage("Remindo checks Dropbuy prices at the interval you select. Battery restrictions can delay background checks. Allow Remindo to run without battery optimization for more reliable checks?")
+            .setPositiveButton("Continue") { _, _ ->
+                preferences.edit().putBoolean("battery_prompt_shown", true).apply()
+                try {
+                    startActivity(
+                        Intent(
+                            android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
+                } catch (_: Exception) {
+                    startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                }
+            }
+            .setNegativeButton("Not now") { _, _ ->
+                preferences.edit().putBoolean("battery_prompt_shown", true).apply()
+            }
+            .setOnCancelListener {
+                preferences.edit().putBoolean("battery_prompt_shown", true).apply()
+            }
+            .show()
     }
 
     private fun showSystemNavigationBar() {
