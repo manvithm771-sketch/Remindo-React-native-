@@ -34,7 +34,6 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
         val products = DropbuyStore.all(applicationContext).filter { it.id == productId }
         if (products.isEmpty()) return Result.success()
 
-        var transientFailures = 0
         products.filterNot { it.alerted }.forEach { product ->
             try {
                 val price = fetchProductPrice(product.url)
@@ -84,9 +83,6 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
                     )
                 }
             } catch (error: Exception) {
-                if (error is java.io.IOException || error is java.net.SocketTimeoutException) {
-                    transientFailures++
-                }
                 Log.w(TAG, "Price check failed for product id=" + product.id, error)
                 DropbuyStore.updateChecked(
                     applicationContext, product.id, null, System.currentTimeMillis(),
@@ -94,17 +90,14 @@ class DropbuyPriceWorker(appContext: Context, params: WorkerParameters) :
                 )
             }
         }
-        if (transientFailures > 0) return Result.retry()
         val latest = DropbuyStore.all(applicationContext).firstOrNull { it.id == productId }
         if (latest != null && !latest.alerted) {
-            // Keep the check cadence anchored to the product's added time.
-            // If Android runs a check late, schedule the next future interval slot
-            // rather than shifting every later check by the same delay.
+            // Schedule the next check after this attempt completes. The unique
+            // work chain appends this delay after the current worker; calculating
+            // an absolute product-created-time slot here would add that delay twice
+            // and make checks drift later and later.
             val intervalMillis = latest.checkIntervalMinutes.coerceIn(5, 120).toLong() * 60_000L
-            val elapsedMillis = (System.currentTimeMillis() - latest.createdAt).coerceAtLeast(0L)
-            val nextSlot = latest.createdAt + ((elapsedMillis / intervalMillis) + 1L) * intervalMillis
-            val delayMillis = (nextSlot - System.currentTimeMillis()).coerceAtLeast(0L)
-            DropbuyStore.scheduleNext(applicationContext, latest.id, delayMillis)
+            DropbuyStore.scheduleNext(applicationContext, latest.id, intervalMillis)
         }
         return Result.success()
     }
