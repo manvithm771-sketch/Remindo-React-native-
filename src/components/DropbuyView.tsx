@@ -591,8 +591,20 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   // Price values remain attached to their correct reference levels,
                   // while the vertical price scale is piecewise-linear between them.
                   const referenceStep = (bottom - top) / Math.max(1, tickOffsets.length - 1);
-                  const firstTime = visibleHistory[0].timestamp;
-                  const lastTime = visibleHistory[visibleHistory.length - 1].timestamp;
+                  // Anchor the time axis to the product-added time, then advance by
+                  // the selected check interval. Show at most the latest 10 slots:
+                  // new slots appear on the right and the oldest slot drops off the left.
+                  const intervalMs = Number(selectedProduct.checkIntervalMinutes) > 0
+                    ? Number(selectedProduct.checkIntervalMinutes) * 60 * 1000
+                    : 0;
+                  const firstVisibleSlot = Math.max(0, history.length - visibleHistory.length);
+                  const scheduledTimes = visibleHistory.map((point, index) =>
+                    intervalMs > 0
+                      ? selectedProduct.createdAt + (firstVisibleSlot + index) * intervalMs
+                      : point.timestamp
+                  );
+                  const firstTime = scheduledTimes[0];
+                  const lastTime = scheduledTimes[scheduledTimes.length - 1];
                   const xFor = (index: number) => visibleHistory.length === 1 ? (left + right) / 2 : left + (index / (visibleHistory.length - 1)) * (right - left);
                   const yFor = (value: number) => {
                     const offset = value - addedPrice;
@@ -609,7 +621,7 @@ export function DropbuyView({ onBack }: DropbuyViewProps) {
                   const coordinates = visibleHistory.map((point, index) => ({ x: xFor(index), y: yFor(Number(point.price)), point }));
                   const line = coordinates.map((point) => point.x + "," + point.y).join(" ");
                   const currency = selectedProduct.currency || addedPoint.currency || "₹";
-                  const timeLabels = visibleHistory.map((point, index) => ({ x: xFor(index), label: formatHistoryTime(point.timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
+                  const timeLabels = scheduledTimes.map((timestamp, index) => ({ x: xFor(index), label: formatHistoryTime(timestamp, lastTime - firstTime >= 24 * 60 * 60 * 1000) }));
                   return (
                     <div className="space-y-3">
                       <svg width={chartWidth} viewBox={"0 0 " + chartWidth + " 270"} role="img" aria-label={"Price history chart centred on added price " + addedPrice + ", with stepped price levels and target price " + selectedProduct.targetPrice + "."} className="block h-auto max-w-none overflow-visible">
